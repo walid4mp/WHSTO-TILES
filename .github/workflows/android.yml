@@ -1,0 +1,66 @@
+name: Test and build
+on:
+  push: { branches: [main, develop] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
+env:
+  GODOT: 4.8-stable
+  GODOT_DIR: 4.8.stable
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Godot
+        run: tools/ci_godot.sh editor
+      - name: Import
+        run: godot --headless --import
+      - name: Game tests
+        run: godot --headless res://tests/run.tscn
+      - name: Songs match their tiles
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-numpy >/dev/null
+          /usr/bin/python3 tests/test_sync.py
+  apk:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates
+          key: templates-${{ env.GODOT }}
+      # Same debug key every time, so a new test build installs over the old one and keeps progress.
+      - uses: actions/cache@v4
+        with: { path: ~/.android/debug.keystore, key: debug-keystore-v1 }
+      - name: Godot and Android templates
+        run: tools/ci_godot.sh editor templates
+      - name: Android build tools
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "build-tools;36.1.0" "platforms;android-36" >/dev/null
+      - name: Build
+        run: tools/build_android.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: whsto-tiles-debug, path: build/whsto-tiles-debug.apk, if-no-files-found: error, retention-days: 30 }
+  # A new version/name in export_presets.cfg pushed to main becomes a downloadable pre-release.
+  release:
+    needs: apk
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: whsto-tiles-debug, path: build }
+      - name: Create the release if this version has none
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          V=$(sed -n 's/^version\/name="\(.*\)"/\1/p' export_presets.cfg)
+          if gh release view "v$V" >/dev/null 2>&1; then echo "v$V already released"; exit 0; fi
+          mv build/whsto-tiles-debug.apk "build/whsto-tiles-$V-test.apk"
+          gh release create "v$V" "build/whsto-tiles-$V-test.apk" --target "$GITHUB_SHA" --prerelease --title "WHSTO TILES $V" --notes-file CHANGELOG.md

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Builds a debug-signed APK. Needs: godot, Android export templates, JDK 17+, ANDROID_HOME.
+set -euo pipefail
+cd "$(dirname "$0")/.."; : "${ANDROID_HOME:?set ANDROID_HOME to the Android SDK}"
+JAVA="${JAVA_HOME:-$(dirname "$(dirname "$(readlink -f "$(command -v javac || command -v java)")")")}"
+KEY="$HOME/.android/debug.keystore"; mkdir -p build "$(dirname "$KEY")"
+[ -f "$KEY" ] || keytool -genkeypair -keystore "$KEY" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+V=$(godot --version | cut -d. -f1,2); CFG="${XDG_CONFIG_HOME:-$HOME/.config}/godot"; mkdir -p "$CFG"
+cat > "$CFG/editor_settings-$V.tres" <<CFGEOF
+[gd_resource type="EditorSettings" format=3]
+
+[resource]
+export/android/java_sdk_path = "$JAVA"
+export/android/android_sdk_path = "$ANDROID_HOME"
+export/android/debug_keystore = "$KEY"
+export/android/debug_keystore_user = "androiddebugkey"
+export/android/debug_keystore_pass = "android"
+CFGEOF
+godot --headless --import >/dev/null 2>&1 || true
+godot --headless --export-debug Android build/whsto-tiles-debug.apk
+BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+"$BT/apksigner" verify --verbose build/whsto-tiles-debug.apk | head -4
+"$BT/aapt" dump badging build/whsto-tiles-debug.apk | grep -E '^(package|sdkVersion|targetSdkVersion|application-label:|native-code|uses-permission)'
