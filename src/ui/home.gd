@@ -1,0 +1,56 @@
+extends VBoxContainer
+var main: Control
+var args := {}
+var _timers := []
+
+func _ready() -> void:
+	add_theme_constant_override("separation", 0)
+	var p := Game.player()
+	var who: String = Save.data.name if Save.data.name != "" else tr("guest")
+	var chip := UI.inside(UI.button("", func(): main.show_screen("me"), {"style": Color("1b1550"), "r": 14, "h": 50, "w": 130}), UI.add(UI.row(8), [UI.fill(Color.WHITE, Color.WHITE, 10, {"tex": preload("res://art/avatar.png")}), UI.add(UI.col(0), [UI.label(who, 13, 700), UI.label(tr("level_n") % p.level, 11, 500, UI.MUTE)])]), 6, 5)
+	chip.get_child(0).get_child(0).get_child(0).custom_minimum_size = Vector2(36, 36)
+	var money := UI.card(Color("1b1550"), 14, Vector2(12, 13)); money.add_child(UI.coins(Save.data.coins, 14))
+	add_child(UI.pad(UI.add(UI.row(8), [chip, UI.gap(), money, UI.button("", func(): Settings.open(main), {"style": Color("1b1550"), "r": 14, "h": 50, "w": 50, "icon": "gear"})]), 16))
+	add_child(UI.gap(18))
+	var title := UI.number("WHSTO TILES", 48, 900); title.add_theme_constant_override("outline_size", 14); title.add_theme_color_override("font_outline_color", Color(0.35, 0.2, 1, 0.35)); add_child(title)
+	# the mascot stands on the podium painted into the background, at any screen height
+	var area := Control.new(); area.size_flags_vertical = SIZE_EXPAND_FILL; area.mouse_filter = MOUSE_FILTER_IGNORE; add_child(area)
+	var bot := UI.pic(preload("res://art/mascot.png"), 10); area.add_child(bot)
+	var place := func():
+		var s: Vector2 = main.size; var k := maxf(s.x / 640.0, s.y / 1000.0); var feet := s.y / 2 + (748 - 500) * k; var w := 378.0 * k * 0.844
+		bot.size = Vector2(w, w * 1.125); bot.position = Vector2(area.size.x / 2 - w / 2, feet - area.global_position.y - w * 1.125 * 0.955)
+	area.resized.connect(place); place.call_deferred()
+	var side := UI.row(0); side.set_anchors_preset(PRESET_TOP_WIDE); side.offset_left = 14; side.offset_right = -14; side.offset_top = 16; area.add_child(side)
+	UI.add(side, [_challenge("daily", "cal", Color("5fb0ff")), UI.gap(), _challenge("weekly", "cup", UI.GOLD)])
+	var l := Game.current_level()
+	var b := UI.button("", func(): main.play(job(l)), {"h": 84, "r": 24})
+	var words := UI.add(UI.col(0), [UI.label(tr("play_now"), 27, 800), UI.label(tr("next_up") % tr(l.song), 13, 500, Color("e6e4ff"))]); words.alignment = ALIGNMENT_CENTER
+	var r := UI.add(UI.row(14), [UI.icon("play", 32), words]); r.alignment = ALIGNMENT_CENTER; r.set_anchors_preset(PRESET_FULL_RECT); b.add_child(r)
+	add_child(UI.pad(b, 24)); add_child(UI.gap(18)); _tick()
+
+static func job(l: Dictionary) -> Dictionary:
+	var j := l.duplicate(); j.mode = "level"; return j
+
+func _challenge(kind: String, ic: String, c: Color) -> Button:
+	var ch := Library.challenge(kind); var done: bool = Save.data.challenges.has(ch.id)
+	var t := UI.number("", 12, 600, Color("9fd0ff") if kind == "daily" else Color("ffd875")); t.custom_minimum_size.y = 17
+	var v := UI.add(UI.col(3), [UI.icon(ic, 30, c), UI.wrap(UI.label(tr(kind), 12, 700, Color.WHITE, true)), t])
+	if done: t.text = tr("done"); t.text_direction = Control.TEXT_DIRECTION_AUTO
+	else: _timers.append([t, int(ch.ends)])
+	return UI.inside(UI.button("", func(): _open(ch), {"style": Color(0.106, 0.082, 0.314, 0.93), "w": 92, "h": 96}), v, 6, 11)
+
+func _open(ch: Dictionary) -> void:
+	var j := ch.duplicate(); j.mode = "challenge"; var s := Library.song(ch.song)
+	var pic := UI.fill(Color.WHITE, Color.WHITE, 22, {"tex": Library.cover(s.cover), "border": 2.0}); pic.custom_minimum_size = Vector2(150, 150); pic.size_flags_horizontal = SIZE_SHRINK_CENTER
+	var info := tr(ch.difficulty) + (" • " + tr("mirrored") if ch.mirror else "") + (" • x%.1f" % ch.speed if ch.speed > 1 else "")
+	var prize := UI.coins(ch.coins, 18); prize.alignment = ALIGNMENT_CENTER
+	main.dialog(UI.add(UI.col(12), [UI.label(tr(ch.kind), 22, 800, Color.WHITE, true), pic, UI.label(tr(s.id), 24, 800, Color.WHITE, true), UI.label(info, 14, 500, UI.MUTE, true), prize if not Save.data.challenges.has(ch.id) else UI.label(tr("your_best") + " " + UI.num(int(Save.data.challenges[ch.id])), 15, 600, UI.SKY, true),
+		UI.button(tr("start"), func(): main.close_dialog(); main.play(j), {"icon": "play", "size": 20, "h": 60})]))
+
+func _tick() -> void:
+	while is_inside_tree():
+		for t in _timers:
+			var left := maxi(0, t[1] - int(Time.get_unix_time_from_system()))
+			if left >= 172800: t[0].text = tr("days_left") % (left / 86400); t[0].text_direction = Control.TEXT_DIRECTION_AUTO
+			else: t[0].text = UI.clock(left)
+		await get_tree().create_timer(1.0).timeout

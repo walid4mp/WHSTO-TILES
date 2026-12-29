@@ -1,0 +1,126 @@
+class_name Stage
+extends Node3D
+## Draws the runway and tiles for a Round. Camera and lanes match the approved "Stage" design.
+
+const LANE := 1.12
+const HALF := 0.95
+const ASPECT := 390.0 / 844.0
+const FAR := 62.0
+const POOL := 48
+var speed := 12.0
+var hold_on := [false, false, false, false]
+var _cam := Camera3D.new()
+var _back := MeshInstance3D.new()
+var _track := MeshInstance3D.new()
+var _tiles: Array[MeshInstance3D] = []
+var _of := {}   # note index -> tile
+var _free: Array[int] = []
+var _fx: Array[CPUParticles3D] = []
+var _beams: Array[MeshInstance3D] = []
+var _press := Vector4.ZERO
+var _burst := Vector4.ZERO
+var _colors: Array = []
+var _fi := 0
+var _first := 0
+
+static func col(h: String) -> Vector3: var c := Color(h); return Vector3(c.r, c.g, c.b)
+
+func _ready() -> void:
+	add_child(_cam); _cam.position = Vector3(0, 5.7, 6.3); _cam.look_at(Vector3(0, 0, -6.3)); _cam.far = 200
+	var skin := Game.equipped("tile"); _colors = [skin.a, skin.b]
+	var bm := ShaderMaterial.new(); bm.shader = preload("res://src/shaders/backdrop.gdshader"); bm.render_priority = -10
+	bm.set_shader_parameter("tex", preload("res://art/backdrop.webp")); bm.set_shader_parameter("hue", Game.equipped("stage").hue)
+	var qm := QuadMesh.new(); var d := 120.0; var s := 2.0 * d * tan(deg_to_rad(31.5)) * 1000.0 / 844.0; qm.size = Vector2(s, s)
+	_back.mesh = qm; _back.material_override = bm; _back.position.z = -d; _cam.add_child(_back)
+	var tm := ShaderMaterial.new(); tm.shader = preload("res://src/shaders/track.gdshader"); tm.render_priority = -5
+	var pm := PlaneMesh.new(); pm.size = Vector2(5.6, FAR + 8.0); pm.center_offset = Vector3(0, 0, -FAR * 0.5 + 4.0)
+	_track.mesh = pm; _track.material_override = tm; add_child(_track)
+	for i in POOL:
+		var m := MeshInstance3D.new(); var mat := ShaderMaterial.new(); mat.shader = preload("res://src/shaders/tile.gdshader")
+		m.mesh = ArrayMesh.new(); m.material_override = mat; m.visible = false; m.custom_aabb = AABB(Vector3(-2, -1, -80), Vector3(4, 2, 160)); add_child(m); _tiles.append(m); _free.append(i)
+	_build_fx(); get_viewport().size_changed.connect(_fit); _fit()
+
+func _fit() -> void:
+	var r := get_viewport().get_visible_rect().size
+	if r.x / r.y <= ASPECT: _cam.keep_aspect = Camera3D.KEEP_WIDTH; _cam.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(31.5)) * ASPECT))
+	else: _cam.keep_aspect = Camera3D.KEEP_HEIGHT; _cam.fov = 63.0
+
+func _build_fx() -> void:
+	var kind: String = Game.equipped("fx").id
+	for i in 8:
+		var p := CPUParticles3D.new(); var q := QuadMesh.new(); q.size = Vector2.ONE * (0.2 if kind == "fx_shards" else 0.36)
+		var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.vertex_color_use_as_albedo = true; m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES; m.billboard_keep_scale = true; m.no_depth_test = true
+		m.albedo_texture = load({"fx_shards": "res://art/icons/play.png", "fx_stars": "res://art/icons/star.png", "fx_notes": "res://art/icons/music.png"}[kind])
+		q.material = m; p.mesh = q; p.emitting = false; p.one_shot = true; p.explosiveness = 0.95; p.amount = 14; p.lifetime = 0.55; p.direction = Vector3.UP; p.spread = 70; p.gravity = Vector3(0, -9, 0)
+		p.initial_velocity_min = 2.5; p.initial_velocity_max = 6.5; p.angle_max = 360; p.angular_velocity_max = 400; p.angular_velocity_min = -400; p.scale_amount_min = 0.5; p.scale_amount_max = 1.2
+		var g := Gradient.new(); g.set_color(0, Color.WHITE); g.set_color(1, Color(Color(_colors[0][1]), 0)); p.color_ramp = g; add_child(p); _fx.append(p)
+	for l in 4:
+		var b := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(1.5, 6); b.mesh = q; b.position = Vector3((l - 1.5) * LANE, 2.6, 0.1)
+		var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; m.albedo_texture = preload("res://art/glow.png"); m.no_depth_test = true
+		b.material_override = m; b.visible = false; add_child(b); _beams.append(b)
+
+func lane_at(screen: Vector2) -> int:
+	## Reads the lane where the finger is on the runway; below the hit line it follows the line itself.
+	var o := _cam.project_ray_origin(screen); var d := _cam.project_ray_normal(screen); var x := INF
+	if d.y < -0.01:
+		var p := o - d * (o.y / d.y)
+		if p.z < 0.0 and p.z > -16.0: x = p.x
+	if x == INF:
+		var a := _cam.unproject_position(Vector3(-2 * LANE, 0, 0)).x; var b := _cam.unproject_position(Vector3(2 * LANE, 0, 0)).x
+		x = remap(screen.x, a, b, -2 * LANE, 2 * LANE)
+	return clampi(floori(x / LANE + 2.0), 0, 3)
+
+func press(l: int) -> void: _press[l] = 1.0
+func hit(l: int, r: int) -> void:
+	_burst[l] = 1.0 if r == Rules.PERFECT else 0.6
+	var p := _fx[_fi]; _fi = (_fi + 1) % _fx.size(); p.position = Vector3((l - 1.5) * LANE, 0.3, 0); p.restart()
+
+func render(r: Round, now: float, beat: float, dt: float) -> void:
+	for l in 4:
+		_press[l] = 1.0 if hold_on[l] else move_toward(_press[l], 0.0, dt * 5.0); _burst[l] = move_toward(_burst[l], 0.0, dt * 3.5)
+		_beams[l].visible = _burst[l] > 0.01 or hold_on[l]
+		_beams[l].material_override.albedo_color = Color(Color(_colors[l % 2][1]), maxf(_burst[l], 0.5 if hold_on[l] else 0.0) * 0.6)
+	var tm: ShaderMaterial = _track.material_override
+	tm.set_shader_parameter("press", _press); tm.set_shader_parameter("burst", _burst); tm.set_shader_parameter("scroll", fmod(now * speed, 4.0)); tm.set_shader_parameter("beat", beat); tm.set_shader_parameter("danger", smoothstep(40.0, 10.0, r.energy))
+	_back.material_override.set_shader_parameter("beat", beat)
+	for i in _of.keys():
+		if r.state[i] == Round.DONE and (r.results[i] != Rules.MISS or z_of(r, i, now) > 6.0): _drop(i)
+	while _first < r.size() and (r.state[_first] == Round.DONE and not _of.has(_first)) and r.t[_first] < now: _first += 1
+	var i := _first
+	while i < r.size() and (r.t[i] - now) * speed < FAR:
+		if r.state[i] != Round.DONE or _of.has(i): _place(r, i, now)
+		i += 1
+
+func z_of(r: Round, i: int, now: float) -> float: return (now - r.t[i]) * speed
+
+func _place(r: Round, i: int, now: float) -> void:
+	if not _of.has(i):
+		if _free.is_empty(): return
+		_of[i] = _free.pop_back()
+		var c: Array = _colors[(r.lane[i] + int(r.hold[i] > 0)) % 2]; var mt: ShaderMaterial = _tiles[_of[i]].material_override
+		mt.set_shader_parameter("deep", col(c[0])); mt.set_shader_parameter("light", col(c[1])); mt.set_shader_parameter("fade", 1.0)
+		_shape(_tiles[_of[i]], HALF + r.hold[i] * speed * 0.5)
+	var m := _tiles[_of[i]]; var z := z_of(r, i, now); var half: float = HALF + r.hold[i] * speed * 0.5
+	var mat: ShaderMaterial = m.material_override
+	if r.state[i] == Round.HOLDING:  # the played part has gone: keep the front edge on the line
+		half = maxf(HALF * 0.6, HALF + ((r.t[i] + r.hold[i] - now) * speed) * 0.5); _shape(m, half); z = 0.0
+		mat.set_shader_parameter("lit", 0.6)
+	else: mat.set_shader_parameter("lit", 0.0 if r.results[i] != Rules.MISS else -0.2)
+	if r.results[i] == Rules.MISS: mat.set_shader_parameter("fade", 0.35)
+	else: mat.set_shader_parameter("fade", smoothstep(FAR, FAR - 10.0, -z))
+	m.position = Vector3((r.lane[i] - 1.5) * LANE, 0.0, z + HALF - half); m.visible = true
+
+func _drop(i: int) -> void:
+	_tiles[_of[i]].visible = false; _free.append(_of[i]); _of.erase(i)
+
+func _shape(m: MeshInstance3D, half: float) -> void:
+	m.material_override.set_shader_parameter("half_size", Vector2(0.5, half))
+	var v := PackedVector3Array(); var uv := PackedVector2Array(); var c := PackedColorArray(); var ix := PackedInt32Array()
+	for k in 5:
+		var g := 0.4 if k == 0 else 0.0; var y: float = [0.01, 0.03, 0.09, 0.15, 0.21][k]; var n := v.size()
+		for s in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			var p := Vector2(s.x * (0.5 + g), s.y * (half + g)); v.append(Vector3(p.x, y, p.y)); uv.append(p); c.append(Color([0.0, 0.5, 0.5, 0.5, 1.0][k], 0, 0))
+		ix.append_array([n, n + 1, n + 2, n, n + 2, n + 3])
+	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_TEX_UV2] = uv; a[Mesh.ARRAY_COLOR] = c; a[Mesh.ARRAY_INDEX] = ix
+	var am: ArrayMesh = m.mesh; am.clear_surfaces(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)

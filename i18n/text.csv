@@ -1,0 +1,135 @@
+keys,ar,en,fr
+home,الرئيسية,Home,Accueil
+songs,الأغاني,Songs,Chansons
+tour,الجولة,Tour,Tournée
+shop,المتجر,Shop,Boutique
+me,حسابي,Me,Profil
+level_n,المستوى %d,Level %d,Niveau %d
+play_now,العب الآن,Play now,Jouer
+next_up,التالي: %s,Next: %s,À suivre : %s
+daily,تحدي اليوم,Daily,Défi du jour
+weekly,تحدي الأسبوع,Weekly,Défi hebdo
+done,أُنجز,Done,Réussi
+days_left,%d أيام,%d days,%d jours
+pick_song,اختر أغنيتك,Pick a song,Choisis un titre
+all,الكل,All,Tout
+electro,إلكترو,Electro,Électro
+oriental,شرقي,Oriental,Oriental
+classical,كلاسيك,Classical,Classique
+piano,بيانو,Piano,Piano
+rhythm,إيقاع,Rhythm,Rythme
+beginner,مبتدئ,Beginner,Débutant
+medium,متوسط,Medium,Moyen
+advanced,متقدم,Advanced,Avancé
+expert,احترافي,Expert,Expert
+start,ابدأ العزف,Start,Commencer
+preview,معاينة,Preview,Écouter
+stop,إيقاف,Stop,Arrêter
+by_bpm,من %s بسرعة %d نبضة,"By %s, %d BPM","Par %s, %d BPM"
+your_best,أفضل نتيجة,Your best,Ton record
+accuracy,الدقة,Accuracy,Précision
+best_combo,أعلى كومبو,Best combo,Combo max
+not_played,لم تعزفها بعد على هذه الصعوبة,Not played at this difficulty yet,Pas encore jouée à cette difficulté
+needs_stars,تُفتح عند %d نجمة,Opens at %d stars,Débloqué à %d étoiles
+perfect,مثالي,Perfect,Parfait
+great,رائع,Great,Super
+good,جيد,Good,Bien
+miss,فائت,Miss,Raté
+combo,كومبو %d,Combo %d,Combo %d
+paused,توقف مؤقت,Paused,Pause
+resume,استئناف,Resume,Reprendre
+restart,إعادة,Retry,Rejouer
+quit,خروج,Quit,Quitter
+get_ready,استعد,Get ready,Prépare-toi
+new_best,أفضل نتيجة لك، أعلى بـ %s,"New best, up by %s","Nouveau record, +%s"
+first_best,أول نتيجة لك في هذه الأغنية,Your first score on this song,Ton premier score sur ce titre
+show_over,انتهى العرض قبل نهاية الأغنية,The show ended early,Le show s'est arrêté trop tôt
+one_star_tip,"تحتاج 400,000 نقطة للنجمة الأولى","You need 400,000 points for the first star",Il faut 400 000 points pour la première étoile
+your_run,أداؤك خلال الأغنية,Your run,Ta partie
+xp,خبرة,XP,XP
+coins,عملات,Coins,Pièces
+next_level,المرحلة التالية,Next level,Niveau suivant
+back_to_songs,العودة إلى الأغاني,Back to songs,Retour aux titres
+back_home,العودة إلى الرئيسية,Back to home,Retour à l'accueil
+level_up,ارتقيت إلى المستوى %d,You reached level %d,Tu passes niveau %d
+challenge_done,أُنجز التحدي,Challenge complete,Défi réussi
+tour_title,جولة WHSTO,WHSTO tour,Tournée WHSTO
+tour_sub,كل مدينة حفل جديد وأغانٍ أصعب,"Each city is a new, harder show","Chaque ville, un show plus dur"
+algiers,الجزائر العاصمة,Algiers,Alger
+oran,وهران,Oran,Oran
+tunis,تونس,Tunis,Tunis
+cairo,القاهرة,Cairo,Le Caire
+paris,باريس,Paris,Paris
+stage_n,المرحلة %d: %s,Level %d: %s,Niveau %d : %s
+go_stage,اصعد إلى المسرح,Take the stage,Monter sur scène
+mirrored,معكوسة,Mirrored,Miroir
+gift_day,هدية اليوم %d من 7,Day %d of 7 gift,Cadeau du jour %d sur 7
+gift_ready,%d عملة بانتظارك,%d coins waiting,%d pièces t'attendent
+gift_later,عُد غداً لتأخذ %d عملة,Come back tomorrow for %d coins,Reviens demain pour %d pièces
+claim,استلم,Claim,Prendre
+tiles,المربعات,Tiles,Tuiles
+stages,المسارح,Stages,Scènes
+effects,المؤثرات,Effects,Effets
+in_use,مستخدم,In use,Utilisé
+use,استخدم,Use,Utiliser
+electric,كهربائي,Electric,Électrique
+violet,بنفسجي,Violet,Violet
+neon_rose,وردي نيون,Neon rose,Rose néon
+gold,ذهب الحفل,Show gold,Or du show
+aurora,شفق,Aurora,Aurore
+midnight,منتصف الليل,Midnight,Minuit
+stage_blue,أزرق WHSTO,WHSTO blue,Bleu WHSTO
+stage_rose,وردي,Rose,Rose
+stage_teal,فيروزي,Teal,Turquoise
+stage_ember,جمر,Ember,Braise
+fx_shards,شظايا,Shards,Éclats
+fx_stars,نجوم,Stars,Étoiles
+fx_notes,نغمات,Notes,Notes
+buy_q,شراء %s مقابل %d عملة؟,Buy %s for %d coins?,Acheter %s pour %d pièces ?
+buy,شراء,Buy,Acheter
+cancel,إلغاء,Cancel,Annuler
+short_coins,ينقصك %d عملة. اكسبها من المراحل والتحديات.,You need %d more coins. Earn them in levels and challenges.,Il te manque %d pièces. Gagne-les dans les niveaux et défis.
+guest,ضيف,Guest,Invité
+xp_left,بقي %d نقطة خبرة للمستوى التالي,%d XP to the next level,%d XP avant le prochain niveau
+plays,جولة,Plays,Parties
+avg_accuracy,متوسط الدقة,Avg accuracy,Précision moy.
+achievements,الإنجازات,Achievements,Succès
+n_of_m,%d من %d,%d of %d,%d sur %d
+stars_30,30 نجمة,30 stars,30 étoiles
+stars_100,100 نجمة,100 stars,100 étoiles
+plays_25,25 جولة,25 plays,25 parties
+combo_100,كومبو 100,Combo 100,Combo 100
+combo_300,كومبو 300,Combo 300,Combo 300
+full_combo,بلا أخطاء,Full combo,Sans faute
+all_perfect,مثالي كامل,All perfect,Tout parfait
+streak_7,7 أيام متتالية,7-day streak,7 jours de suite
+recent,آخر الجولات,Recent plays,Parties récentes
+no_plays,اعزف أول أغنية لتظهر نتائجك هنا.,Play a song and your results appear here.,Joue un titre et tes résultats s'afficheront ici.
+settings,الإعدادات,Settings,Réglages
+language,اللغة,Language,Langue
+music_vol,صوت الموسيقى,Music volume,Volume musique
+sfx_vol,صوت المؤثرات,Effects volume,Volume effets
+haptics,الاهتزاز,Vibration,Vibration
+tile_speed,سرعة المربعات,Tile speed,Vitesse des tuiles
+timing,معايرة التوقيت,Timing,Calage du son
+timing_now,الإزاحة الحالية %d مللي ثانية,Current offset %d ms,Décalage actuel %d ms
+calibrate,عاير,Calibrate,Calibrer
+cal_help,انقر الشاشة مع كل دقة تسمعها,Tap the screen on every beat you hear,Touche l'écran à chaque battement
+cal_n,%d من 12,%d of 12,%d sur 12
+cal_done,تم الضبط على %d مللي ثانية,Set to %d ms,Réglé sur %d ms
+cal_bad,النقرات غير منتظمة. حاول مرة أخرى.,Your taps were uneven. Try again.,Touches irrégulières. Réessaie.
+reset,تصفير,Reset,Remettre à 0
+close,إغلاق,Close,Fermer
+your_name,اسمك,Your name,Ton nom
+exit_q,هل تريد الخروج من اللعبة؟,Leave the game?,Quitter le jeu ?
+credits,تطوير ونشر WHSTO، whsto.com,"Made and published by WHSTO, whsto.com","Développé et publié par WHSTO, whsto.com"
+night_pulse,نبض الليل,Night Pulse,Pouls de nuit
+atlas_winds,رياح الأطلس,Atlas Winds,Vents de l'Atlas
+fur_elise,إلى إليزا,Für Elise,La Lettre à Élise
+rain_strings,مطر على الوتر,Rain on Strings,Pluie sur les cordes
+desert_train,قطار الصحراء,Desert Train,Train du désert
+turkish_march,المسيرة التركية,Turkish March,Marche turque
+neon_casbah,قصبة النيون,Neon Casbah,Casbah néon
+moon_letters,رسائل القمر,Moon Letters,Lettres de lune
+Beethoven,بيتهوفن,Beethoven,Beethoven
+Mozart,موزارت,Mozart,Mozart
