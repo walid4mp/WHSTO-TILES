@@ -60,7 +60,17 @@ def bass(m, d, v):
 def pad(m, d, v):
     n = int((d + .4) * SR); f = hz(m)
     return filt(sum(saw(f * x, n, p) for x, p in ((1, .1), (1.008, .5), (.992, .8))), 1500) * env(n, .18, 1, .8, .5) * v * .1
-VOICE = dict(piano=piano, pluck=pluck, oud=oud, bell=bell)
+def ney(m, d, v):
+    n = int((d + .25) * SR); t = np.arange(n) / SR; f = hz(m); rng = np.random.RandomState(m)
+    ph = 2 * np.pi * f * (t - .0035 * np.minimum(t / .5, 1) * np.cos(2 * np.pi * 5.2 * t) / 5.2)
+    y = np.sin(ph) + .42 * np.sin(2 * ph) + .2 * np.sin(3 * ph) + .07 * np.sin(4 * ph)
+    air = filt(rng.randn(n), [min(f * 1.5, 6000), min(f * 5, 12000)], 'band')
+    return (y + air * (.12 + .9 * np.exp(-t * 45))) * env(n, .008, .3, .75, .2) * v * .42
+def marimba(m, d, v):
+    n = int(.9 * SR); t = np.arange(n) / SR; f = hz(m)
+    y = np.sin(2 * np.pi * f * t) * np.exp(-t * 5) + .5 * np.sin(2 * np.pi * f * 3.93 * t) * np.exp(-t * 16) + .22 * np.sin(2 * np.pi * min(f * 9.2, 16000) * t) * np.exp(-t * 40)
+    return y * np.minimum(t / .001, 1) * np.clip((.9 - t) / .1, 0, 1) * v * .75
+VOICE = dict(piano=piano, pluck=pluck, oud=oud, bell=bell, ney=ney, marimba=marimba)
 
 def kick():
     t = np.arange(int(.32 * SR)) / SR
@@ -146,7 +156,7 @@ def parse(s, t, u):
         t += l * u
     return out, t
 def lh(chords, t, u, bar_u, style):
-    o = []; V = dict(A=[45, 52, 57, 60, 64], E=[40, 52, 56, 59, 62], C=[48, 55, 60, 64, 67], G=[43, 55, 59, 62, 65], D=[50, 57, 62, 65, 69], F=[41, 53, 57, 60, 65], B=[47, 54, 59, 63, 66])
+    o = []; V = dict(A=[45, 52, 57, 60, 64], E=[40, 52, 56, 59, 62], C=[48, 55, 60, 64, 67], G=[43, 55, 59, 62, 65], D=[50, 57, 62, 65, 69], F=[41, 53, 57, 60, 65], B=[47, 54, 59, 63, 66], d=[50, 57, 62, 66, 69], a=[45, 52, 57, 61, 64], e=[40, 52, 55, 59, 64])  # small letters: D and A major, E minor
     for ch in chords.split():
         if ch != '-':
             v = V[ch]
@@ -183,6 +193,15 @@ EL_R = 'E5 D#5 E5 B4 D5 C5 A4:2 r C4 E4 A4 B4:2 r E4 G#4 B4 C5:2 r E4 E5 D#5 E5 
 TK_A = 'B4 A4 G#4 A4 C5:2 r:2 D5 C5 B4 C5 E5:2 r:2 F5 E5 D#5 E5 B5 A5 G#5 A5 B5 A5 G#5 A5 C6:4 A5:2 C6:2 B5:2 A5:2 G5:2 A5:2 B5:2 A5:2 G5:2 A5:2 B5:2 A5:2 G5:2 F#5:2 E5:4 '
 TK_B = 'E5:2 F5:2 G5:2 G5:2 A5 G5 F5 E5 D5:4 E5:2 F5:2 G5:2 G5:2 A5 G5 F5 E5 D5:4 C5:2 D5:2 E5:2 E5:2 F5 E5 D5 C5 B4:4 C5:2 D5:2 E5:2 E5:2 F5 E5 D5 C5 B4:4 '
 TK_C = 'B4 A4 G#4 A4 C5:2 r:2 D5 C5 B4 C5 E5:2 r:2 F5 E5 D#5 E5 B5 A5 G#5 A5 B5 A5 G#5 A5 C6:4 A5:2 B5:2 C6:2 B5:2 A5:2 G#5:2 A5:2 E5:2 F5:2 D5:2 C5:4 B4:4 A4:4 '
+OD_1 = 'E5:2 E5:2 F5:2 G5:2 G5:2 F5:2 E5:2 D5:2 C5:2 C5:2 D5:2 E5:2 '
+OD_B = 'D5:2 D5:2 E5:2 C5:2 D5:2 E5 F5 E5:2 C5:2 D5:2 E5 F5 E5:2 D5:2 C5:2 D5:2 G4:4 '
+OD_T = OD_1 + 'E5:3 D5 D5:4 ' + OD_1 + 'D5:3 C5 C5:4 ' + OD_B + OD_1 + 'D5:3 C5 C5:4 '
+OV_1 = 'E5 C5 E5 C5 F5 D5 G5 E5 G5 E5 F5 D5 E5 C5 D5 B4 C5 E5 C5 E5 D5 F5 E5 G5 '
+OD_V = OV_1 + 'E5 C5 E5 D5 D5 B4 G4 B4 ' + OV_1 + 'D5 F5 D5 C5 C5 G4 C5:2 ' + 'D5 B4 D5 B4 E5 C5 C5 G4 D5 B4 E5 F5 E5 C5 C5 G4 D5 B4 E5 F5 E5 C5 D5 B4 C5 G4 D5 B4 G4 A4 B4 G4 ' + OV_1 + 'D5 F5 D5 C5 C5 G4 C5:2 '
+OD_C = 'C G C G C G C C G C G G C G C C'
+MN_1 = 'D5:2 G4 A4 B4 C5 D5:2 G4:2 G4:2 E5:2 C5 D5 E5 F#5 G5:2 G4:2 G4:2 C5:2 D5 C5 B4 A4 B4:2 C5 B4 A4 G4 '
+MN_A = MN_1 + 'F#4:2 G4 A4 B4 G4 A4:6 ' + MN_1 + 'A4:2 B4 A4 G4 F#4 G4:6 '
+MN_B = 'B5:2 G5 A5 B5 G5 A5:2 D5 E5 F#5 D5 G5:2 E5 F#5 G5 D5 C#5:2 B4 C#5 A4:2 A4 B4 C#5 D5 E5 F#5 G5:2 F#5:2 E5:2 F#5:2 A4:2 C#5:2 D5:6 D5:2 G4 F#4 G4:2 E5:2 G4 F#4 G4:2 D5:2 C5:2 B4:2 A4 G4 F#4 G4 A4:2 D4 E4 F#4 G4 A4 B4 C5:2 B4:2 A4:2 B4 D5 G4:2 F#4:2 G4:6 '
 SONGS = dict(
  night_pulse=dict(seed=11, bpm=128, root=57, scale='minor', prog=[0, 5, 2, 6], rhythms=RH, form=FORM, voice='pluck', bassline=BS, drums=ED, genre='electro', cover=0),
  atlas_winds=dict(seed=5, bpm=96, root=50, scale='hijaz', prog=[0, 0, 1, 0, 3, 3, 1, 0], rhythms=RH, form=[('i', 'a', 2, 0), ('v', 'a', 8, 1), ('b', 'b', 8, 2), ('d', 'c', 8, 3)], voice='oud', bassline=BS[:2], drums=MAQ, genre='oriental', cover=1),
@@ -192,6 +211,14 @@ SONGS = dict(
  turkish_march=dict(unit=.118, bar=8, beat=4, lh='oom', voice='piano', drums_from=6, order=['A', 'A', 'B', 'C', 'B', 'C', 'A', 'A', 'B', 'C', 'B', 'C'], parts=dict(A=(TK_A, 'A A A A E E B E', 4), B=(TK_B, 'C G C G A E A E', 4), C=(TK_C, 'A A A F E A D A', 4)), genre='classical', cover=5),
  neon_casbah=dict(seed=31, bpm=112, root=55, scale='hijaz', prog=[0, 3, 1, 0], rhythms=RH, form=[('i', 'b', 4, 1), ('v', 'a', 8, 2), ('d', 'c', 8, 3), ('k', 'b', 4, 1), ('d', 'c', 8, 3)], voice='pluck', bassline=BS, drums=[{}, {'dum': [0, 8], 'tek': [6, 12]}, {**ED[2], 'tek': [3, 6, 11]}, {**ED[3], 'tek': [3, 6, 11, 14]}], genre='oriental', cover=6),
  moon_letters=dict(seed=42, bpm=104, root=57, scale='dorian', prog=[0, 3, 6, 4], rhythms=RS, form=[('i', 'a', 4, 1), ('v', 'b', 8, 2), ('k', 'a', 4, 1), ('d', 'b', 8, 3), ('o', 'a', 4, 1)], voice='bell', bassline=BS, drums=SOFT, genre='electro', cover=7),
+ oran_dance=dict(seed=57, bpm=118, root=57, scale='hijaz', prog=[0, 1, 0, 6, 0, 3, 1, 0], rhythms=RH, form=[('i', 'a', 4, 0), ('v', 'b', 8, 2), ('d', 'c', 8, 3), ('k', 'a', 4, 1), ('d', 'c', 8, 3), ('o', 'b', 4, 2)], voice='pluck', bassline=BS, drums=[MAQ[0], MAQ[1], {**ED[2], 'tek': [3, 6, 10, 14]}, {**ED[3], 'dum': [0, 6, 8], 'tek': [3, 6, 10, 13, 14]}], genre='oriental', cover=8),
+ ney_dawn=dict(seed=64, bpm=88, root=62, scale='minor', prog=[0, 0, 5, 6, 3, 3, 6, 0], rhythms=RS, form=[('i', 'a', 4, 0), ('v', 'a', 8, 1), ('d', 'b', 8, 2), ('o', 'a', 4, 1)], voice='ney', bassline=BS[:2], drums=MAQ[:3], genre='oriental', cover=9),
+ drum_market=dict(seed=73, bpm=124, root=57, scale='minor', prog=[0, 6, 0, 5], rhythms=RH, form=FORM, voice='marimba', bassline=BS, drums=[{'dum': [0, 6, 10], 'tek': [3, 12]}, {'dum': [0, 6, 10], 'tek': [3, 4, 12, 14], 'hat': EIGHT}, {'dum': [0, 3, 6, 10], 'kick': [0, 8], 'tek': [2, 4, 12, 14, 15], 'hat': EIGHT}, {'kick': F4, 'dum': [3, 6, 10, 11], 'tek': [2, 4, 7, 12, 14, 15], 'ohat': OFF}], genre='rhythm', cover=10),
+ skyline=dict(seed=88, bpm=132, root=60, scale='major', prog=[5, 3, 0, 4], rhythms=RH, form=FORM + [('o', 'a', 4, 1)], voice='pluck', bassline=BS, drums=ED, genre='electro', cover=11),
+ music_box=dict(seed=95, bpm=108, root=65, scale='major', prog=[0, 5, 3, 4], hold=1, rhythms=RS, form=[('i', 'a', 4, 0), ('v', 'b', 8, 1), ('d', 'c', 8, 2), ('k', 'a', 4, 0), ('d', 'b', 8, 2)], voice='bell', bassline=BS[:2], drums=SOFT, genre='piano', cover=12),
+ storm_keys=dict(seed=106, bpm=146, root=57, scale='minor', prog=[0, 3, 5, 4], rhythms=RH, form=FORM + [('b', 'b', 4, 2), ('d', 'c', 4, 3)], voice='piano', bassline=BS, drums=[{}, {'hat': EIGHT}, {'kick': [0, 6, 8], 'snare': [4, 12], 'hat': EIGHT}, {'kick': [0, 6, 8, 14], 'snare': [4, 12], 'hat': list(range(16))}], genre='piano', cover=13),
+ ode_to_joy=dict(unit=.205, bar=8, beat=2, lh='oom', voice='piano', drums_from=1, order=['T', 'V', 'V'], parts=dict(T=(OD_T, OD_C, 0), V=(OD_V, OD_C, 0)), genre='classical', cover=14),
+ minuet=dict(unit=.212, bar=6, beat=2, lh='oom', voice='piano', order=['A', 'A', 'B', 'B'], parts=dict(A=(MN_A, 'G G C G A G d d G G C G A G d G', 0), B=(MN_B, 'G d e a a a a d G C G d d A d G', 0)), genre='classical', cover=15),
 )
 
 DIFF = dict(beginner=(.56, 0), medium=(.36, 0), advanced=(.225, 0), expert=(.15, 1))

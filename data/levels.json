@@ -24,6 +24,31 @@
    "id": "paris",
    "stars": 170,
    "difficulty": "expert"
+  },
+  {
+   "id": "istanbul",
+   "stars": 235,
+   "difficulty": "advanced"
+  },
+  {
+   "id": "dubai",
+   "stars": 300,
+   "difficulty": "advanced"
+  },
+  {
+   "id": "london",
+   "stars": 365,
+   "difficulty": "expert"
+  },
+  {
+   "id": "tokyo",
+   "stars": 430,
+   "difficulty": "expert"
+  },
+  {
+   "id": "new_york",
+   "stars": 500,
+   "difficulty": "expert"
   }
  ],
  "levels": [
@@ -1026,6 +1051,1006 @@
    "speed": 1.165,
    "mirror": true,
    "coins": 160
+  },
+  {
+   "id": "istanbul_01",
+   "number": 101,
+   "city": "istanbul",
+   "song": "oran_dance",
+   "difficulty": "medium",
+   "speed": 1.06,
+   "mirror": false,
+   "coins": 115
+  },
+  {
+   "id": "istanbul_02",
+   "number": 102,
+   "city": "istanbul",
+   "song": "ode_to_joy",
+   "difficulty": "medium",
+   "speed": 1.06,
+   "mirror": false,
+   "coins": 115
+  },
+  {
+   "id": "istanbul_03",
+   "number": 103,
+   "city": "istanbul",
+   "song": "ney_dawn",
+   "difficulty": "medium",
+   "speed": 1.06,
+   "mirror": false,
+   "coins": 115
+  },
+  {
+   "id": "istanbul_04",
+   "number": 104,
+   "city": "istanbul",
+   "song": "music_box",
+   "difficulty": "medium",
+   "speed": 1.06,
+   "mirror": false,
+   "coins": 115
+  },
+  {
+   "id": "istanbul_05",
+   "number": 105,
+   "city": "istanbul",
+   "song": "minuet",
+   "difficulty": "medium",
+   "speed": 1.06,
+   "mirror": false,
+   "coins": 115
+  },
+  {
+   "id": "istanbul_06",
+   "number": 106,
+   "city": "istanbul",
+   "song": "ney_dawn",
+   "difficulty": "medium",
+   "speed": 1.095,
+   "mirror": true,
+   "coins": 115
+  },
+  {
+   "id": "istanbul_07",
+   "number": 107,
+   "city": "istanbul",
+   "song": "music_box",
+   "difficulty": "medium",
+   "speed": 1.095,
+   "mirror": true,
+   "coins": 115
+  },
+  {
+   "id": "istanbul_08",
+   "number": 108,
+   "city": "istanbul",
+   "song": "minuet",
+   "difficulty": "medium",
+   "speed": 1.095,
+   "mirror": true,
+   "coins": 115
+  },
+  {
+   "id": "istanbul_09",
+   "number": 109,
+   "city": "istanbul",
+   "song": "oran_dance",
+   "difficulty": "medium",
+   "speed": 1.095,
+   "mirror": true,
+   "coins": 115
+  },
+  {
+   "id": "istanbul_10",
+   "number": 110,
+   "city": "istanbul",
+   "song": "ode_to_joy",
+   "difficulty": "medium",
+   "speed": 1.095,
+   "mirror": true,
+   "coins": 115
+  },
+  {
+   "id": "istanbul_11",
+   "number": 111,
+   "city": "istanbul",
+   "song": "minuet",
+   "difficulty": "advanced",
+   "speed": 1.13,
+   "mirror": false,
+   "coins": 115
+  },
+  {
+   "id": "istanbul_12",
+   "number": 112,
+   "city": "istanbul",
+   "song": "oran_dance",
+   "difficulty": "advanced",
+   "speed": 1.13,
+   "mirror": false,
+   "coins": 115
+  },
+  {
+   "id": "istanbul_13",
+   "number": 113,
+   "city": "istanbul",
+   "song": "ode_to_joy",
+   "difficulty": "advanced",
+   "speed": 1.13,
+   "mirror": false,
+   "coins": 115
+  },
+  {
+   "id": "istanbul_14",
+   "number": 114,
+   "city": "istanbul",
+   "song": "ney_dawn",
+   "difficulty": "advanced",
+   "speed": 1.13,
+   "mirror": false,
+   "coins": 115
+  },
+  {
+   "id": "istanbul_15",
+   "number": 115,
+   "city": "istanbul",
+   "song": "music_box",
+   "difficulty": "advanced",
+   "speed": 1.13,
+   "mirror": false,
+   "coins": 115
+  },
+  {
+   "id": "istanbul_16",
+   "number": 116,
+   "city": "istanbul",
+   "song": "ode_to_joy",
+   "difficulty": "advanced",
+   "speed": 1.165,
+   "mirror": true,
+   "coins": 115
+  },
+  {
+   "id": "istanbul_17",
+   "number": 117,
+   "city": "istanbul",
+   "song": "ney_dawn",
+   "difficulty": "advanced",
+   "speed": 1.165,
+   "mirror": true,
+   "coins": 115
+  },
+  {
+   "id": "istanbul_18",
+   "number": 118,
+   "city": "istanbul",
+   "song": "music_box",
+   "difficulty": "advanced",
+   "speed": 1.165,
+   "mirror": true,
+   "coins": 115
+  },
+  {
+   "id": "istanbul_19",
+   "number": 119,
+   "city": "istanbul",
+   "song": "minuet",
+   "difficulty": "advanced",
+   "speed": 1.165,
+   "mirror": true,
+   "coins": 115
+  },
+  {
+   "id": "istanbul_20",
+   "number": 120,
+   "city": "istanbul",
+   "song": "oran_dance",
+   "difficulty": "advanced",
+   "speed": 1.165,
+   "mirror": true,
+   "coins": 175
+  },
+  {
+   "id": "dubai_01",
+   "number": 121,
+   "city": "dubai",
+   "song": "skyline",
+   "difficulty": "advanced",
+   "speed": 1.08,
+   "mirror": false,
+   "coins": 130
+  },
+  {
+   "id": "dubai_02",
+   "number": 122,
+   "city": "dubai",
+   "song": "oran_dance",
+   "difficulty": "advanced",
+   "speed": 1.08,
+   "mirror": false,
+   "coins": 130
+  },
+  {
+   "id": "dubai_03",
+   "number": 123,
+   "city": "dubai",
+   "song": "drum_market",
+   "difficulty": "advanced",
+   "speed": 1.08,
+   "mirror": false,
+   "coins": 130
+  },
+  {
+   "id": "dubai_04",
+   "number": 124,
+   "city": "dubai",
+   "song": "ney_dawn",
+   "difficulty": "advanced",
+   "speed": 1.08,
+   "mirror": false,
+   "coins": 130
+  },
+  {
+   "id": "dubai_05",
+   "number": 125,
+   "city": "dubai",
+   "song": "ode_to_joy",
+   "difficulty": "advanced",
+   "speed": 1.08,
+   "mirror": false,
+   "coins": 130
+  },
+  {
+   "id": "dubai_06",
+   "number": 126,
+   "city": "dubai",
+   "song": "drum_market",
+   "difficulty": "advanced",
+   "speed": 1.115,
+   "mirror": true,
+   "coins": 130
+  },
+  {
+   "id": "dubai_07",
+   "number": 127,
+   "city": "dubai",
+   "song": "ney_dawn",
+   "difficulty": "advanced",
+   "speed": 1.115,
+   "mirror": true,
+   "coins": 130
+  },
+  {
+   "id": "dubai_08",
+   "number": 128,
+   "city": "dubai",
+   "song": "ode_to_joy",
+   "difficulty": "advanced",
+   "speed": 1.115,
+   "mirror": true,
+   "coins": 130
+  },
+  {
+   "id": "dubai_09",
+   "number": 129,
+   "city": "dubai",
+   "song": "skyline",
+   "difficulty": "advanced",
+   "speed": 1.115,
+   "mirror": true,
+   "coins": 130
+  },
+  {
+   "id": "dubai_10",
+   "number": 130,
+   "city": "dubai",
+   "song": "oran_dance",
+   "difficulty": "advanced",
+   "speed": 1.115,
+   "mirror": true,
+   "coins": 130
+  },
+  {
+   "id": "dubai_11",
+   "number": 131,
+   "city": "dubai",
+   "song": "ode_to_joy",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 130
+  },
+  {
+   "id": "dubai_12",
+   "number": 132,
+   "city": "dubai",
+   "song": "skyline",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 130
+  },
+  {
+   "id": "dubai_13",
+   "number": 133,
+   "city": "dubai",
+   "song": "oran_dance",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 130
+  },
+  {
+   "id": "dubai_14",
+   "number": 134,
+   "city": "dubai",
+   "song": "drum_market",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 130
+  },
+  {
+   "id": "dubai_15",
+   "number": 135,
+   "city": "dubai",
+   "song": "ney_dawn",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 130
+  },
+  {
+   "id": "dubai_16",
+   "number": 136,
+   "city": "dubai",
+   "song": "oran_dance",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 130
+  },
+  {
+   "id": "dubai_17",
+   "number": 137,
+   "city": "dubai",
+   "song": "drum_market",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 130
+  },
+  {
+   "id": "dubai_18",
+   "number": 138,
+   "city": "dubai",
+   "song": "ney_dawn",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 130
+  },
+  {
+   "id": "dubai_19",
+   "number": 139,
+   "city": "dubai",
+   "song": "ode_to_joy",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 130
+  },
+  {
+   "id": "dubai_20",
+   "number": 140,
+   "city": "dubai",
+   "song": "skyline",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 190
+  },
+  {
+   "id": "london_01",
+   "number": 141,
+   "city": "london",
+   "song": "minuet",
+   "difficulty": "advanced",
+   "speed": 1.08,
+   "mirror": false,
+   "coins": 145
+  },
+  {
+   "id": "london_02",
+   "number": 142,
+   "city": "london",
+   "song": "storm_keys",
+   "difficulty": "advanced",
+   "speed": 1.08,
+   "mirror": false,
+   "coins": 145
+  },
+  {
+   "id": "london_03",
+   "number": 143,
+   "city": "london",
+   "song": "skyline",
+   "difficulty": "advanced",
+   "speed": 1.08,
+   "mirror": false,
+   "coins": 145
+  },
+  {
+   "id": "london_04",
+   "number": 144,
+   "city": "london",
+   "song": "music_box",
+   "difficulty": "advanced",
+   "speed": 1.08,
+   "mirror": false,
+   "coins": 145
+  },
+  {
+   "id": "london_05",
+   "number": 145,
+   "city": "london",
+   "song": "turkish_march",
+   "difficulty": "advanced",
+   "speed": 1.08,
+   "mirror": false,
+   "coins": 145
+  },
+  {
+   "id": "london_06",
+   "number": 146,
+   "city": "london",
+   "song": "skyline",
+   "difficulty": "advanced",
+   "speed": 1.115,
+   "mirror": true,
+   "coins": 145
+  },
+  {
+   "id": "london_07",
+   "number": 147,
+   "city": "london",
+   "song": "music_box",
+   "difficulty": "advanced",
+   "speed": 1.115,
+   "mirror": true,
+   "coins": 145
+  },
+  {
+   "id": "london_08",
+   "number": 148,
+   "city": "london",
+   "song": "turkish_march",
+   "difficulty": "advanced",
+   "speed": 1.115,
+   "mirror": true,
+   "coins": 145
+  },
+  {
+   "id": "london_09",
+   "number": 149,
+   "city": "london",
+   "song": "minuet",
+   "difficulty": "advanced",
+   "speed": 1.115,
+   "mirror": true,
+   "coins": 145
+  },
+  {
+   "id": "london_10",
+   "number": 150,
+   "city": "london",
+   "song": "storm_keys",
+   "difficulty": "advanced",
+   "speed": 1.115,
+   "mirror": true,
+   "coins": 145
+  },
+  {
+   "id": "london_11",
+   "number": 151,
+   "city": "london",
+   "song": "turkish_march",
+   "difficulty": "expert",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 145
+  },
+  {
+   "id": "london_12",
+   "number": 152,
+   "city": "london",
+   "song": "minuet",
+   "difficulty": "expert",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 145
+  },
+  {
+   "id": "london_13",
+   "number": 153,
+   "city": "london",
+   "song": "storm_keys",
+   "difficulty": "expert",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 145
+  },
+  {
+   "id": "london_14",
+   "number": 154,
+   "city": "london",
+   "song": "skyline",
+   "difficulty": "expert",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 145
+  },
+  {
+   "id": "london_15",
+   "number": 155,
+   "city": "london",
+   "song": "music_box",
+   "difficulty": "expert",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 145
+  },
+  {
+   "id": "london_16",
+   "number": 156,
+   "city": "london",
+   "song": "storm_keys",
+   "difficulty": "expert",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 145
+  },
+  {
+   "id": "london_17",
+   "number": 157,
+   "city": "london",
+   "song": "skyline",
+   "difficulty": "expert",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 145
+  },
+  {
+   "id": "london_18",
+   "number": 158,
+   "city": "london",
+   "song": "music_box",
+   "difficulty": "expert",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 145
+  },
+  {
+   "id": "london_19",
+   "number": 159,
+   "city": "london",
+   "song": "turkish_march",
+   "difficulty": "expert",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 145
+  },
+  {
+   "id": "london_20",
+   "number": 160,
+   "city": "london",
+   "song": "minuet",
+   "difficulty": "expert",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 205
+  },
+  {
+   "id": "tokyo_01",
+   "number": 161,
+   "city": "tokyo",
+   "song": "drum_market",
+   "difficulty": "expert",
+   "speed": 1.1,
+   "mirror": false,
+   "coins": 160
+  },
+  {
+   "id": "tokyo_02",
+   "number": 162,
+   "city": "tokyo",
+   "song": "skyline",
+   "difficulty": "expert",
+   "speed": 1.1,
+   "mirror": false,
+   "coins": 160
+  },
+  {
+   "id": "tokyo_03",
+   "number": 163,
+   "city": "tokyo",
+   "song": "desert_train",
+   "difficulty": "expert",
+   "speed": 1.1,
+   "mirror": false,
+   "coins": 160
+  },
+  {
+   "id": "tokyo_04",
+   "number": 164,
+   "city": "tokyo",
+   "song": "storm_keys",
+   "difficulty": "expert",
+   "speed": 1.1,
+   "mirror": false,
+   "coins": 160
+  },
+  {
+   "id": "tokyo_05",
+   "number": 165,
+   "city": "tokyo",
+   "song": "oran_dance",
+   "difficulty": "expert",
+   "speed": 1.1,
+   "mirror": false,
+   "coins": 160
+  },
+  {
+   "id": "tokyo_06",
+   "number": 166,
+   "city": "tokyo",
+   "song": "desert_train",
+   "difficulty": "expert",
+   "speed": 1.135,
+   "mirror": true,
+   "coins": 160
+  },
+  {
+   "id": "tokyo_07",
+   "number": 167,
+   "city": "tokyo",
+   "song": "storm_keys",
+   "difficulty": "expert",
+   "speed": 1.135,
+   "mirror": true,
+   "coins": 160
+  },
+  {
+   "id": "tokyo_08",
+   "number": 168,
+   "city": "tokyo",
+   "song": "oran_dance",
+   "difficulty": "expert",
+   "speed": 1.135,
+   "mirror": true,
+   "coins": 160
+  },
+  {
+   "id": "tokyo_09",
+   "number": 169,
+   "city": "tokyo",
+   "song": "drum_market",
+   "difficulty": "expert",
+   "speed": 1.135,
+   "mirror": true,
+   "coins": 160
+  },
+  {
+   "id": "tokyo_10",
+   "number": 170,
+   "city": "tokyo",
+   "song": "skyline",
+   "difficulty": "expert",
+   "speed": 1.135,
+   "mirror": true,
+   "coins": 160
+  },
+  {
+   "id": "tokyo_11",
+   "number": 171,
+   "city": "tokyo",
+   "song": "oran_dance",
+   "difficulty": "expert",
+   "speed": 1.17,
+   "mirror": false,
+   "coins": 160
+  },
+  {
+   "id": "tokyo_12",
+   "number": 172,
+   "city": "tokyo",
+   "song": "drum_market",
+   "difficulty": "expert",
+   "speed": 1.17,
+   "mirror": false,
+   "coins": 160
+  },
+  {
+   "id": "tokyo_13",
+   "number": 173,
+   "city": "tokyo",
+   "song": "skyline",
+   "difficulty": "expert",
+   "speed": 1.17,
+   "mirror": false,
+   "coins": 160
+  },
+  {
+   "id": "tokyo_14",
+   "number": 174,
+   "city": "tokyo",
+   "song": "desert_train",
+   "difficulty": "expert",
+   "speed": 1.17,
+   "mirror": false,
+   "coins": 160
+  },
+  {
+   "id": "tokyo_15",
+   "number": 175,
+   "city": "tokyo",
+   "song": "storm_keys",
+   "difficulty": "expert",
+   "speed": 1.17,
+   "mirror": false,
+   "coins": 160
+  },
+  {
+   "id": "tokyo_16",
+   "number": 176,
+   "city": "tokyo",
+   "song": "skyline",
+   "difficulty": "expert",
+   "speed": 1.205,
+   "mirror": true,
+   "coins": 160
+  },
+  {
+   "id": "tokyo_17",
+   "number": 177,
+   "city": "tokyo",
+   "song": "desert_train",
+   "difficulty": "expert",
+   "speed": 1.205,
+   "mirror": true,
+   "coins": 160
+  },
+  {
+   "id": "tokyo_18",
+   "number": 178,
+   "city": "tokyo",
+   "song": "storm_keys",
+   "difficulty": "expert",
+   "speed": 1.205,
+   "mirror": true,
+   "coins": 160
+  },
+  {
+   "id": "tokyo_19",
+   "number": 179,
+   "city": "tokyo",
+   "song": "oran_dance",
+   "difficulty": "expert",
+   "speed": 1.205,
+   "mirror": true,
+   "coins": 160
+  },
+  {
+   "id": "tokyo_20",
+   "number": 180,
+   "city": "tokyo",
+   "song": "drum_market",
+   "difficulty": "expert",
+   "speed": 1.205,
+   "mirror": true,
+   "coins": 220
+  },
+  {
+   "id": "new_york_01",
+   "number": 181,
+   "city": "new_york",
+   "song": "storm_keys",
+   "difficulty": "expert",
+   "speed": 1.14,
+   "mirror": false,
+   "coins": 175
+  },
+  {
+   "id": "new_york_02",
+   "number": 182,
+   "city": "new_york",
+   "song": "night_pulse",
+   "difficulty": "expert",
+   "speed": 1.14,
+   "mirror": false,
+   "coins": 175
+  },
+  {
+   "id": "new_york_03",
+   "number": 183,
+   "city": "new_york",
+   "song": "drum_market",
+   "difficulty": "expert",
+   "speed": 1.14,
+   "mirror": false,
+   "coins": 175
+  },
+  {
+   "id": "new_york_04",
+   "number": 184,
+   "city": "new_york",
+   "song": "ode_to_joy",
+   "difficulty": "expert",
+   "speed": 1.14,
+   "mirror": false,
+   "coins": 175
+  },
+  {
+   "id": "new_york_05",
+   "number": 185,
+   "city": "new_york",
+   "song": "skyline",
+   "difficulty": "expert",
+   "speed": 1.14,
+   "mirror": false,
+   "coins": 175
+  },
+  {
+   "id": "new_york_06",
+   "number": 186,
+   "city": "new_york",
+   "song": "drum_market",
+   "difficulty": "expert",
+   "speed": 1.175,
+   "mirror": true,
+   "coins": 175
+  },
+  {
+   "id": "new_york_07",
+   "number": 187,
+   "city": "new_york",
+   "song": "ode_to_joy",
+   "difficulty": "expert",
+   "speed": 1.175,
+   "mirror": true,
+   "coins": 175
+  },
+  {
+   "id": "new_york_08",
+   "number": 188,
+   "city": "new_york",
+   "song": "skyline",
+   "difficulty": "expert",
+   "speed": 1.175,
+   "mirror": true,
+   "coins": 175
+  },
+  {
+   "id": "new_york_09",
+   "number": 189,
+   "city": "new_york",
+   "song": "storm_keys",
+   "difficulty": "expert",
+   "speed": 1.175,
+   "mirror": true,
+   "coins": 175
+  },
+  {
+   "id": "new_york_10",
+   "number": 190,
+   "city": "new_york",
+   "song": "night_pulse",
+   "difficulty": "expert",
+   "speed": 1.175,
+   "mirror": true,
+   "coins": 175
+  },
+  {
+   "id": "new_york_11",
+   "number": 191,
+   "city": "new_york",
+   "song": "skyline",
+   "difficulty": "expert",
+   "speed": 1.21,
+   "mirror": false,
+   "coins": 175
+  },
+  {
+   "id": "new_york_12",
+   "number": 192,
+   "city": "new_york",
+   "song": "storm_keys",
+   "difficulty": "expert",
+   "speed": 1.21,
+   "mirror": false,
+   "coins": 175
+  },
+  {
+   "id": "new_york_13",
+   "number": 193,
+   "city": "new_york",
+   "song": "night_pulse",
+   "difficulty": "expert",
+   "speed": 1.21,
+   "mirror": false,
+   "coins": 175
+  },
+  {
+   "id": "new_york_14",
+   "number": 194,
+   "city": "new_york",
+   "song": "drum_market",
+   "difficulty": "expert",
+   "speed": 1.21,
+   "mirror": false,
+   "coins": 175
+  },
+  {
+   "id": "new_york_15",
+   "number": 195,
+   "city": "new_york",
+   "song": "ode_to_joy",
+   "difficulty": "expert",
+   "speed": 1.21,
+   "mirror": false,
+   "coins": 175
+  },
+  {
+   "id": "new_york_16",
+   "number": 196,
+   "city": "new_york",
+   "song": "night_pulse",
+   "difficulty": "expert",
+   "speed": 1.245,
+   "mirror": true,
+   "coins": 175
+  },
+  {
+   "id": "new_york_17",
+   "number": 197,
+   "city": "new_york",
+   "song": "drum_market",
+   "difficulty": "expert",
+   "speed": 1.245,
+   "mirror": true,
+   "coins": 175
+  },
+  {
+   "id": "new_york_18",
+   "number": 198,
+   "city": "new_york",
+   "song": "ode_to_joy",
+   "difficulty": "expert",
+   "speed": 1.245,
+   "mirror": true,
+   "coins": 175
+  },
+  {
+   "id": "new_york_19",
+   "number": 199,
+   "city": "new_york",
+   "song": "skyline",
+   "difficulty": "expert",
+   "speed": 1.245,
+   "mirror": true,
+   "coins": 175
+  },
+  {
+   "id": "new_york_20",
+   "number": 200,
+   "city": "new_york",
+   "song": "storm_keys",
+   "difficulty": "expert",
+   "speed": 1.245,
+   "mirror": true,
+   "coins": 235
   }
  ]
 }

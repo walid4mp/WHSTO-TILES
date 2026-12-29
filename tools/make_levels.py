@@ -5,13 +5,21 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SONGS = [  # id, artist, genre, cover, stars needed, preview start (s)
  ('night_pulse', 'WHSTO Originals', 'electro', 0, 0, 31), ('fur_elise', 'Beethoven', 'classical', 2, 0, 2), ('rain_strings', 'WHSTO Originals', 'piano', 3, 0, 36),
  ('atlas_winds', 'WHSTO Originals', 'oriental', 1, 8, 47), ('moon_letters', 'WHSTO Originals', 'electro', 7, 20, 39), ('neon_casbah', 'WHSTO Originals', 'oriental', 6, 36, 27),
- ('desert_train', 'WHSTO Originals', 'rhythm', 4, 56, 29), ('turkish_march', 'Mozart', 'classical', 5, 80, 18)]
+ ('desert_train', 'WHSTO Originals', 'rhythm', 4, 56, 29), ('turkish_march', 'Mozart', 'classical', 5, 80, 18),
+ ('oran_dance', 'WHSTO Originals', 'oriental', 8, 14, 26), ('ode_to_joy', 'Beethoven', 'classical', 14, 28, 28), ('music_box', 'WHSTO Originals', 'piano', 12, 45, 28), ('ney_dawn', 'WHSTO Originals', 'oriental', 9, 68, 34),
+ ('minuet', 'Petzold', 'classical', 15, 95, 2), ('skyline', 'WHSTO Originals', 'electro', 11, 125, 31), ('drum_market', 'WHSTO Originals', 'rhythm', 10, 160, 33), ('storm_keys', 'WHSTO Originals', 'piano', 13, 200, 28)]
+SONGS.sort(key=lambda s: s[4])
 # city, stars to open, (difficulty for first / second half), base speed, songs in rotation
 CITIES = [('algiers', 0, ('beginner', 'beginner'), .92, ['night_pulse', 'fur_elise', 'rain_strings', 'moon_letters', 'atlas_winds']),
  ('oran', 24, ('beginner', 'medium'), 1.0, ['atlas_winds', 'night_pulse', 'moon_letters', 'fur_elise', 'neon_casbah']),
  ('tunis', 60, ('medium', 'advanced'), 1.0, ['neon_casbah', 'rain_strings', 'desert_train', 'night_pulse', 'atlas_winds']),
  ('cairo', 110, ('advanced', 'advanced'), 1.04, ['desert_train', 'turkish_march', 'neon_casbah', 'moon_letters', 'night_pulse']),
- ('paris', 170, ('advanced', 'expert'), 1.06, ['turkish_march', 'desert_train', 'fur_elise', 'night_pulse', 'neon_casbah'])]
+ ('paris', 170, ('advanced', 'expert'), 1.06, ['turkish_march', 'desert_train', 'fur_elise', 'night_pulse', 'neon_casbah']),
+ ('istanbul', 235, ('medium', 'advanced'), 1.06, ['oran_dance', 'ode_to_joy', 'ney_dawn', 'music_box', 'minuet']),
+ ('dubai', 300, ('advanced', 'advanced'), 1.08, ['skyline', 'oran_dance', 'drum_market', 'ney_dawn', 'ode_to_joy']),
+ ('london', 365, ('advanced', 'expert'), 1.08, ['minuet', 'storm_keys', 'skyline', 'music_box', 'turkish_march']),
+ ('tokyo', 430, ('expert', 'expert'), 1.1, ['drum_market', 'skyline', 'desert_train', 'storm_keys', 'oran_dance']),
+ ('new_york', 500, ('expert', 'expert'), 1.14, ['storm_keys', 'night_pulse', 'drum_market', 'ode_to_joy', 'skyline'])]
 PER_CITY = 20
 levels, n = [], 0
 for ci, (city, need, diffs, speed, rot) in enumerate(CITIES):

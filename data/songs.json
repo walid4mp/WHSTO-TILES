@@ -40,6 +40,16 @@
   "length": 71.0
  },
  {
+  "id": "oran_dance",
+  "artist": "WHSTO Originals",
+  "genre": "oriental",
+  "cover": 8,
+  "stars": 14,
+  "preview": 26,
+  "bpm": 118,
+  "length": 78.754
+ },
+ {
   "id": "moon_letters",
   "artist": "WHSTO Originals",
   "genre": "electro",
@@ -48,6 +58,16 @@
   "preview": 39,
   "bpm": 104,
   "length": 70.423
+ },
+ {
+  "id": "ode_to_joy",
+  "artist": "Beethoven",
+  "genre": "classical",
+  "cover": 14,
+  "stars": 28,
+  "preview": 28,
+  "bpm": 146,
+  "length": 83.72
  },
  {
   "id": "neon_casbah",
@@ -60,6 +80,16 @@
   "length": 74.214
  },
  {
+  "id": "music_box",
+  "artist": "WHSTO Originals",
+  "genre": "piano",
+  "cover": 12,
+  "stars": 45,
+  "preview": 28,
+  "bpm": 108,
+  "length": 76.833
+ },
+ {
   "id": "desert_train",
   "artist": "WHSTO Originals",
   "genre": "rhythm",
@@ -70,6 +100,16 @@
   "length": 73.786
  },
  {
+  "id": "ney_dawn",
+  "artist": "WHSTO Originals",
+  "genre": "oriental",
+  "cover": 9,
+  "stars": 68,
+  "preview": 34,
+  "bpm": 88,
+  "length": 71.682
+ },
+ {
   "id": "turkish_march",
   "artist": "Mozart",
   "genre": "classical",
@@ -78,5 +118,45 @@
   "preview": 18,
   "bpm": 127,
   "length": 95.624
+ },
+ {
+  "id": "minuet",
+  "artist": "Petzold",
+  "genre": "classical",
+  "cover": 15,
+  "stars": 95,
+  "preview": 2,
+  "bpm": 142,
+  "length": 86.408
+ },
+ {
+  "id": "skyline",
+  "artist": "WHSTO Originals",
+  "genre": "electro",
+  "cover": 11,
+  "stars": 125,
+  "preview": 31,
+  "bpm": 132,
+  "length": 78.045
+ },
+ {
+  "id": "drum_market",
+  "artist": "WHSTO Originals",
+  "genre": "rhythm",
+  "cover": 10,
+  "stars": 160,
+  "preview": 33,
+  "bpm": 124,
+  "length": 75.113
+ },
+ {
+  "id": "storm_keys",
+  "artist": "WHSTO Originals",
+  "genre": "piano",
+  "cover": 13,
+  "stars": 200,
+  "preview": 28,
+  "bpm": 146,
+  "length": 77.473
  }
 ]
