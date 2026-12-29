@@ -49,6 +49,7 @@ func _show(i: int) -> void:
 	else:
 		var r := UI.row(4); var line := UI.stars(int(b.stars), 16)
 		if int(b.get("crowns", 0)) > 0: UI.add(line, [UI.icon("crown", 18, UI.GOLD), UI.number("x%d" % int(b.crowns), 14, 700, UI.GOLD)])
+		if b.get("grade", "") != "": UI.add(line, [UI.gap_w(8), UI.number(b.grade, 20, 900, UI.GOLD)])
 		c.add_child(UI.add(UI.col(8), [r, line]))
 		for x in [[UI.num(int(b.score)), "your_best"], ["%.1f%%" % (b.accuracy * 100), "accuracy"], [str(int(b.combo)), "best_combo"]]: r.add_child(UI.grow(UI.add(UI.col(0), [UI.number(x[0], 19, 800, UI.SKY if x[1] == "your_best" else Color.WHITE), UI.label(tr(x[1]), 12, 500, UI.MUTE, true)])))
 	_info.add_child(c)

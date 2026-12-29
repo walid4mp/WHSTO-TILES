@@ -282,3 +282,44 @@ moscow,موسكو,Moscow,Moscou
 beirut,بيروت,Beirut,Beyrouth
 cancun,كانكون,Cancún,Cancún
 sydney,سيدني,Sydney,Sydney
+plus,مثالي+,Perfect+,Parfait+
+swipe_it,اسحب!,Swipe!,Glisse !
+swipes_n,سحب: %d,Swipes: %d,Glissées : %d
+help_swipe,مربع بسهم: اضغطه ثم اسحب إصبعك باتجاه السهم,"Tile with an arrow: touch it, then swipe the way it points",Tuile avec flèche : touche-la puis glisse dans son sens
+grade,التقدير,Grade,Note
+duel,مبارزة,Duel,Duel
+league_of,الدوري %s,%s league,Ligue %s
+bronze,البرونزي,Bronze,Bronze
+silver,الفضي,Silver,Argent
+gold_league,الذهبي,Gold,Or
+platinum,البلاتيني,Platinum,Platine
+diamond,الماسي,Diamond,Diamant
+legend,الأسطوري,Legend,Légende
+duel_help,أغنية واحدة ضد الروبوت، وهو خصم من الجهاز وليس لاعباً حقيقياً. الأعلى نقاطاً يفوز بالكؤوس، والروبوت يقوى في كل دوري.,"One song against the robot, a computer opponent, not a real player. The higher score wins trophies, and the robot gets stronger in every league.","Un titre contre le robot, un adversaire virtuel et non un vrai joueur. Le meilleur score gagne des trophées, et le robot progresse à chaque ligue."
+next_league,الدوري التالي: %s، بقي %d كأساً,"Next league: %s, %d trophies to go","Ligue suivante : %s, encore %d trophées"
+duel_stats,انتصارات: %d من %d • متتالية: %d,Wins: %d of %d • Streak: %d,Victoires : %d sur %d • Série : %d
+duel_won,فزت!,You win!,Victoire !
+duel_lost,فاز الروبوت,The robot wins,Le robot gagne
+duel_again,مبارزة جديدة,New duel,Nouveau duel
+league_up,صعدت إلى الدوري %s! ومعه 200 عملة,Promoted to %s league! 200 coins,Promu en ligue %s ! 200 pièces
+lead_you,أنت متقدم بـ %s,You lead by %s,Tu mènes de %s
+lead_robot,الروبوت متقدم بـ %s,The robot leads by %s,Le robot mène de %s
+robot_fell,سقط الروبوت!,The robot fell!,Le robot est tombé !
+robot_fell_help,تجاوز %s لتفوز,Pass %s to win,Dépasse %s pour gagner
+season,الموسم,Season,Saison
+season_n,الموسم %d,Season %d,Saison %d
+tier_n,المستوى %d من 30,Tier %d of 30,Palier %d sur 30
+season_help,موسم مجاني بالكامل. النجوم والمهام والتحديات والمبارزات تعطيك نقاطاً، وكل 100 نقطة تفتح جائزة.,"A completely free season. Stars, missions, challenges and duels give points, and every 100 points opens a reward.","Une saison entièrement gratuite. Étoiles, missions, défis et duels donnent des points ; 100 points ouvrent une récompense."
+season_points,نقاط الموسم: %d,Season points: %d,Points de saison : %d
+claim_all,استلم الكل (%d),Claim all (%d),Tout récupérer (%d)
+wide_gift,لمس أوسع لمدة %d دقيقة,Wide touch for %d minutes,Toucher large pendant %d minutes
+n_coins,%s عملة,%s coins,%s pièces
+prism,موشور,Prism,Prisme
+fx_crowns,تيجان,Crowns,Couronnes
+stage_champion,ساحة الأبطال,Champions' arena,Arène des champions
+m_swipes,اسحب %s مربعاً بسهم,Swipe %s arrow tiles,Glisse %s tuiles fléchées
+m_plus,اضغط %s مربعاً بدقة مثالي+,Hit %s tiles with Perfect+,Réussis %s tuiles en Parfait+
+m_duels,افز في مبارزة,Win a duel,Gagne un duel
+duel_10,10 مبارزات فائزة,10 duels won,10 duels gagnés
+plus_1000,1000 مثالي+,"1,000 Perfect+",1 000 Parfait+
+shields_gift,دروع: %d,Shields: %d,Boucliers : %d

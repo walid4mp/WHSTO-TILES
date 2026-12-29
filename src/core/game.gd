@@ -3,7 +3,7 @@ extends Node
 
 signal changed
 const GIFTS := [50, 80, 120, 200, 250, 300, 600]
-const ACHIEVEMENTS := [["stars_30", "star", 30], ["stars_100", "star", 100], ["plays_25", "music", 25], ["combo_100", "play", 100], ["combo_300", "play", 300], ["full_combo", "check", 1], ["all_perfect", "crown", 1], ["streak_7", "gift", 7], ["gold_200", "coin", 200], ["marathon_5", "marathon", 5]]
+const ACHIEVEMENTS := [["stars_30", "star", 30], ["stars_100", "star", 100], ["plays_25", "music", 25], ["combo_100", "play", 100], ["combo_300", "play", 300], ["full_combo", "check", 1], ["all_perfect", "crown", 1], ["streak_7", "gift", 7], ["gold_200", "coin", 200], ["marathon_5", "marathon", 5], ["duel_10", "duel", 10], ["plus_1000", "check", 1000]]
 
 func total_stars() -> int:
 	var n := 0
@@ -57,10 +57,20 @@ func open_chest() -> Dictionary:
 	Save.data.chests = int(Save.data.chests) + 1; var n := int(Save.data.chests); var out := {"coins": mini(300, 80 + 20 * n), "shields": 1 if n % 3 == 0 else 0}
 	Save.data.boost.shields = shields() + out.shields; add_coins(out.coins); return out
 
-## job: {mode: level|free|challenge|festival|marathon, id, song, difficulty, speed, mirror, coins}
-func finish(job: Dictionary, r: Run) -> Dictionary:
+const LEAGUE_COINS := 200  ## for each league reached for the first time
+## Settles a duel: {won, rival, delta, trophies, league, league_up, coins}.
+func _finish_duel(score: int, rival: int) -> Dictionary:
+	var u: Dictionary = Save.data.duel; var won := score > rival; var was := int(u.trophies); u.trophies = Duel.after(was, won); u.plays = int(u.plays) + 1; u.streak = int(u.streak) + 1 if won else 0
+	var l := Duel.league(int(u.trophies)); var up: bool = l > int(u.league); var coins := Duel.coins(l) if won else 0
+	if won: u.wins = int(u.wins) + 1; Missions.duel_won(today())
+	if up: u.league = l; coins += LEAGUE_COINS
+	return {"won": won, "rival": rival, "delta": int(u.trophies) - was, "trophies": int(u.trophies), "league": l, "league_up": up, "coins": coins}
+
+## job: {mode: level|free|challenge|festival|marathon|duel, id, song, difficulty, speed, mirror, coins}
+func finish(job: Dictionary, r: Run, rival := 0) -> Dictionary:
 	var d: Dictionary = Save.data
 	var score := r.score(); var stars := r.stars(); var won := stars > 0; var crowns := r.crowns()
+	var duel := _finish_duel(score, rival) if job.mode == "duel" else {}
 	var long: bool = job.mode == "marathon"; var key: String = job.song + "/" + job.difficulty
 	var old: Dictionary = {"score": d.marathon.score} if long else best(job.song, job.difficulty)
 	var before := int(old.get("score", 0)); var had := int(old.get("stars", 0)); var bonus := 0; var first := false
@@ -78,11 +88,16 @@ func finish(job: Dictionary, r: Run) -> Dictionary:
 	var top := {"score": before, "accuracy": old.get("accuracy", 0.0), "combo": old.get("combo", 0)}
 	if score > before: top = {"score": score, "accuracy": r.accuracy(), "combo": r.best_combo()}
 	if won and not long: d.songs[key] = top.merged({"stars": maxi(stars, int(old.get("stars", 0))), "crowns": maxi(crowns, int(old.get("crowns", 0)))})
+	var g := r.grade()
+	if won and not long and Rules.GRADES.find(g) > Rules.GRADES.find(old.get("grade", "")): d.songs[key].grade = g
+	elif won and not long and old.has("grade"): d.songs[key].grade = old.grade
+	if not duel.is_empty(): gain.coins += duel.coins; d.duel.song = job.song
+	var points := Season.add(Season.earned(r, duel.get("won", false)) + (40 if first else 0))
 	var lv := int(player().level)
 	var gold := r.gold(); gain.coins += gold * Rules.GOLD_COINS
 	d.xp += gain.xp; d.coins += gain.coins
 	var s: Dictionary = d.stats; var first_lap := r.laps[0]
-	s.plays += 1; s.gold += gold; s.notes += r.hits(); s.hit_weight += r.accuracy() * r.hits(); s.best_combo = maxi(int(s.best_combo), r.best_combo())
+	s.plays += 1; s.gold += gold; s.plus += r.plus(); s.swipes += r.swipes(); s.notes += r.hits(); s.hit_weight += r.accuracy() * r.hits(); s.best_combo = maxi(int(s.best_combo), r.best_combo())
 	if won: s.clears += 1
 	if first_lap.progress() >= 1.0 and first_lap.revived == 0:
 		s.full_combos += 1
@@ -91,7 +106,7 @@ func finish(job: Dictionary, r: Run) -> Dictionary:
 	if d.history.size() > 30: d.history.resize(30)
 	Missions.record(r, today())
 	Save.touch(); changed.emit()
-	return {"score": score, "stars": stars, "crowns": crowns, "won": won, "record": won and score > before, "gap": score - before, "had": before, "xp": gain.xp, "coins": gain.coins, "gold": gold, "level_up": int(player().level) > lv, "challenge_done": first}
+	return {"score": score, "stars": stars, "crowns": crowns, "won": won, "record": won and score > before, "gap": score - before, "had": before, "xp": gain.xp, "coins": gain.coins, "gold": gold, "level_up": int(player().level) > lv, "challenge_done": first, "grade": g, "duel": duel, "season": points}
 
 func add_coins(n: int) -> void: Save.data.coins += n; Save.touch(); changed.emit()
 
@@ -128,7 +143,7 @@ func buy_helper(id: String) -> bool:
 	return false
 func buy(id: String) -> bool:
 	var it := Library.item(id)
-	if owns(id) or it.is_empty() or Save.data.coins < it.price: return false
+	if owns(id) or it.is_empty() or it.has("season") or Save.data.coins < it.price: return false
 	Save.data.coins -= it.price; Save.data.owned.append(id); equip(id); return true
 func equip(id: String) -> void:
 	if owns(id): Save.data.equipped[Library.item(id).kind] = id; Save.touch(); changed.emit()
@@ -151,7 +166,7 @@ func achievement_value(id: String) -> int:
 	if id.begins_with("stars"): return total_stars()
 	if id.begins_with("plays"): return int(s.plays)
 	if id.begins_with("combo"): return int(s.best_combo)
-	return int({"full_combo": s.full_combos, "all_perfect": s.perfect_runs, "streak_7": Save.data.gift.streak, "gold_200": s.gold, "marathon_5": Save.data.marathon.songs}[id])
+	return int({"full_combo": s.full_combos, "all_perfect": s.perfect_runs, "streak_7": Save.data.gift.streak, "gold_200": s.gold, "marathon_5": Save.data.marathon.songs, "duel_10": Save.data.duel.wins, "plus_1000": s.plus}[id])
 func can_claim(a: Array) -> bool: return achievement_value(a[0]) >= a[2] and not a[0] in Save.data.claimed
 func claim(a: Array) -> int:
 	if not can_claim(a): return 0

@@ -21,7 +21,7 @@ func _ready() -> void:
 		bot.size = Vector2(w, w * 1.125); bot.position = Vector2(area.size.x / 2 - w / 2, feet - area.global_position.y - w * 1.125 * 0.955)
 	area.resized.connect(place); place.call_deferred()
 	var side := UI.row(0); side.set_anchors_preset(PRESET_TOP_WIDE); side.offset_left = 14; side.offset_right = -14; side.offset_top = 16; area.add_child(side)
-	UI.add(side, [UI.add(UI.col(8), [_challenge("daily", "cal", Color("5fb0ff")), _missions_chip()]), UI.gap(), UI.add(UI.col(8), [_festival_chip(), _challenge("weekly", "cup", UI.GOLD)])])
+	UI.add(side, [UI.add(UI.col(8), [_challenge("daily", "cal", Color("5fb0ff")), _missions_chip(), _duel_chip()]), UI.gap(), UI.add(UI.col(8), [_festival_chip(), _challenge("weekly", "cup", UI.GOLD), _season_chip()])])
 	var l := Game.current_level()
 	var b := UI.button("", func(): main.play(job(l)), {"h": 84, "r": 24})
 	var words := UI.add(UI.col(0), [UI.label(tr("play_now"), 27, 800), UI.label(tr("next_up") % tr(l.song), 13, 500, Color("e6e4ff"))]); words.alignment = ALIGNMENT_CENTER
@@ -44,6 +44,21 @@ func _festival_chip() -> Button:
 	var f := Library.festival(); var got := Game.festival_stars(f.id); var hot: bool = got >= Library.FESTIVAL_GOAL and not Game.festival_state(f.id).claimed
 	var t := UI.number("", 12, 600, Color("ffd875")); t.custom_minimum_size.y = 17; _timers.append([t, int(f.ends)])
 	return UI.inside(UI.button("", func(): Festival.open(main), {"style": Color("3a1fb8") if hot else Color(0.106, 0.082, 0.314, 0.93), "w": 92, "h": 86}), UI.add(UI.col(3), [UI.icon("festival", 28, Color("ff7ab0")), UI.label(tr("festival"), 12, 700, Color.WHITE, true), t]), 6, 10)
+
+func _duel_chip() -> Button:
+	var t := int(Save.data.duel.trophies); var l := Duel.league(t); var n := UI.label(tr(Duel.LEAGUES[l][0]), 12, 700, Color(Duel.COLORS[l]), true)
+	return UI.inside(UI.button("", _open_duel, {"style": Color(0.106, 0.082, 0.314, 0.93), "w": 92, "h": 86}), UI.add(UI.col(3), [UI.icon("duel", 28, Color(Duel.COLORS[l])), UI.label(tr("duel"), 12, 700, Color.WHITE, true), n]), 6, 10)
+func _season_chip() -> Button:
+	var hot := Season.waiting() > 0
+	return UI.inside(UI.button("", func(): main.show_screen("season"), {"style": Color("3a1fb8") if hot else Color(0.106, 0.082, 0.314, 0.93), "w": 92, "h": 86}), UI.add(UI.col(3), [UI.icon("season", 28, UI.GOLD if hot else Color("b99bff")), UI.label(tr("season"), 12, 700, Color.WHITE, true), UI.number("%d/%d" % [Season.tier(), Season.TIERS], 13, 700, UI.GOLD if hot else UI.SKY)]), 6, 10)
+
+func _open_duel() -> void:
+	var d: Dictionary = Save.data.duel; var t := int(d.trophies); var l := Duel.league(t); var c := Color(Duel.COLORS[l]); var v := UI.col(13); var ic := UI.icon("duel", 64, c); ic.size_flags_horizontal = SIZE_SHRINK_CENTER
+	var cup := UI.add(UI.row(6), [UI.icon("cup", 22, UI.GOLD), UI.number(UI.num(t), 20, 800)]); cup.alignment = ALIGNMENT_CENTER
+	UI.add(v, [ic, UI.label(tr("league_of") % tr(Duel.LEAGUES[l][0]), 23, 800, c, true), cup, UI.wrap(UI.label(tr("duel_help"), 14, 500, Color("d6d3f5"), true))])
+	if l < Duel.LEAGUES.size() - 1: v.add_child(UI.wrap(UI.label(tr("next_league") % [tr(Duel.LEAGUES[l + 1][0]), int(Duel.LEAGUES[l + 1][1]) - t], 14, 700, UI.SKY, true)))
+	v.add_child(UI.label(tr("duel_stats") % [int(d.wins), int(d.plays), int(d.streak)], 13, 600, UI.MUTE, true))
+	v.add_child(UI.button(tr("start"), func(): main.close_dialog(); main.play(Duel.job()), {"icon": "play", "size": 20, "h": 60})); main.dialog(v)
 
 func _open_marathon() -> void:
 	var m: Dictionary = Save.data.marathon; var v := UI.col(14); UI.add(v, [UI.icon("marathon", 64, UI.GOLD), UI.label(tr("marathon"), 24, 800, Color.WHITE, true), UI.wrap(UI.label(tr("marathon_help"), 15, 500, Color("d6d3f5"), true))]); v.get_child(0).size_flags_horizontal = SIZE_SHRINK_CENTER

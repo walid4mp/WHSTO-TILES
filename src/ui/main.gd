@@ -3,7 +3,7 @@ extends Control
 
 const TABS := [["home", "home"], ["songs", "music"], ["tour", "map"], ["shop", "shop"], ["me", "user"]]
 const SCREENS := {"home": preload("res://src/ui/home.gd"), "songs": preload("res://src/ui/songs.gd"), "tour": preload("res://src/ui/tour.gd"), "shop": preload("res://src/ui/shop.gd"),
-	"me": preload("res://src/ui/profile.gd"), "results": preload("res://src/ui/results.gd"), "play": preload("res://src/play/play.gd")}
+	"me": preload("res://src/ui/profile.gd"), "season": preload("res://src/ui/season.gd"), "results": preload("res://src/ui/results.gd"), "play": preload("res://src/play/play.gd")}
 var current := ""
 var args := {}
 var screen: Control

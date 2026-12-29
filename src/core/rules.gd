@@ -4,6 +4,9 @@ class_name Rules
 enum { PERFECT, GREAT, GOOD, MISS }
 const WINDOW := [0.055, 0.100, 0.165]
 const SLIPS := 2  ## taps on an empty spot that end the show; the one before is a warning
+const PLUS := 0.025  ## the heart of a perfect hit, shown as Perfect+
+const SWIPES := {"beginner": 0, "medium": 4, "advanced": 8, "expert": 12}  ## swipe tiles in a lap
+const SWIPE_TIME := 0.32  ## seconds to swipe after touching the tile
 const WEIGHT := [1.0, 0.75, 0.4, 0.0]
 ## Where the stars sit, in laps of the song: three in the first lap, two in the second.
 const STAR_AT := [1.0 / 3.0, 2.0 / 3.0, 1.0, 1.5, 2.0]
@@ -17,6 +20,11 @@ static func judge(dt: float) -> int:
 	for i in 3:
 		if absf(dt) <= WINDOW[i]: return i
 	return MISS
+
+## SS, S, A, B or C from the accuracy and the share of Perfect+ hits.
+static func grade(accuracy: float, plus: float) -> String:
+	return "SS" if accuracy >= 0.985 and plus >= 0.5 else "S" if accuracy >= 0.95 else "A" if accuracy >= 0.88 else "B" if accuracy >= 0.75 else "C"
+const GRADES := ["", "C", "B", "A", "S", "SS"]
 
 static func multiplier(combo: int) -> int:
 	return 4 if combo >= 50 else 3 if combo >= 25 else 2 if combo >= 10 else 1

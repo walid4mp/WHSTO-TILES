@@ -4,7 +4,7 @@
 
 <p><img src="docs/screens/home.webp" width="150" alt="الرئيسية"> <img src="docs/screens/play.webp" width="150" alt="اللعب"> <img src="docs/screens/songs.webp" width="150" alt="الأغاني"> <img src="docs/screens/tour.webp" width="150" alt="الجولة"> <img src="docs/screens/results.webp" width="150" alt="النتائج"> </p>
 
-## الحالة: الإصدار 0.6.0، نسخة تجريبية
+## الحالة: الإصدار 0.7.0، نسخة تجريبية
 
 | المرحلة | الحالة |
 |---|---|

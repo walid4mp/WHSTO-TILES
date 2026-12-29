@@ -10,6 +10,10 @@ var clock := SongClock.new()
 var stage := Stage.new()
 var _music := AudioStreamPlayer.new()
 var _fingers := {}
+var _from := {}   # finger -> where it went down, for swipes
+var rival: Duel
+var _lead := UI.label("", 14, 700, Color.WHITE, true)
+var _tug: Control
 var _state := "ready"  # playing, paused, counting, missed, over
 var _bpm := 120.0
 var _speed := 12.0
@@ -36,6 +40,7 @@ func _ready() -> void:
 	set_anchors_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; Input.use_accumulated_input = false
 	run = Run.new(args); add_child(stage)
 	_music.bus = "Music"; add_child(_music); clock.player = _music; clock.offset = Save.data.settings.offset_ms / 1000.0
+	if args.mode == "duel": rival = Duel.new(args)
 	_hud(); DisplayServer.screen_set_keep_on(true); _next_lap()
 
 func _exit_tree() -> void: Input.use_accumulated_input = true; DisplayServer.screen_set_keep_on(false)
@@ -48,10 +53,23 @@ func _hud() -> void:
 	var r := UI.row(8); r.layout_direction = LAYOUT_DIRECTION_LTR; var pb := UI.button("", pause, {"icon": "pause", "style": Color(0.106, 0.082, 0.314, 0.9), "h": 48, "w": 56, "r": 15}); pb.focus_mode = FOCUS_NONE
 	var mc := UI.card(Color(0.106, 0.082, 0.314, 0.9), 15, Vector2(6, 8)); mc.custom_minimum_size = Vector2(56, 48); mc.size_flags_vertical = SIZE_SHRINK_CENTER; mc.add_child(_mult); UI.add(r, [mc, UI.grow(_score), pb]); v.add_child(UI.pad(r, 16))
 	_bar.custom_minimum_size.y = 14; _bar.layout_direction = LAYOUT_DIRECTION_LTR; _bar.mouse_filter = MOUSE_FILTER_IGNORE; v.add_child(UI.pad(_bar, 70)); v.add_child(_lap); _helpers.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(_helpers); _show_helpers()
+	if rival: v.add_child(UI.pad(_versus(), 46)); v.move_child(_helpers, -1)
 	for x in [[Color(1, 1, 1, 0.25), Color(1, 1, 1, 0.25)], [Color("7a3cff"), Color("38a8ff")]]:
 		var f := UI.fill(x[0], x[1], 3); f.anchor_right = 1.0; f.offset_bottom = 6; _bar.add_child(f); _bar_fill = f
 	for l in [_word, _combo]: l.set_anchors_preset(PRESET_CENTER_TOP); l.anchor_top = 0.42 if l == _word else 0.495; l.anchor_bottom = l.anchor_top; l.grow_horizontal = GROW_DIRECTION_BOTH; l.add_theme_constant_override("outline_size", 12); l.add_theme_color_override("font_outline_color", Color(0.06, 0.12, 0.5, 0.8)); add_child(l)
 	_word.custom_minimum_size = Vector2(340, 64); _word.pivot_offset = Vector2(170, 32)
+
+## The duel bar: blue is the player's share, pink is the robot's.
+func _versus() -> Control:
+	var back := UI.fill(UI.PINK, UI.PINK, 5); _tug = UI.fill(Color("38a8ff"), Color("7ad0ff"), 5); var bar := Control.new(); bar.custom_minimum_size.y = 11; bar.layout_direction = LAYOUT_DIRECTION_LTR; bar.mouse_filter = MOUSE_FILTER_IGNORE
+	for f in [back, _tug]: f.set_anchors_preset(PRESET_FULL_RECT); bar.add_child(f)
+	_tug.anchor_right = 0.5; bar.size_flags_vertical = SIZE_SHRINK_CENTER; _lead.add_theme_constant_override("outline_size", 6); _lead.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.2, 0.7))
+	var r := UI.add(UI.row(8), [UI.icon("user", 20, Color("7ad0ff")), UI.grow(bar), UI.icon("robot", 22, UI.PINK)]); r.layout_direction = LAYOUT_DIRECTION_LTR; return UI.add(UI.col(3), [r, _lead])
+var _robot_down := false
+func _show_versus(now: float, dt: float) -> void:
+	var me := run.score(); var it := rival.score(now); _tug.anchor_right = lerpf(_tug.anchor_right, clampf(0.5 + (me - it) / 160000.0, 0.06, 0.94), 1.0 - exp(-8.0 * dt))
+	_lead.text = tr("lead_you" if me >= it else "lead_robot") % UI.num(absi(me - it)); _lead.modulate = Color("9fdcff") if me >= it else Color("ffb3c8")
+	if not _robot_down and now > rival.fell_at + 0.2: _robot_down = true; _announce(tr("robot_fell"), tr("robot_fell_help") % UI.num(rival.final), 1.6); Sound.play("win"); stage.flash()
 
 func _next_lap() -> void:
 	round_ = run.next_lap(); _bpm = Library.song(run.song()).bpm
@@ -87,18 +105,21 @@ func _process(dt: float) -> void:
 	round_.advance(now - _grace)
 	stage.speed = move_toward(stage.speed, _speed, dt * _speed * 0.05); stage.render(round_, now, beat_at(now), dt)
 	_shown = lerpf(_shown, run.score(), 1.0 - exp(-16.0 * dt)); _score.text = UI.num(roundi(_shown)); _progress = lerpf(_progress, round_.progress(), 1.0 - exp(-10.0 * dt)); _bar_fill.anchor_right = maxf(0.02, _progress)
+	if rival: _show_versus(now, dt)
 	if _hush > 0.0:
 		_hush -= dt
 		if _hush <= 0.0: _combo.text = ""; _word.modulate.a = 0.0
 	else: _word.modulate.a = move_toward(_word.modulate.a, 0.0, dt * 1.7)
 	if round_.failed and Game.use_shield(): _shielded()
 	elif round_.failed: _missed()
-	elif now >= _end or (not _music.playing and round_.finished()): _next_lap()
+	elif now >= _end or (not _music.playing and round_.finished()):
+		if rival: _finish()
+		else: _next_lap()
 
 func _bot(now: float) -> void:
 	for i in range(round_._next, round_.size()):
 		if round_.t[i] > now: break
-		if round_.state[i] == Round.WAITING: tap(round_.lane[i], now)
+		if round_.state[i] == Round.WAITING and tap(round_.lane[i], now) and round_.swipe[i]: _swipe(round_.lane[i], round_.swipe[i])
 
 ## `near`: the neighbour lane to try when the wide-touch helper is on.
 func touch(l: int, near: int, now: float) -> int:
@@ -113,16 +134,27 @@ func tap(l: int, now: float) -> bool:
 	if i >= 0 and round_.state[i] == Round.HOLDING: stage.hold_on[l] = true
 	return i >= 0
 
+func _swipe(l: int, dir: int) -> void:
+	if round_.swipe_to(l, dir): stage.flick(l, dir)
+
+const SWIPE_PART := 0.055  ## of the screen's width: about a third of a centimetre on a phone
+func _moved(index: int, at: Vector2) -> void:
+	if not _fingers.has(index): return
+	var d: Vector2 = at - _from[index]
+	if absf(d.x) >= size.x * SWIPE_PART and absf(d.x) > absf(d.y) * 0.6: _swipe(_fingers[index], signi(int(signf(d.x))))
+
 func _input(e: InputEvent) -> void:
-	if _state != "playing" or not e is InputEventScreenTouch: return
+	if _state != "playing": return
+	if e is InputEventScreenDrag: _moved(e.index, e.position); return
+	if not e is InputEventScreenTouch: return
 	if e.pressed:
 		if e.position.y < _bar.global_position.y + 24: return  # HUD
-		_fingers[e.index] = touch(stage.lane_at(e.position), stage.lane_near(e.position), clock.now())
+		_from[e.index] = e.position; _fingers[e.index] = touch(stage.lane_at(e.position), stage.lane_near(e.position), clock.now())
 	elif _fingers.has(e.index):
-		var l: int = _fingers[e.index]; _fingers.erase(e.index)
+		_moved(e.index, e.position); var l: int = _fingers[e.index]; _fingers.erase(e.index)
 		if not l in _fingers.values(): round_.release(l, clock.now())
 
-func _on_judged(i: int, r: int, _dt: float) -> void:
+func _on_judged(i: int, r: int, dt: float) -> void:
 	_mult.text = "x%d" % Rules.multiplier(round_.combo)
 	if round_.combo == 50 and _hush <= 0.0: _announce(tr("fever"), "x4", 1.1); stage.flash()
 	stage.fever = 1.0 if round_.combo >= 50 else 0.0
@@ -132,6 +164,8 @@ func _on_judged(i: int, r: int, _dt: float) -> void:
 	if _hush <= 0.0:
 		_word.text = tr(["perfect", "great", "good"][r]); _word.modulate = [Color.WHITE, Color("d9c8ff"), Color("cfe9ff")][r]
 		_word.scale = Vector2.ONE * 1.18; create_tween().tween_property(_word, "scale", Vector2.ONE, 0.13); _combo.text = tr("combo") % round_.combo if round_.combo > 2 else ""
+		if r == Rules.PERFECT and absf(dt) <= Rules.PLUS: _word.text = tr("plus"); _word.modulate = Color("ffe58a")
+		if round_.swipe[i] and r == Rules.GOOD and absf(dt) <= Rules.WINDOW[1]: _word.text = tr("swipe_it"); _word.modulate = Color("ffb0d0")
 	if round_.both(i):
 		stage.flash_pair(round_.lane[i], round_.lane[round_.pair[i]]); Sound.buzz(26)
 		if _hush <= 0.0: _word.text = tr("double"); _word.modulate = Color("7df0ff")
@@ -170,8 +204,8 @@ func _let_go() -> void:
 ## Quitting keeps whatever was earned.
 func _leave() -> void:
 	main.close_dialog()
-	if run.stars() > 0: _finish()
-	else: main.show_screen({"level": "tour", "free": "songs", "challenge": "home", "festival": "home", "marathon": "home"}[args.mode])
+	if run.stars() > 0 or rival: _finish()
+	else: main.show_screen({"level": "tour", "free": "songs", "challenge": "home", "festival": "home", "marathon": "home", "duel": "home"}[args.mode])
 
 func _count_in() -> void:
 	_state = "counting"; _combo.text = tr("get_ready"); _hush = 0.0
@@ -198,7 +232,7 @@ func back() -> void:
 
 func _finish() -> void:
 	if _state == "over": return
-	_state = "over"; main.show_screen("results", {"job": args, "run": run, "out": Game.finish(args, run)})
+	_state = "over"; main.show_screen("results", {"job": args, "run": run, "out": Game.finish(args, run, rival.final if rival else 0)})
 
 func _notification(w: int) -> void:
 	if w in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT] and is_inside_tree() and not bot: pause()

@@ -64,6 +64,7 @@ func _item(it: Dictionary) -> Control:
 	var foot: Control
 	if on: foot = UI.label(tr("in_use"), 13, 700, UI.SKY, true)
 	elif own: foot = UI.label(tr("use"), 13, 700, Color.WHITE, true)
+	elif it.has("season"): foot = UI.label(tr("season"), 13, 700, UI.GOLD, true)
 	else: foot = UI.coins(int(it.price), 13); foot.alignment = ALIGNMENT_CENTER
 	var plate := UI.card(Color("2a2270") if own else UI.BLUE.lerp(UI.VIOLET, 0.35), 10, Vector2(4, 6)); foot.custom_minimum_size.y = 20; plate.add_child(foot)
 	var b := UI.button("", func(): _tap(it), {"style": Color("2c2380") if on else UI.CARD, "h": 150})
@@ -71,6 +72,7 @@ func _item(it: Dictionary) -> Control:
 
 func _tap(it: Dictionary) -> void:
 	if Game.owns(it.id): Game.equip(it.id); main.reload(); return
+	if it.has("season"): main.show_screen("season"); return
 	var short: int = int(it.price) - int(Save.data.coins)
 	if short > 0: _short(short)
 	else: main.ask(tr("buy_q") % [tr(it.id), int(it.price)], tr("buy"), func(): if Game.buy(it.id): Sound.play("win"); main.reload())

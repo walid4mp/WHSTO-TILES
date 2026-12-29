@@ -25,12 +25,16 @@ func now() -> Round: return laps[lap]
 
 func next_lap() -> Round:
 	lap += 1; var combo := laps[-1].combo if lap > 0 else 0
-	laps.append(Round.new(Library.chart(song(), difficulty()), bool(job.mirror) != (lap % 2 == 1), rate(), combo)); laps[-1].mark_gold(Rules.GOLD_TILES); return laps[-1]
+	laps.append(Round.new(Library.chart(song(), difficulty()), bool(job.mirror) != (lap % 2 == 1), rate(), combo)); laps[-1].mark_gold(Rules.GOLD_TILES); laps[-1].mark_swipes(Rules.SWIPES[difficulty()]); return laps[-1]
 
 func progress() -> float: return lap + now().progress()  ## 1.5 = halfway through the second lap
 func stars() -> int: return mini(5, songs_done()) if marathon() else Rules.stars(progress())
 func crowns() -> int: return maxi(0, songs_done() - (5 if marathon() else 2))
 func doubles() -> int: return laps.reduce(func(a, r): return a + r.doubles_hit(), 0)
+func plus() -> int: return laps.reduce(func(a, r): return a + r.plus, 0)
+func swipes() -> int: return laps.reduce(func(a, r): return a + r.swiped, 0)
+## Empty until the song was played through once.
+func grade() -> String: return Rules.grade(accuracy(), float(plus()) / maxi(1, hits())) if songs_done() > 0 else ""
 func gold() -> int: return laps.reduce(func(a, r): return a + r.gold_hit(), 0)
 func can_continue() -> bool: return now().failed and continues < CONTINUES
 func revive() -> float: continues += 1; return now().revive()

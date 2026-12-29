@@ -11,17 +11,19 @@ func _ready() -> void:
 	Save.path = "user://test_save_%d.json" % OS.get_process_id()  # parallel runs must not share a file
 	for p in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(Save.path + p)
 	Save.data = Save.fresh()
-	for t in ["judge", "scoring", "holds", "failing", "slips", "helpers", "missions", "gold", "doubles", "marathon", "festival", "chests", "laps", "progress", "economy", "saving", "content", "text", "calibration", "challenges", "clock"]:
+	var part: String = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 else ""  # "rules" and "real" can run side by side; nothing = both
+	for t in [] if part == "real" else ["judge", "scoring", "holds", "failing", "slips", "helpers", "missions", "gold", "doubles", "swipes", "grades", "duels", "season", "marathon", "festival", "chests", "laps", "progress", "economy", "saving", "content", "text", "calibration", "challenges", "clock"]:
 		var before := _fail; _open = t; call("test_" + t); ok(_open == "", "%s stopped before its end" % t); print("ok    " if _fail == before else "FAIL  ", t)
-	_open = "real_play"; await test_real_play()
-	ok(_open == "", "%s stopped before its end" % _open)
+	if part != "rules":
+		for t in ["real_play", "real_duel"]:
+			var before := _fail; _open = t; await call("test_" + t); ok(_open == "", "%s stopped before its end" % t); print("ok    " if _fail == before else "FAIL  ", t)
 	for p in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(Save.path + p)
 	print("%d checks, %d failed" % [_n, _fail]); get_tree().quit(1 if _fail else 0)
 
 func perfect(notes: Array, dt := 0.0) -> Round:
 	var r := Round.new(notes); play(r, dt); return r
 func play(r: Round, dt := 0.0, until := 1 << 30) -> void:
-	for i in mini(until, r.size()): r.advance(r.t[i] + dt - 0.001); r.tap(r.lane[i], r.t[i] + dt)
+	for i in mini(until, r.size()): r.advance(r.t[i] + dt - 0.001); r.tap(r.lane[i], r.t[i] + dt); r.swipe_to(r.lane[i], r.swipe[i])
 	if until >= r.size(): r.advance(1e6)
 func line(n: int) -> Array: return range(n).map(func(i): return [1.0 + i * 0.5, i % 4, 0])
 ## A visit that clears `full` laps, then plays `part` of the next one and misses.
@@ -113,6 +115,63 @@ func test_doubles() -> void:
 	var h: Array = range(9).map(func(i): return [1.0 + i, 0, 0]) + [[10.0, 0, 1.0], [10.0, 2, 1.0]]
 	ok(perfect(h).score() == 1000000, "holding two long tiles is worth the same whichever finger was first")
 	for it in Library.shop: if it.has("air"): ok(Stage.AIR.has(it.air), "weather of " + it.id)
+	_open = ""
+func swipey(rate := 1.0) -> Round:
+	var r := Round.new([[1.0, 1, 0], [2.0, 0, 0], [3.0, 3, 0]], false, rate); r.swipe[1] = 1; return r
+func test_swipes() -> void:
+	for s in Library.songs: for d in Rules.DIFFICULTIES:
+		var r := Round.new(Library.chart(s.id, d)); r.mark_gold(Rules.GOLD_TILES); r.mark_swipes(Rules.SWIPES[d]); var n := 0; var fair := true
+		for i in r.size():
+			if r.swipe[i]: n += 1; fair = fair and r.hold[i] == 0.0 and r.pair[i] < 0 and not r.gold[i] and r.t[i + 1] - r.t[i] >= 0.16 and not (r.lane[i] == 0 and r.swipe[i] < 0) and not (r.lane[i] == 3 and r.swipe[i] > 0)
+		ok(fair, "%s %s: swipes have room and point inwards" % [s.id, d]); ok((n == 0) if d == "beginner" else n >= 3 and n <= Rules.SWIPES[d], "%s %s has %d swipes" % [s.id, d, n])
+		play(r); ok(r.score() == 1000000 and r.finished() and r.swiped == n, "%s %s with swipes can be perfect" % [s.id, d])
+	var a := swipey(); a.tap(1, 1.0); ok(a.tap(0, 2.0) == 1 and a.state[1] == Round.ARMED and a.counts[0] == 1, "touching a swipe tile is not enough"); ok(not a.swipe_to(0, -1) and a.state[1] == Round.ARMED, "the wrong way does not count"); ok(a.swipe_to(0, 1) and a.counts[0] == 2 and a.swiped == 1, "the right way does"); ok(not a.swipe_to(0, 1), "only once"); a.tap(3, 3.0); ok(a.score() == 1000000, "and keeps full marks")
+	var b := swipey(); b.tap(1, 1.0); b.tap(0, 2.0); b.advance(2.2); ok(b.counts[2] == 0, "there is time to swipe"); b.advance(2.4); ok(b.counts[2] == 1 and not b.failed and b.swiped == 0, "no swipe is only Good, never the end")
+	var c := swipey(); c.tap(1, 1.0); c.tap(0, 2.0); c.release(0, 2.1); ok(c.counts[2] == 1, "lifting without a swipe is Good"); c.advance(3.5); ok(c.failed and c.missed == 2, "untouched tiles still end it"); c.revive(); c.tap(3, 3.0); ok(c.finished(), "and it can be finished")
+	var e := swipey(); e.tap(1, 1.0); e.tap(0, 2.1); e.swipe_to(0, 1); ok(e.counts[1] + e.counts[2] == 1 and e.counts[0] == 1, "the touch decides the timing"); ok(not e.slip(0, 2.15), "no warning there")
+	_open = ""
+func test_grades() -> void:
+	var r := perfect(line(20), 0.01); ok(r.plus == 20, "the heart of the window is Perfect+"); ok(perfect(line(20), 0.04).plus == 0 and perfect(line(20), 0.04).counts[0] == 20, "the rest is Perfect")
+	ok(Rules.grade(1.0, 0.8) == "SS" and Rules.grade(1.0, 0.1) == "S" and Rules.grade(0.9, 1.0) == "A" and Rules.grade(0.8, 0) == "B" and Rules.grade(0.4, 0) == "C", "grades")
+	Save.data = Save.fresh(); var j := {"mode": "free", "id": "", "song": "night_pulse", "difficulty": "medium", "speed": 1.0, "mirror": false, "coins": 0}
+	ok(Game.finish(j, visit(j, 0, 0.5)).grade == "", "no grade before the song was finished"); ok(Game.finish(j, visit(j, 1)).grade == "SS" and Game.best("night_pulse", "medium").grade == "SS", "the best grade is kept"); var bad := Run.new(j); play(bad.next_lap(), 0.09); play(bad.next_lap(), 0.09); bad.next_lap().advance(1e6); ok(Game.finish(j, bad).grade != "SS" and Game.best("night_pulse", "medium").grade == "SS", "a worse one does not replace it")
+	_open = ""
+func test_duels() -> void:
+	Save.data = Save.fresh(); var last := -1.0
+	for skill in [0.0, 0.5, 1.0]:
+		var sum := 0.0; var falls := 0
+		for k in 120:
+			var j := {"mode": "duel", "id": "", "song": Library.songs[k % Library.songs.size()].id, "difficulty": "medium", "speed": 1.0, "mirror": false, "coins": 0, "skill": skill, "seed": k}; var d := Duel.new(j); sum += d.final; falls += int(d.fell_at < INF)
+			if k < 6: ok(d.score(0.0) == 0 and d.score(1e6) == d.final and d.score(30.0) <= d.score(50.0) and d.final <= 1000000, "the robot's score only grows"); ok(Duel.new(j).final == d.final, "the same duel plays the same")
+		ok(sum > last, "a better robot scores more"); last = sum; print("      robot %.1f: average %s, falls %d%%" % [skill, UI.num(int(sum / 120)), falls * 100 / 120])
+	ok(Duel.after(0, false) == 0 and Duel.after(205, false) == 200 and Duel.after(260, false) == 240 and Duel.after(190, true) == 220, "trophies"); for i in Duel.LEAGUES.size(): ok(Duel.league(Duel.LEAGUES[i][1]) == i and Duel.LEAGUES[i][2] in Rules.DIFFICULTIES, "league %d" % i)
+	var job := Duel.job(); ok(Game.song_open(Library.song(job.song)) and job.difficulty == "beginner", "a duel uses an open song"); var run := Run.new(job); play(run.next_lap())
+	var o := Game.finish(job, run, 500000); ok(o.duel.won and o.duel.trophies == 30 and int(Save.data.duel.wins) == 1 and int(Save.data.duel.streak) == 1, "a win"); o = Game.finish(job, run, 1000000); ok(not o.duel.won and o.duel.trophies == 10 and o.duel.coins == 0 and int(Save.data.duel.streak) == 0, "a draw is not a win")
+	Save.data.duel.trophies = 190; o = Game.finish(job, run, 1); ok(o.duel.league_up and o.duel.league == 1 and o.duel.coins == Duel.coins(1) + Game.LEAGUE_COINS, "promotion pays"); Save.data.duel.trophies = 200; ok(not Game.finish(job, run, 1).duel.league_up, "only once"); ok(Duel.job().song != job.song, "the next duel has another song")
+	_open = ""
+func test_season() -> void:
+	Save.data = Save.fresh(); ok(Season.points() == 0 and Season.waiting() == 0 and Season.claim(1).is_empty(), "a season starts empty"); Season.add(250); ok(Season.tier() == 2 and Season.waiting() == 2, "points open tiers"); var c0: int = Save.data.coins
+	ok(Season.claim(1).coins == 50 and int(Save.data.coins) == c0 + 50 and Season.claim(1).is_empty() and Season.claim(3).is_empty(), "each reward once, in reach only")
+	Save.flush(); Save.load_file(); ok(Season.claimed(1) and not Season.claimed(2), "claims survive a restart"); Season.add(99999); ok(Season.tier() == 30, "thirty tiers"); for n in range(2, 31): ok(not Season.claim(n).is_empty(), "tier %d gives something" % n)
+	for k in Season.PRIZES: ok(Game.owns(Season.PRIZES[k]) and Library.item(Season.PRIZES[k]).season == k and Season.reward(k).coins == Season.OWNED_COINS, "season item %d" % k)
+	Save.data = Save.fresh(); Save.data.coins = 99999; ok(not Game.buy("prism") and not Game.owns("prism"), "season items are not sold"); Season.add(300); var n := Season.number(); Season.state(n + 1); ok(int(Save.data.season.points) == 0, "a new season starts over"); Season.state(n); ok(int(Save.data.season.id) == n + 1, "turning the clock back changes nothing")
+	ok(Season.ends() > Time.get_unix_time_from_system() and Season.number(1798500000) == Season.FIRST, "dates"); var j := {"mode": "free", "id": "", "song": "night_pulse", "difficulty": "beginner", "speed": 1.0, "mirror": false, "coins": 0}; ok(Game.finish(j, visit(j, 2)).season == 40, "five stars are 40 points")
+	_open = ""
+## A whole duel on the real screen, with swipes made by real touch events.
+func finger(p: Control, at: Vector2, down: bool, i := 0) -> void:
+	var e := InputEventScreenTouch.new(); e.index = i; e.position = at; e.pressed = down; p._input(e)
+func test_real_duel() -> void:
+	Save.data = Save.fresh(); Save.data.seen_help = true; Save.data.settings.locale = "ar"; var main: Control = load("res://scenes/main.tscn").instantiate(); add_child(main); await get_tree().create_timer(0.4).timeout
+	main.show_screen("season"); await get_tree().create_timer(0.3).timeout; ok(main.current == "season" and main._nav.visible, "season opens"); main.show_screen("home"); await get_tree().create_timer(0.3).timeout; main.screen._open_duel(); ok(find_text(main._dialog, tr("start")) != null, "duel dialog"); main.close_dialog()
+	main.play({"mode": "duel", "id": "", "song": "night_pulse", "difficulty": "expert", "speed": 1.0, "mirror": false, "coins": 0, "skill": 0.2, "seed": 4}); await get_tree().create_timer(0.4).timeout; var p: Control = main.screen; var done := 0; var vp := get_viewport().get_visible_rect().size; var limit := Time.get_ticks_msec() + 20000
+	var first := range(p.round_.size()).filter(func(i): return p.round_.swipe[i] != 0)[0] as int
+	for i in first: p.round_.advance(p.round_.t[i] - 0.001); p.tap(p.round_.lane[i], p.round_.t[i])
+	p.clock.player.seek(p.round_.t[first] - 1.0)
+	while p.clock.now() < p.round_.t[first] and Time.get_ticks_msec() < limit: await get_tree().process_frame
+	var x: float = p.stage._cam.unproject_position(Vector3((p.round_.lane[first] - 1.5) * Stage.LANE, 0, 0)).x; var at := Vector2(x, vp.y * 0.8); finger(p, at, true); ok(p.round_.state[first] == Round.ARMED, "a touch arms the swipe tile")
+	var g := InputEventScreenDrag.new(); g.position = at + Vector2(vp.x * 0.03 * p.round_.swipe[first], 0); p._input(g); ok(p.round_.state[first] == Round.ARMED, "a trembling finger is no swipe"); g.position = at + Vector2(vp.x * 0.1 * p.round_.swipe[first], 0); p._input(g); ok(p.round_.swiped == 1 and p.round_.state[first] == Round.DONE, "the swipe counts"); finger(p, g.position, false)
+	p.bot = true; await get_tree().create_timer(1.0).timeout; ok(p._state == "playing" and p._lead.text != "", "the duel goes on"); for i in range(p.round_._next, p.round_.size()): p.round_.advance(p.round_.t[i] - 0.001); p.round_.tap(p.round_.lane[i], p.round_.t[i]); p.round_.swipe_to(p.round_.lane[i], p.round_.swipe[i])
+	p.round_.advance(1e6); p._end = 0.0; await get_tree().create_timer(0.7).timeout; ok(main.current == "results" and find_text(main.screen, tr("duel_again")) != null and int(Save.data.duel.trophies) == 30, "it ends after one lap, with trophies"); main.queue_free(); await get_tree().process_frame
 	_open = ""
 func test_marathon() -> void:
 	Save.data = Save.fresh(); var j := Game.marathon_job(); ok(j.playlist.size() >= 2 and j.playlist.all(func(x): return Game.song_open(Library.song(x))), "a marathon plays open songs only")

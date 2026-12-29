@@ -7,6 +7,7 @@ const HALF := 0.95
 const ASPECT := 390.0 / 844.0
 const FAR := 62.0
 const POOL := 48
+const SWIPE := ["f0247c", "ffd0e4"]
 const GOLD := ["ff9d00", "fff3a0"]
 var speed := 12.0
 var wide := false   ## helper: tiles are drawn wider and take touches past their edge
@@ -25,6 +26,7 @@ var _of := {}   # note index -> tile
 var _free: Array[int] = []
 var _fx: Array[CPUParticles3D] = []
 var _links: Array[MeshInstance3D] = []  # bars that tie double tiles together
+var _arrows: Array[MeshInstance3D] = []
 var _air: CPUParticles3D
 var _beams: Array[MeshInstance3D] = []
 var _press := Vector4.ZERO
@@ -49,7 +51,7 @@ func _ready() -> void:
 	for i in POOL:
 		var m := MeshInstance3D.new(); var mat := ShaderMaterial.new(); mat.shader = preload("res://src/shaders/tile.gdshader")
 		m.mesh = ArrayMesh.new(); m.material_override = mat; m.visible = false; m.custom_aabb = AABB(Vector3(-2, -1, -80), Vector3(4, 2, 160)); add_child(m); _tiles.append(m); _free.append(i)
-	get_viewport().scaling_3d_scale = 0.7 if Save.data.settings.lite else 1.0; _build_links(); _build_air(); _build_fx(); get_viewport().size_changed.connect(_fit); _fit()
+	get_viewport().scaling_3d_scale = 0.7 if Save.data.settings.lite else 1.0; _build_links(); _build_arrows(); _build_air(); _build_fx(); get_viewport().size_changed.connect(_fit); _fit()
 
 func _fit() -> void:
 	var r := get_viewport().get_visible_rect().size
@@ -78,6 +80,17 @@ func _build_links() -> void:
 		var b := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(1, 0.42); b.mesh = q; b.material_override = m; b.visible = false; add_child(b); _links.append(b)
 		var g := MeshInstance3D.new(); var gq := PlaneMesh.new(); gq.size = Vector2(1, 1.1); g.mesh = gq; g.material_override = glow; b.add_child(g)
 
+func _build_arrows() -> void:
+	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_texture = preload("res://art/icons/swipe.png"); m.render_priority = 3; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	for i in 10: var a := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(0.82, 1.1); a.mesh = q; a.material_override = m; a.visible = false; add_child(a); _arrows.append(a)
+func _draw_arrows(r: Round, now: float) -> void:
+	var n := 0
+	for i in _of:
+		if r.swipe[i] == 0 or r.state[i] == Round.DONE or n >= _arrows.size(): continue
+		var a := _arrows[n]; n += 1; a.position = Vector3((r.lane[i] - 1.5) * LANE + r.swipe[i] * 0.09 * sin(now * 10.0), 0.24, _tiles[_of[i]].position.z); a.scale.x = r.swipe[i]; a.visible = true
+	for k in range(n, _arrows.size()): _arrows[k].visible = false
+func flick(l: int, dir: int) -> void: _burst[clampi(l + dir, 0, 3)] = 0.8
+
 func _draw_links(r: Round, now: float) -> void:
 	var n := 0
 	for i in _of:
@@ -91,7 +104,7 @@ func flash_pair(a: int, b: int) -> void: _burst[a] = 1.25; _burst[b] = 1.25
 
 ## Weather of the painted stages: [colour, size, count, seconds, fall speed, sideways, stretch]
 const AIR := {"rain": ["9fd8ff", 0.05, 90, 0.9, -34.0, -3.0, 14.0], "snow": ["ffffff", 0.16, 70, 6.0, -3.6, 1.2, 1.0], "bubbles": ["bff6ff", 0.2, 34, 6.0, 3.4, 0.5, 1.0], "embers": ["ffa03c", 0.13, 60, 4.0, 5.5, 1.6, 1.0],
-	"petals": ["ff9ed0", 0.2, 34, 6.5, -3.0, 2.6, 1.0], "fireflies": ["eaff8a", 0.17, 36, 5.0, 0.8, 1.4, 1.0], "sparks": ["6ff5ff", 0.1, 60, 3.0, 7.0, 0.0, 5.0], "lanterns": ["ffc35a", 0.18, 26, 7.0, 2.4, 0.7, 1.0]}
+	"petals": ["ff9ed0", 0.2, 34, 6.5, -3.0, 2.6, 1.0], "fireflies": ["eaff8a", 0.17, 36, 5.0, 0.8, 1.4, 1.0], "glitter": ["ffe08a", 0.14, 50, 5.0, -4.0, 1.2, 1.0], "sparks": ["6ff5ff", 0.1, 60, 3.0, 7.0, 0.0, 5.0], "lanterns": ["ffc35a", 0.18, 26, 7.0, 2.4, 0.7, 1.0]}
 func _build_air() -> void:
 	var kind: String = Game.equipped("stage").get("air", "")
 	if kind == "" or Save.data.settings.lite: return
@@ -143,7 +156,7 @@ func render(r: Round, now: float, beat: float, dt: float) -> void:
 	while i < r.size() and (r.t[i] - now) * speed < FAR:
 		if r.state[i] != Round.DONE or _of.has(i): _place(r, i, now)
 		i += 1
-	_draw_links(r, now)
+	_draw_links(r, now); _draw_arrows(r, now)
 
 ## Clears the runway for a new lap or a step back in the song.
 func reset() -> void:
@@ -156,13 +169,14 @@ func _place(r: Round, i: int, now: float) -> void:
 	if not _of.has(i):
 		if _free.is_empty(): return
 		_of[i] = _free.pop_back()
-		var c: Array = GOLD if r.gold[i] else _colors[(r.lane[i] + int(r.hold[i] > 0)) % 2]; var mt: ShaderMaterial = _tiles[_of[i]].material_override
+		var c: Array = GOLD if r.gold[i] else SWIPE if r.swipe[i] else _colors[(r.lane[i] + int(r.hold[i] > 0)) % 2]; var mt: ShaderMaterial = _tiles[_of[i]].material_override
 		mt.set_shader_parameter("deep", col(c[0])); mt.set_shader_parameter("light", col(c[1])); mt.set_shader_parameter("fade", 1.0)
 	var m := _tiles[_of[i]]; var z := z_of(r, i, now); var half: float = HALF + r.hold[i] * speed * 0.5
 	var mat: ShaderMaterial = m.material_override
 	if r.state[i] == Round.HOLDING:  # the played part has gone: keep the front edge on the line
 		half = maxf(HALF * 0.6, HALF + ((r.t[i] + r.hold[i] - now) * speed) * 0.5); _shape(m, half); z = 0.0
 		mat.set_shader_parameter("lit", 0.6)
+	elif r.state[i] == Round.ARMED: z = 0.0; mat.set_shader_parameter("lit", 0.7)
 	else:
 		if absf(_halves.get(i, 0.0) - half) > 0.004: _shape(m, half); _halves[i] = half  # also follows speed changes
 		mat.set_shader_parameter("lit", 0.9 if r.results[i] == Rules.MISS else 0.28 + 0.2 * sin(now * 9.0) if r.gold[i] else 0.0)
