@@ -9,6 +9,7 @@ var round_: Round
 var clock := SongClock.new()
 var stage := Stage.new()
 var _music := AudioStreamPlayer.new()
+var _trick_n := -1
 var _fingers := {}
 var _from := {}   # finger -> where it went down, for swipes
 var rival: Duel
@@ -103,7 +104,8 @@ func _process(dt: float) -> void:
 	round_.reach = 0.035 if stage.wide else 0.0
 	if bot: _bot(now)
 	round_.advance(now - _grace)
-	stage.speed = move_toward(stage.speed, _speed, dt * _speed * 0.05); stage.render(round_, now, beat_at(now), dt)
+	if args.mode == "party": _surprise(now)
+	var pace := _speed * (1.35 if stage.trick == "turbo" else 1.0); stage.speed = move_toward(stage.speed, pace, dt * _speed * (0.35 if args.mode == "party" else 0.05)); stage.render(round_, now, beat_at(now), dt)
 	_shown = lerpf(_shown, run.score(), 1.0 - exp(-16.0 * dt)); _score.text = UI.num(roundi(_shown)); _progress = lerpf(_progress, round_.progress(), 1.0 - exp(-10.0 * dt)); _bar_fill.anchor_right = maxf(0.02, _progress)
 	if rival: _show_versus(now, dt)
 	if _hush > 0.0:
@@ -115,6 +117,11 @@ func _process(dt: float) -> void:
 	elif now >= _end or (not _music.playing and round_.finished()):
 		if rival: _finish()
 		else: _next_lap()
+
+func _surprise(now: float) -> void:
+	var p := Party.at(int(args.seed), run.lap, now); stage.trick = p[0]; stage.strength = p[1]
+	if p[2] >= 0 and p[2] != _trick_n: _announce(tr("trick_" + p[0]), tr("trick_%s_help" % p[0]), 1.6); Sound.play("coin"); stage.flash()
+	_trick_n = p[2]
 
 func _bot(now: float) -> void:
 	for i in range(round_._next, round_.size()):
@@ -158,6 +165,7 @@ func _on_judged(i: int, r: int, dt: float) -> void:
 	_mult.text = "x%d" % Rules.multiplier(round_.combo)
 	if round_.combo == 50 and _hush <= 0.0: _announce(tr("fever"), "x4", 1.1); stage.flash()
 	stage.fever = 1.0 if round_.combo >= 50 else 0.0
+	if round_.combo > 0 and round_.combo % 100 == 0 and r != Rules.MISS: _announce(str(round_.combo), tr("in_a_row"), 1.1); stage.celebrate(); Sound.play("win")
 	if r == Rules.MISS: Sound.play("miss"); Sound.buzz(120); return
 	stage.hit(round_.lane[i], r); Sound.play("tap", 1.0 if r == 0 else 0.86); Sound.buzz()
 	if round_.gold[i]: _gold += Rules.GOLD_COINS; Sound.play("coin"); _show_helpers()
@@ -205,7 +213,7 @@ func _let_go() -> void:
 func _leave() -> void:
 	main.close_dialog()
 	if run.stars() > 0 or rival: _finish()
-	else: main.show_screen({"level": "tour", "free": "songs", "challenge": "home", "festival": "home", "marathon": "home", "duel": "home"}[args.mode])
+	else: main.show_screen({"level": "tour", "free": "songs", "challenge": "home", "festival": "home", "marathon": "home", "duel": "home", "party": "home"}[args.mode])
 
 func _count_in() -> void:
 	_state = "counting"; _combo.text = tr("get_ready"); _hush = 0.0

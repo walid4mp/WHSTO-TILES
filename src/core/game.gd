@@ -66,13 +66,13 @@ func _finish_duel(score: int, rival: int) -> Dictionary:
 	if up: u.league = l; coins += LEAGUE_COINS
 	return {"won": won, "rival": rival, "delta": int(u.trophies) - was, "trophies": int(u.trophies), "league": l, "league_up": up, "coins": coins}
 
-## job: {mode: level|free|challenge|festival|marathon|duel, id, song, difficulty, speed, mirror, coins}
+## job: {mode: level|free|challenge|festival|marathon|duel|party, id, song, difficulty, speed, mirror, coins}
 func finish(job: Dictionary, r: Run, rival := 0) -> Dictionary:
 	var d: Dictionary = Save.data
 	var score := r.score(); var stars := r.stars(); var won := stars > 0; var crowns := r.crowns()
 	var duel := _finish_duel(score, rival) if job.mode == "duel" else {}
-	var long: bool = job.mode == "marathon"; var key: String = job.song + "/" + job.difficulty
-	var old: Dictionary = {"score": d.marathon.score} if long else best(job.song, job.difficulty)
+	var long: bool = job.mode in ["marathon", "party"]; var key: String = job.song + "/" + job.difficulty
+	var old: Dictionary = {"score": d[job.mode].score} if long else best(job.song, job.difficulty)
 	var before := int(old.get("score", 0)); var had := int(old.get("stars", 0)); var bonus := 0; var first := false
 	if job.mode == "level": had = level_stars(job.id); bonus = int(job.coins)
 	if job.mode == "festival": had = int(festival_state(job.festival).stars.get(str(job.stage), 0)); bonus = int(job.coins)
@@ -81,7 +81,8 @@ func finish(job: Dictionary, r: Run, rival := 0) -> Dictionary:
 		if not d.challenges.has(job.id): gain.coins += int(job.coins); first = true
 		d.challenges[job.id] = maxi(score, int(d.challenges.get(job.id, 0)))
 	if job.mode == "festival" and won: d.festival.stars[str(job.stage)] = maxi(stars, had)
-	if long and won: d.marathon = {"score": maxi(score, before), "songs": maxi(r.songs_done(), int(d.marathon.songs))}
+	if job.mode == "party": d.party = {"score": maxi(score, before), "plays": int(d.party.plays) + 1}; Missions.party(today())
+	if job.mode == "marathon" and won: d.marathon = {"score": maxi(score, before), "songs": maxi(r.songs_done(), int(d.marathon.songs))}
 	if job.mode == "level" and won:
 		var l: Dictionary = d.levels.get(job.id, {"stars": 0, "score": 0})
 		d.levels[job.id] = {"stars": maxi(stars, int(l.stars)), "score": maxi(score, int(l.score)), "crowns": maxi(crowns, int(l.get("crowns", 0)))}

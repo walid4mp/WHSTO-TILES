@@ -60,6 +60,7 @@ func _build_nav() -> void:
 	for t in TABS:
 		var on: bool = t[0] == current; var c := UI.col(3); c.alignment = BoxContainer.ALIGNMENT_CENTER
 		UI.add(c, [UI.icon(t[1], 25, Color("6fb4ff") if on else Color("9a95d0")), UI.label(tr(t[0]), 11, 700 if on else 500, Color.WHITE if on else Color("a9a4de"), true)])
+		if t[0] == "shop" and (Wheel.ready() or Game.gift().ready): var dot := Panel.new(); var ds := StyleBoxFlat.new(); ds.bg_color = Color("ff3d6f"); ds.set_corner_radius_all(5); dot.add_theme_stylebox_override("panel", ds); dot.mouse_filter = Control.MOUSE_FILTER_IGNORE; dot.position = Vector2(19, -3); dot.size = Vector2(10, 10); c.get_child(0).add_child(dot)
 		r.add_child(UI.grow(UI.inside(UI.button("", func(): if current != t[0]: show_screen(t[0]), {"style": "plain", "h": 58, "r": 14}), c)))
 
 func play(job: Dictionary) -> void:

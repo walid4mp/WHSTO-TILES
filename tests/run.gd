@@ -12,7 +12,7 @@ func _ready() -> void:
 	for p in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(Save.path + p)
 	Save.data = Save.fresh()
 	var part: String = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 else ""  # "rules" and "real" can run side by side; nothing = both
-	for t in [] if part == "real" else ["judge", "scoring", "holds", "failing", "slips", "helpers", "missions", "gold", "doubles", "swipes", "grades", "duels", "season", "marathon", "festival", "chests", "laps", "progress", "economy", "saving", "content", "text", "calibration", "challenges", "clock"]:
+	for t in [] if part == "real" else ["judge", "scoring", "holds", "failing", "slips", "helpers", "missions", "gold", "doubles", "swipes", "grades", "duels", "season", "party", "wheel", "marathon", "festival", "chests", "laps", "progress", "economy", "saving", "content", "text", "calibration", "challenges", "clock"]:
 		var before := _fail; _open = t; call("test_" + t); ok(_open == "", "%s stopped before its end" % t); print("ok    " if _fail == before else "FAIL  ", t)
 	if part != "rules":
 		for t in ["real_play", "real_duel"]:
@@ -83,7 +83,7 @@ func test_missions() -> void:
 	Save.data = Save.fresh(); ok(Missions.of_day(20000) == Missions.of_day(20000), "same missions all day"); var seen := {}
 	for d in range(20000, 20060):
 		var m := Missions.of_day(d); ok(m.size() == 3 and m[0][0] != m[1][0] and m[1][0] != m[2][0] and m[0][0] != m[2][0], "three different missions"); for x in m: seen[x[0]] = 1
-	ok(seen.size() == Missions.POOL.size(), "every mission turns up"); var day := 20000; var three := Missions.of_day(day); ok(Missions.claim(three[0], day).is_empty(), "nothing to claim yet")
+	ok(seen.size() == Missions.POOL.size(), "every mission turns up"); var day: int = range(20000, 20060).filter(func(d): return not Missions.of_day(d).any(func(m): return m[0] in ["duels", "parties"]))[0]; var three := Missions.of_day(day); ok(Missions.claim(three[0], day).is_empty(), "nothing to claim yet")
 	var j := {"mode": "free", "id": "", "song": "night_pulse", "difficulty": "beginner", "speed": 1.0, "mirror": false, "coins": 0}
 	for i in 6: Missions.record(visit(j, 2, 0.1), day)
 	ok(Missions.done_count(day) == 3 and Missions.waiting(day), "playing completes them"); var c0: int = Save.data.coins; var s0 := Game.shields(); var sum := 0
@@ -173,6 +173,17 @@ func test_real_duel() -> void:
 	p.bot = true; await get_tree().create_timer(1.0).timeout; ok(p._state == "playing" and p._lead.text != "", "the duel goes on"); for i in range(p.round_._next, p.round_.size()): p.round_.advance(p.round_.t[i] - 0.001); p.round_.tap(p.round_.lane[i], p.round_.t[i]); p.round_.swipe_to(p.round_.lane[i], p.round_.swipe[i])
 	p.round_.advance(1e6); p._end = 0.0; await get_tree().create_timer(0.7).timeout; ok(main.current == "results" and find_text(main.screen, tr("duel_again")) != null and int(Save.data.duel.trophies) == 30, "it ends after one lap, with trophies"); main.queue_free(); await get_tree().process_frame
 	_open = ""
+func test_party() -> void:
+	Save.data = Save.fresh(); var seen := {}; for n in 7: seen[Party.trick(5, 0, n)] = 1
+	ok(seen.size() == Party.TRICKS.size(), "every trick before a repeat"); ok(Party.at(5, 0, 3.0)[0] == "" and Party.at(5, 0, 12.0)[0] != "" and Party.at(5, 0, 12.0) == Party.at(5, 0, 12.0) and Party.at(5, 0, 18.5)[0] == "", "tricks come and go"); ok(Party.at(5, 0, 7.5)[1] == 0.5, "they ease in")
+	var j := Party.job(); ok(Game.song_open(Library.song(j.song)), "an open song"); j.song = "night_pulse"; j.seed = 5; var run := Run.new(j); var r := run.next_lap(); ok(r.gold_hit() == 0 and range(r.size()).filter(func(i): return r.gold[i] == 1).size() > Rules.GOLD_TILES + 4, "coin rain"); play(r); ok(r.score() == 1000000, "tricks never touch the rules")
+	run.next_lap().advance(1e6); var o := Game.finish(j, run); ok(o.won and int(Save.data.party.score) == 1000000 and Save.data.songs.is_empty(), "the party keeps its own record")
+	_open = ""
+func test_wheel() -> void:
+	Save.data = Save.fresh(); ok(Wheel.SLICES.reduce(func(a, s): return a + s[2], 0) == 100, "the odds add up"); var c: int = Save.data.coins; ok(Wheel.ready(20000) and not Wheel.by_ad(20000) and Wheel.spin(true, 20000) == -1, "the free spin comes first")
+	ok(Wheel.spin(false, 20000, 0.0) == 0 and int(Save.data.coins) == c + 50 and Wheel.spin(false, 20000) == -1, "one free spin a day"); ok(Wheel.spin(true, 20000, 99.9) == 7 and int(Save.data.coins) == c + 1050 and not Wheel.by_ad(20000), "one more for an ad"); ok(Wheel.ready(20001) and not Wheel.ready(19999), "tomorrow again, not yesterday")
+	var s := Game.shields(); Wheel.spin(false, 20001, 23.0); ok(Game.shields() == s + 1, "shields"); Wheel.spin(false, 20002, 58.0); ok(Game.wide_left() > 800, "wide touch"); var n := 0; for k in 10000: n += int(Wheel.pick(k / 100.0) == 7)
+	ok(n == 200, "the big prize is 2 in 100"); _open = ""
 func test_marathon() -> void:
 	Save.data = Save.fresh(); var j := Game.marathon_job(); ok(j.playlist.size() >= 2 and j.playlist.all(func(x): return Game.song_open(Library.song(x))), "a marathon plays open songs only")
 	j.playlist = ["night_pulse", "stadium", "night_pulse"]; j.song = "night_pulse"; var r := visit(j, 3, 0.5); ok(r.song() == "night_pulse" and r.laps[1].size() == Library.chart("stadium", "beginner").size(), "every lap is another song"); ok(r.difficulty() == "medium" and r.rate() > 1.05, "harder every two songs")

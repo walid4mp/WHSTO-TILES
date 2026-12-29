@@ -26,6 +26,9 @@ var _of := {}   # note index -> tile
 var _free: Array[int] = []
 var _fx: Array[CPUParticles3D] = []
 var _links: Array[MeshInstance3D] = []  # bars that tie double tiles together
+var trick := ""       ## surprise party: what the stage is up to, and how strongly
+var strength := 0.0
+var _party: Array[CPUParticles3D] = []
 var _arrows: Array[MeshInstance3D] = []
 var _air: CPUParticles3D
 var _beams: Array[MeshInstance3D] = []
@@ -86,9 +89,29 @@ func _build_arrows() -> void:
 func _draw_arrows(r: Round, now: float) -> void:
 	var n := 0
 	for i in _of:
-		if r.swipe[i] == 0 or r.state[i] == Round.DONE or n >= _arrows.size(): continue
-		var a := _arrows[n]; n += 1; a.position = Vector3((r.lane[i] - 1.5) * LANE + r.swipe[i] * 0.09 * sin(now * 10.0), 0.24, _tiles[_of[i]].position.z); a.scale.x = r.swipe[i]; a.visible = true
+		if r.swipe[i] == 0 or r.state[i] == Round.DONE or n >= _arrows.size() or _veil(z_of(r, i, now)) < 0.3: continue
+		var a := _arrows[n]; n += 1; a.position = Vector3(_tiles[_of[i]].position.x + r.swipe[i] * 0.09 * sin(now * 10.0), 0.24, _tiles[_of[i]].position.z); a.scale.x = r.swipe[i]; a.visible = true
 	for k in range(n, _arrows.size()): _arrows[k].visible = false
+## Where a tile is drawn across the runway. The wave trick calms down well before the line.
+func x_of(l: int, z: float, now: float) -> float:
+	var x := (l - 1.5) * LANE
+	return x + sin(z * 0.22 + now * 3.0) * 1.3 * strength * smoothstep(-13.0, -24.0, z) if trick == "wave" else x
+func _veil(z: float) -> float:
+	if trick == "ghost": return 1.0 - 0.84 * strength * smoothstep(-19.0, -11.0, z)
+	return 1.0 - strength * smoothstep(-20.0, -29.0, z) if trick == "fog" else 1.0
+
+## Fireworks on both sides, for every hundred tiles in a row.
+func celebrate() -> void:
+	if Save.data.settings.lite: return
+	if _party.is_empty():
+		for s in [-1, 1]:
+			var p := CPUParticles3D.new(); var q := QuadMesh.new(); q.size = Vector2.ONE * 0.42; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; m.vertex_color_use_as_albedo = true; m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED; m.albedo_texture = preload("res://art/dot.png"); q.material = m; p.mesh = q
+			p.one_shot = true; p.emitting = false; p.explosiveness = 0.96; p.amount = 70; p.lifetime = 1.5; p.spread = 180; p.gravity = Vector3(0, -5, 0); p.initial_velocity_min = 5.0; p.initial_velocity_max = 11.0; p.damping_min = 3.0; p.damping_max = 5.0; p.scale_amount_min = 0.4; p.position = Vector3(s * 4.2, 6.5, -15)
+			var g := Gradient.new(); g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT; g.offsets = PackedFloat32Array([0, 0.25, 0.5, 0.75]); g.colors = PackedColorArray([Color("ffd23c"), Color("ff5c93"), Color("5ae0ff"), Color("b98aff")]); p.color_initial_ramp = g
+			var f := Gradient.new(); f.set_color(1, Color(1, 1, 1, 0)); p.color_ramp = f; add_child(p); _party.append(p)
+	for p in _party: p.restart()
+	_flash = 1.0
+
 func flick(l: int, dir: int) -> void: _burst[clampi(l + dir, 0, 3)] = 0.8
 
 func _draw_links(r: Round, now: float) -> void:
@@ -96,7 +119,9 @@ func _draw_links(r: Round, now: float) -> void:
 	for i in _of:
 		var o := r.pair[i]
 		if o < i or n >= _links.size() or r.state[i] != Round.WAITING or r.state[o] != Round.WAITING: continue
-		var a := (r.lane[i] - 1.5) * LANE; var b := (r.lane[o] - 1.5) * LANE; var l := _links[n]; n += 1
+		var z := z_of(r, i, now); var a := x_of(r.lane[i], z, now); var b := x_of(r.lane[o], z, now)
+		if _veil(z) < 0.3: continue
+		var l := _links[n]; n += 1
 		l.position = Vector3((a + b) / 2.0, 0.1, z_of(r, i, now)); l.scale.x = absf(a - b); l.visible = true
 	for k in range(n, _links.size()): _links[k].visible = false
 
@@ -147,7 +172,8 @@ func render(r: Round, now: float, beat: float, dt: float) -> void:
 	tm.set_shader_parameter("press", _press); tm.set_shader_parameter("burst", _burst); tm.set_shader_parameter("scroll", fmod(now * speed, 4.0)); tm.set_shader_parameter("beat", beat); tm.set_shader_parameter("danger", 1.0 if r.failed else 0.0)
 	_fever = move_toward(_fever, fever, dt * 1.5); _hue = move_toward(_hue, hue, dt * 0.15); _flash = move_toward(_flash, 0.0, dt * 2.5); tm.set_shader_parameter("fever", _fever); tm.set_shader_parameter("hue", _hue)
 	var bm: ShaderMaterial = _back.material_override; bm.set_shader_parameter("beat", beat); bm.set_shader_parameter("hue", _base_hue + _hue); bm.set_shader_parameter("fever", _fever); bm.set_shader_parameter("flash", _flash)
-	_cam.position.y = 5.7 - beat * 0.07 * _fever
+	_cam.position.y = 5.7 - beat * 0.07 * _fever; _cam.rotation.z = sin(now * 1.7) * 0.075 * strength if trick == "tilt" else 0.0
+	if trick == "disco": var spin := fposmod(now * 0.35, 1.0) * 1.0; tm.set_shader_parameter("hue", _hue + spin); bm.set_shader_parameter("hue", _base_hue + _hue + spin); tm.set_shader_parameter("fever", maxf(_fever, strength)); bm.set_shader_parameter("flash", maxf(_flash, beat * 0.45 * strength))
 	if _air: _air.speed_scale = 0.0 if dt == 0.0 else 1.0 + _fever * 0.8
 	for i in _of.keys():
 		if r.state[i] == Round.DONE and (r.results[i] != Rules.MISS or z_of(r, i, now) > 6.0): _drop(i)
@@ -181,8 +207,8 @@ func _place(r: Round, i: int, now: float) -> void:
 		if absf(_halves.get(i, 0.0) - half) > 0.004: _shape(m, half); _halves[i] = half  # also follows speed changes
 		mat.set_shader_parameter("lit", 0.9 if r.results[i] == Rules.MISS else 0.28 + 0.2 * sin(now * 9.0) if r.gold[i] else 0.0)
 	if r.results[i] == Rules.MISS: mat.set_shader_parameter("fade", 1.0)
-	else: mat.set_shader_parameter("fade", smoothstep(FAR, FAR - 10.0, -z))
-	m.position = Vector3((r.lane[i] - 1.5) * LANE, 0.0, z + HALF - half); m.scale.x = 1.1 if wide else 1.0; m.visible = true
+	else: mat.set_shader_parameter("fade", smoothstep(FAR, FAR - 10.0, -z) * (_veil(z) if r.state[i] == Round.WAITING else 1.0))
+	m.position = Vector3(x_of(r.lane[i], z, now), 0.0, z + HALF - half); m.scale.x = 1.1 if wide else 1.0; m.visible = true
 
 func _drop(i: int) -> void:
 	_tiles[_of[i]].visible = false; _free.append(_of[i]); _of.erase(i); _halves.erase(i)

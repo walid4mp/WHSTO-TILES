@@ -23,10 +23,11 @@ func _ready() -> void:
 	var side := UI.row(0); side.set_anchors_preset(PRESET_TOP_WIDE); side.offset_left = 14; side.offset_right = -14; side.offset_top = 16; area.add_child(side)
 	UI.add(side, [UI.add(UI.col(8), [_challenge("daily", "cal", Color("5fb0ff")), _missions_chip(), _duel_chip()]), UI.gap(), UI.add(UI.col(8), [_festival_chip(), _challenge("weekly", "cup", UI.GOLD), _season_chip()])])
 	var l := Game.current_level()
-	var b := UI.button("", func(): main.play(job(l)), {"h": 84, "r": 24})
+	var b := UI.button("", func(): main.play(job(l)), {"h": 94, "r": 24})
 	var words := UI.add(UI.col(0), [UI.label(tr("play_now"), 27, 800), UI.label(tr("next_up") % tr(l.song), 13, 500, Color("e6e4ff"))]); words.alignment = ALIGNMENT_CENTER
 	var r := UI.add(UI.row(14), [UI.icon("play", 32), words]); r.alignment = ALIGNMENT_CENTER; r.set_anchors_preset(PRESET_FULL_RECT); b.add_child(r)
-	var long := UI.inside(UI.button("", _open_marathon, {"style": Color("1b1550"), "h": 84, "w": 88, "r": 24}), UI.add(UI.col(3), [UI.icon("marathon", 34, UI.GOLD), UI.label(tr("marathon"), 12, 700, Color.WHITE, true)]), 4, 12)
+	var long := UI.col(6)
+	for x in [["party", _open_party, Color("ff7ab0")], ["marathon", _open_marathon, UI.GOLD]]: long.add_child(UI.inside(UI.button("", x[1], {"style": Color("1b1550"), "h": 44, "w": 112, "r": 15}), UI.add(UI.row(7), [UI.icon(x[0], 24, x[2]), UI.label(tr(x[0]), 13, 700)]), 10, 9))
 	add_child(UI.pad(UI.add(UI.row(10), [UI.grow(b), long]), 20)); add_child(UI.gap(18)); _tick()
 
 static func job(l: Dictionary) -> Dictionary:
@@ -59,6 +60,13 @@ func _open_duel() -> void:
 	if l < Duel.LEAGUES.size() - 1: v.add_child(UI.wrap(UI.label(tr("next_league") % [tr(Duel.LEAGUES[l + 1][0]), int(Duel.LEAGUES[l + 1][1]) - t], 14, 700, UI.SKY, true)))
 	v.add_child(UI.label(tr("duel_stats") % [int(d.wins), int(d.plays), int(d.streak)], 13, 600, UI.MUTE, true))
 	v.add_child(UI.button(tr("start"), func(): main.close_dialog(); main.play(Duel.job()), {"icon": "play", "size": 20, "h": 60})); main.dialog(v)
+
+func _open_party() -> void:
+	var v := UI.col(12); var ic := UI.icon("party", 60, Color("ff7ab0")); ic.size_flags_horizontal = SIZE_SHRINK_CENTER; UI.add(v, [ic, UI.label(tr("party_title"), 23, 800, Color.WHITE, true), UI.wrap(UI.label(tr("party_help"), 14, 500, Color("d6d3f5"), true))])
+	var tags := HFlowContainer.new(); tags.alignment = FlowContainer.ALIGNMENT_CENTER; tags.add_theme_constant_override("h_separation", 7); tags.add_theme_constant_override("v_separation", 7); v.add_child(tags)
+	for t in Party.TRICKS: var c := UI.card(UI.CARD2, 11, Vector2(11, 6)); c.add_child(UI.label(tr("trick_" + t), 13, 700, UI.SKY)); tags.add_child(c)
+	if int(Save.data.party.score) > 0: v.add_child(UI.label(tr("your_best") + " " + UI.num(int(Save.data.party.score)), 15, 700, UI.GOLD, true))
+	v.add_child(UI.button(tr("start"), func(): main.close_dialog(); main.play(Party.job()), {"icon": "play", "size": 20, "h": 60})); main.dialog(v)
 
 func _open_marathon() -> void:
 	var m: Dictionary = Save.data.marathon; var v := UI.col(14); UI.add(v, [UI.icon("marathon", 64, UI.GOLD), UI.label(tr("marathon"), 24, 800, Color.WHITE, true), UI.wrap(UI.label(tr("marathon_help"), 15, 500, Color("d6d3f5"), true))]); v.get_child(0).size_flags_horizontal = SIZE_SHRINK_CENTER

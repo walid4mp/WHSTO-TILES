@@ -60,6 +60,26 @@
   "length": 74.553
  },
  {
+  "id": "auld_lang_syne",
+  "artist": "Folk_sc",
+  "genre": "hype",
+  "cover": 39,
+  "stars": 0,
+  "preview": 16,
+  "bpm": 136,
+  "length": 75.4
+ },
+ {
+  "id": "night_drift",
+  "artist": "WHSTO Originals",
+  "genre": "hype",
+  "cover": 40,
+  "stars": 0,
+  "preview": 16,
+  "bpm": 132,
+  "length": 78.045
+ },
+ {
   "id": "jingle_bells",
   "artist": "Pierpont",
   "genre": "hype",
@@ -78,6 +98,16 @@
   "preview": 17,
   "bpm": 126,
   "length": 81.595
+ },
+ {
+  "id": "sky_high",
+  "artist": "WHSTO Originals",
+  "genre": "electro",
+  "cover": 46,
+  "stars": 5,
+  "preview": 15,
+  "bpm": 148,
+  "length": 76.473
  },
  {
   "id": "atlas_winds",
@@ -110,6 +140,16 @@
   "length": 81.16
  },
  {
+  "id": "la_cucaracha",
+  "artist": "Folk_mx",
+  "genre": "rhythm",
+  "cover": 51,
+  "stars": 12,
+  "preview": 13,
+  "bpm": 167,
+  "length": 108.68
+ },
+ {
   "id": "oran_dance",
   "artist": "WHSTO Originals",
   "genre": "oriental",
@@ -128,6 +168,16 @@
   "preview": 19,
   "bpm": 150,
   "length": 86.6
+ },
+ {
+  "id": "wahran_nights",
+  "artist": "WHSTO Originals",
+  "genre": "oriental",
+  "cover": 42,
+  "stars": 18,
+  "preview": 19,
+  "bpm": 112,
+  "length": 78.5
  },
  {
   "id": "moon_letters",
@@ -160,6 +210,16 @@
   "length": 75.5
  },
  {
+  "id": "pop_star",
+  "artist": "WHSTO Originals",
+  "genre": "hype",
+  "cover": 50,
+  "stars": 26,
+  "preview": 17,
+  "bpm": 124,
+  "length": 82.855
+ },
+ {
   "id": "ode_to_joy",
   "artist": "Beethoven",
   "genre": "classical",
@@ -178,6 +238,16 @@
   "preview": 19,
   "bpm": 115,
   "length": 88.2
+ },
+ {
+  "id": "spring",
+  "artist": "Vivaldi",
+  "genre": "classical",
+  "cover": 45,
+  "stars": 32,
+  "preview": 12,
+  "bpm": 150,
+  "length": 91.4
  },
  {
   "id": "laser_show",
@@ -210,6 +280,16 @@
   "length": 74.804
  },
  {
+  "id": "island_steel",
+  "artist": "WHSTO Originals",
+  "genre": "rhythm",
+  "cover": 44,
+  "stars": 40,
+  "preview": 17,
+  "bpm": 122,
+  "length": 84.156
+ },
+ {
   "id": "music_box",
   "artist": "WHSTO Originals",
   "genre": "piano",
@@ -218,6 +298,16 @@
   "preview": 28,
   "bpm": 108,
   "length": 76.833
+ },
+ {
+  "id": "iron_strings",
+  "artist": "WHSTO Originals",
+  "genre": "hype",
+  "cover": 41,
+  "stars": 46,
+  "preview": 14,
+  "bpm": 150,
+  "length": 75.5
  },
  {
   "id": "synth_88",
@@ -250,6 +340,16 @@
   "length": 73.786
  },
  {
+  "id": "sakura",
+  "artist": "Folk_jp",
+  "genre": "oriental",
+  "cover": 47,
+  "stars": 56,
+  "preview": 24,
+  "bpm": 150,
+  "length": 94.6
+ },
+ {
   "id": "mountain_king",
   "artist": "Grieg",
   "genre": "hype",
@@ -278,6 +378,16 @@
   "preview": 34,
   "bpm": 88,
   "length": 71.682
+ },
+ {
+  "id": "sugar_plum",
+  "artist": "Tchaikovsky",
+  "genre": "classical",
+  "cover": 43,
+  "stars": 70,
+  "preview": 9,
+  "bpm": 130,
+  "length": 63.88
  },
  {
   "id": "swan_lake",
@@ -310,6 +420,16 @@
   "length": 72.796
  },
  {
+  "id": "hyper_rush",
+  "artist": "WHSTO Originals",
+  "genre": "electro",
+  "cover": 48,
+  "stars": 85,
+  "preview": 18,
+  "bpm": 172,
+  "length": 77.453
+ },
+ {
   "id": "ama_sunset",
   "artist": "WHSTO Originals",
   "genre": "rhythm",
@@ -340,6 +460,16 @@
   "length": 70.897
  },
  {
+  "id": "greensleeves",
+  "artist": "Folk_en",
+  "genre": "classical",
+  "cover": 49,
+  "stars": 110,
+  "preview": 18,
+  "bpm": 118,
+  "length": 86.6
+ },
+ {
   "id": "bass_storm",
   "artist": "WHSTO Originals",
   "genre": "hype",
@@ -358,6 +488,16 @@
   "preview": 31,
   "bpm": 132,
   "length": 78.045
+ },
+ {
+  "id": "dune_drums",
+  "artist": "WHSTO Originals",
+  "genre": "rhythm",
+  "cover": 52,
+  "stars": 130,
+  "preview": 17,
+  "bpm": 126,
+  "length": 81.595
  },
  {
   "id": "symphony_40",

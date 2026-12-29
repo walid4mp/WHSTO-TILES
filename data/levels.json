@@ -94,6 +94,26 @@
    "id": "sydney",
    "stars": 1060,
    "difficulty": "expert"
+  },
+  {
+   "id": "constantine",
+   "stars": 1120,
+   "difficulty": "expert"
+  },
+  {
+   "id": "kyoto",
+   "stars": 1180,
+   "difficulty": "expert"
+  },
+  {
+   "id": "kingston",
+   "stars": 1240,
+   "difficulty": "expert"
+  },
+  {
+   "id": "las_vegas",
+   "stars": 1300,
+   "difficulty": "expert"
   }
  ],
  "levels": [
@@ -3896,6 +3916,806 @@
    "speed": 1.265,
    "mirror": true,
    "coins": 370
+  },
+  {
+   "id": "constantine_01",
+   "number": 381,
+   "city": "constantine",
+   "song": "wahran_nights",
+   "difficulty": "advanced",
+   "speed": 1.12,
+   "mirror": false,
+   "coins": 325
+  },
+  {
+   "id": "constantine_02",
+   "number": 382,
+   "city": "constantine",
+   "song": "dabke_fire",
+   "difficulty": "advanced",
+   "speed": 1.12,
+   "mirror": false,
+   "coins": 325
+  },
+  {
+   "id": "constantine_03",
+   "number": 383,
+   "city": "constantine",
+   "song": "dune_drums",
+   "difficulty": "advanced",
+   "speed": 1.12,
+   "mirror": false,
+   "coins": 325
+  },
+  {
+   "id": "constantine_04",
+   "number": 384,
+   "city": "constantine",
+   "song": "fire_rai",
+   "difficulty": "advanced",
+   "speed": 1.12,
+   "mirror": false,
+   "coins": 325
+  },
+  {
+   "id": "constantine_05",
+   "number": 385,
+   "city": "constantine",
+   "song": "night_drift",
+   "difficulty": "advanced",
+   "speed": 1.12,
+   "mirror": false,
+   "coins": 325
+  },
+  {
+   "id": "constantine_06",
+   "number": 386,
+   "city": "constantine",
+   "song": "dune_drums",
+   "difficulty": "advanced",
+   "speed": 1.155,
+   "mirror": true,
+   "coins": 325
+  },
+  {
+   "id": "constantine_07",
+   "number": 387,
+   "city": "constantine",
+   "song": "fire_rai",
+   "difficulty": "advanced",
+   "speed": 1.155,
+   "mirror": true,
+   "coins": 325
+  },
+  {
+   "id": "constantine_08",
+   "number": 388,
+   "city": "constantine",
+   "song": "night_drift",
+   "difficulty": "advanced",
+   "speed": 1.155,
+   "mirror": true,
+   "coins": 325
+  },
+  {
+   "id": "constantine_09",
+   "number": 389,
+   "city": "constantine",
+   "song": "wahran_nights",
+   "difficulty": "advanced",
+   "speed": 1.155,
+   "mirror": true,
+   "coins": 325
+  },
+  {
+   "id": "constantine_10",
+   "number": 390,
+   "city": "constantine",
+   "song": "dabke_fire",
+   "difficulty": "advanced",
+   "speed": 1.155,
+   "mirror": true,
+   "coins": 325
+  },
+  {
+   "id": "constantine_11",
+   "number": 391,
+   "city": "constantine",
+   "song": "night_drift",
+   "difficulty": "expert",
+   "speed": 1.19,
+   "mirror": false,
+   "coins": 325
+  },
+  {
+   "id": "constantine_12",
+   "number": 392,
+   "city": "constantine",
+   "song": "wahran_nights",
+   "difficulty": "expert",
+   "speed": 1.19,
+   "mirror": false,
+   "coins": 325
+  },
+  {
+   "id": "constantine_13",
+   "number": 393,
+   "city": "constantine",
+   "song": "dabke_fire",
+   "difficulty": "expert",
+   "speed": 1.19,
+   "mirror": false,
+   "coins": 325
+  },
+  {
+   "id": "constantine_14",
+   "number": 394,
+   "city": "constantine",
+   "song": "dune_drums",
+   "difficulty": "expert",
+   "speed": 1.19,
+   "mirror": false,
+   "coins": 325
+  },
+  {
+   "id": "constantine_15",
+   "number": 395,
+   "city": "constantine",
+   "song": "fire_rai",
+   "difficulty": "expert",
+   "speed": 1.19,
+   "mirror": false,
+   "coins": 325
+  },
+  {
+   "id": "constantine_16",
+   "number": 396,
+   "city": "constantine",
+   "song": "dabke_fire",
+   "difficulty": "expert",
+   "speed": 1.225,
+   "mirror": true,
+   "coins": 325
+  },
+  {
+   "id": "constantine_17",
+   "number": 397,
+   "city": "constantine",
+   "song": "dune_drums",
+   "difficulty": "expert",
+   "speed": 1.225,
+   "mirror": true,
+   "coins": 325
+  },
+  {
+   "id": "constantine_18",
+   "number": 398,
+   "city": "constantine",
+   "song": "fire_rai",
+   "difficulty": "expert",
+   "speed": 1.225,
+   "mirror": true,
+   "coins": 325
+  },
+  {
+   "id": "constantine_19",
+   "number": 399,
+   "city": "constantine",
+   "song": "night_drift",
+   "difficulty": "expert",
+   "speed": 1.225,
+   "mirror": true,
+   "coins": 325
+  },
+  {
+   "id": "constantine_20",
+   "number": 400,
+   "city": "constantine",
+   "song": "wahran_nights",
+   "difficulty": "expert",
+   "speed": 1.225,
+   "mirror": true,
+   "coins": 385
+  },
+  {
+   "id": "kyoto_01",
+   "number": 401,
+   "city": "kyoto",
+   "song": "sakura",
+   "difficulty": "advanced",
+   "speed": 1.13,
+   "mirror": false,
+   "coins": 340
+  },
+  {
+   "id": "kyoto_02",
+   "number": 402,
+   "city": "kyoto",
+   "song": "spring",
+   "difficulty": "advanced",
+   "speed": 1.13,
+   "mirror": false,
+   "coins": 340
+  },
+  {
+   "id": "kyoto_03",
+   "number": 403,
+   "city": "kyoto",
+   "song": "pop_star",
+   "difficulty": "advanced",
+   "speed": 1.13,
+   "mirror": false,
+   "coins": 340
+  },
+  {
+   "id": "kyoto_04",
+   "number": 404,
+   "city": "kyoto",
+   "song": "sugar_plum",
+   "difficulty": "advanced",
+   "speed": 1.13,
+   "mirror": false,
+   "coins": 340
+  },
+  {
+   "id": "kyoto_05",
+   "number": 405,
+   "city": "kyoto",
+   "song": "sky_high",
+   "difficulty": "advanced",
+   "speed": 1.13,
+   "mirror": false,
+   "coins": 340
+  },
+  {
+   "id": "kyoto_06",
+   "number": 406,
+   "city": "kyoto",
+   "song": "pop_star",
+   "difficulty": "advanced",
+   "speed": 1.165,
+   "mirror": true,
+   "coins": 340
+  },
+  {
+   "id": "kyoto_07",
+   "number": 407,
+   "city": "kyoto",
+   "song": "sugar_plum",
+   "difficulty": "advanced",
+   "speed": 1.165,
+   "mirror": true,
+   "coins": 340
+  },
+  {
+   "id": "kyoto_08",
+   "number": 408,
+   "city": "kyoto",
+   "song": "sky_high",
+   "difficulty": "advanced",
+   "speed": 1.165,
+   "mirror": true,
+   "coins": 340
+  },
+  {
+   "id": "kyoto_09",
+   "number": 409,
+   "city": "kyoto",
+   "song": "sakura",
+   "difficulty": "advanced",
+   "speed": 1.165,
+   "mirror": true,
+   "coins": 340
+  },
+  {
+   "id": "kyoto_10",
+   "number": 410,
+   "city": "kyoto",
+   "song": "spring",
+   "difficulty": "advanced",
+   "speed": 1.165,
+   "mirror": true,
+   "coins": 340
+  },
+  {
+   "id": "kyoto_11",
+   "number": 411,
+   "city": "kyoto",
+   "song": "sky_high",
+   "difficulty": "expert",
+   "speed": 1.2,
+   "mirror": false,
+   "coins": 340
+  },
+  {
+   "id": "kyoto_12",
+   "number": 412,
+   "city": "kyoto",
+   "song": "sakura",
+   "difficulty": "expert",
+   "speed": 1.2,
+   "mirror": false,
+   "coins": 340
+  },
+  {
+   "id": "kyoto_13",
+   "number": 413,
+   "city": "kyoto",
+   "song": "spring",
+   "difficulty": "expert",
+   "speed": 1.2,
+   "mirror": false,
+   "coins": 340
+  },
+  {
+   "id": "kyoto_14",
+   "number": 414,
+   "city": "kyoto",
+   "song": "pop_star",
+   "difficulty": "expert",
+   "speed": 1.2,
+   "mirror": false,
+   "coins": 340
+  },
+  {
+   "id": "kyoto_15",
+   "number": 415,
+   "city": "kyoto",
+   "song": "sugar_plum",
+   "difficulty": "expert",
+   "speed": 1.2,
+   "mirror": false,
+   "coins": 340
+  },
+  {
+   "id": "kyoto_16",
+   "number": 416,
+   "city": "kyoto",
+   "song": "spring",
+   "difficulty": "expert",
+   "speed": 1.235,
+   "mirror": true,
+   "coins": 340
+  },
+  {
+   "id": "kyoto_17",
+   "number": 417,
+   "city": "kyoto",
+   "song": "pop_star",
+   "difficulty": "expert",
+   "speed": 1.235,
+   "mirror": true,
+   "coins": 340
+  },
+  {
+   "id": "kyoto_18",
+   "number": 418,
+   "city": "kyoto",
+   "song": "sugar_plum",
+   "difficulty": "expert",
+   "speed": 1.235,
+   "mirror": true,
+   "coins": 340
+  },
+  {
+   "id": "kyoto_19",
+   "number": 419,
+   "city": "kyoto",
+   "song": "sky_high",
+   "difficulty": "expert",
+   "speed": 1.235,
+   "mirror": true,
+   "coins": 340
+  },
+  {
+   "id": "kyoto_20",
+   "number": 420,
+   "city": "kyoto",
+   "song": "sakura",
+   "difficulty": "expert",
+   "speed": 1.235,
+   "mirror": true,
+   "coins": 400
+  },
+  {
+   "id": "kingston_01",
+   "number": 421,
+   "city": "kingston",
+   "song": "island_steel",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 355
+  },
+  {
+   "id": "kingston_02",
+   "number": 422,
+   "city": "kingston",
+   "song": "la_cucaracha",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 355
+  },
+  {
+   "id": "kingston_03",
+   "number": 423,
+   "city": "kingston",
+   "song": "ama_sunset",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 355
+  },
+  {
+   "id": "kingston_04",
+   "number": 424,
+   "city": "kingston",
+   "song": "beach_party",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 355
+  },
+  {
+   "id": "kingston_05",
+   "number": 425,
+   "city": "kingston",
+   "song": "greensleeves",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 355
+  },
+  {
+   "id": "kingston_06",
+   "number": 426,
+   "city": "kingston",
+   "song": "ama_sunset",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 355
+  },
+  {
+   "id": "kingston_07",
+   "number": 427,
+   "city": "kingston",
+   "song": "beach_party",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 355
+  },
+  {
+   "id": "kingston_08",
+   "number": 428,
+   "city": "kingston",
+   "song": "greensleeves",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 355
+  },
+  {
+   "id": "kingston_09",
+   "number": 429,
+   "city": "kingston",
+   "song": "island_steel",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 355
+  },
+  {
+   "id": "kingston_10",
+   "number": 430,
+   "city": "kingston",
+   "song": "la_cucaracha",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 355
+  },
+  {
+   "id": "kingston_11",
+   "number": 431,
+   "city": "kingston",
+   "song": "greensleeves",
+   "difficulty": "expert",
+   "speed": 1.22,
+   "mirror": false,
+   "coins": 355
+  },
+  {
+   "id": "kingston_12",
+   "number": 432,
+   "city": "kingston",
+   "song": "island_steel",
+   "difficulty": "expert",
+   "speed": 1.22,
+   "mirror": false,
+   "coins": 355
+  },
+  {
+   "id": "kingston_13",
+   "number": 433,
+   "city": "kingston",
+   "song": "la_cucaracha",
+   "difficulty": "expert",
+   "speed": 1.22,
+   "mirror": false,
+   "coins": 355
+  },
+  {
+   "id": "kingston_14",
+   "number": 434,
+   "city": "kingston",
+   "song": "ama_sunset",
+   "difficulty": "expert",
+   "speed": 1.22,
+   "mirror": false,
+   "coins": 355
+  },
+  {
+   "id": "kingston_15",
+   "number": 435,
+   "city": "kingston",
+   "song": "beach_party",
+   "difficulty": "expert",
+   "speed": 1.22,
+   "mirror": false,
+   "coins": 355
+  },
+  {
+   "id": "kingston_16",
+   "number": 436,
+   "city": "kingston",
+   "song": "la_cucaracha",
+   "difficulty": "expert",
+   "speed": 1.255,
+   "mirror": true,
+   "coins": 355
+  },
+  {
+   "id": "kingston_17",
+   "number": 437,
+   "city": "kingston",
+   "song": "ama_sunset",
+   "difficulty": "expert",
+   "speed": 1.255,
+   "mirror": true,
+   "coins": 355
+  },
+  {
+   "id": "kingston_18",
+   "number": 438,
+   "city": "kingston",
+   "song": "beach_party",
+   "difficulty": "expert",
+   "speed": 1.255,
+   "mirror": true,
+   "coins": 355
+  },
+  {
+   "id": "kingston_19",
+   "number": 439,
+   "city": "kingston",
+   "song": "greensleeves",
+   "difficulty": "expert",
+   "speed": 1.255,
+   "mirror": true,
+   "coins": 355
+  },
+  {
+   "id": "kingston_20",
+   "number": 440,
+   "city": "kingston",
+   "song": "island_steel",
+   "difficulty": "expert",
+   "speed": 1.255,
+   "mirror": true,
+   "coins": 415
+  },
+  {
+   "id": "las_vegas_01",
+   "number": 441,
+   "city": "las_vegas",
+   "song": "iron_strings",
+   "difficulty": "expert",
+   "speed": 1.18,
+   "mirror": false,
+   "coins": 370
+  },
+  {
+   "id": "las_vegas_02",
+   "number": 442,
+   "city": "las_vegas",
+   "song": "hyper_rush",
+   "difficulty": "expert",
+   "speed": 1.18,
+   "mirror": false,
+   "coins": 370
+  },
+  {
+   "id": "las_vegas_03",
+   "number": 443,
+   "city": "las_vegas",
+   "song": "auld_lang_syne",
+   "difficulty": "expert",
+   "speed": 1.18,
+   "mirror": false,
+   "coins": 370
+  },
+  {
+   "id": "las_vegas_04",
+   "number": 444,
+   "city": "las_vegas",
+   "song": "thunder_drop",
+   "difficulty": "expert",
+   "speed": 1.18,
+   "mirror": false,
+   "coins": 370
+  },
+  {
+   "id": "las_vegas_05",
+   "number": 445,
+   "city": "las_vegas",
+   "song": "laser_show",
+   "difficulty": "expert",
+   "speed": 1.18,
+   "mirror": false,
+   "coins": 370
+  },
+  {
+   "id": "las_vegas_06",
+   "number": 446,
+   "city": "las_vegas",
+   "song": "auld_lang_syne",
+   "difficulty": "expert",
+   "speed": 1.215,
+   "mirror": true,
+   "coins": 370
+  },
+  {
+   "id": "las_vegas_07",
+   "number": 447,
+   "city": "las_vegas",
+   "song": "thunder_drop",
+   "difficulty": "expert",
+   "speed": 1.215,
+   "mirror": true,
+   "coins": 370
+  },
+  {
+   "id": "las_vegas_08",
+   "number": 448,
+   "city": "las_vegas",
+   "song": "laser_show",
+   "difficulty": "expert",
+   "speed": 1.215,
+   "mirror": true,
+   "coins": 370
+  },
+  {
+   "id": "las_vegas_09",
+   "number": 449,
+   "city": "las_vegas",
+   "song": "iron_strings",
+   "difficulty": "expert",
+   "speed": 1.215,
+   "mirror": true,
+   "coins": 370
+  },
+  {
+   "id": "las_vegas_10",
+   "number": 450,
+   "city": "las_vegas",
+   "song": "hyper_rush",
+   "difficulty": "expert",
+   "speed": 1.215,
+   "mirror": true,
+   "coins": 370
+  },
+  {
+   "id": "las_vegas_11",
+   "number": 451,
+   "city": "las_vegas",
+   "song": "laser_show",
+   "difficulty": "expert",
+   "speed": 1.25,
+   "mirror": false,
+   "coins": 370
+  },
+  {
+   "id": "las_vegas_12",
+   "number": 452,
+   "city": "las_vegas",
+   "song": "iron_strings",
+   "difficulty": "expert",
+   "speed": 1.25,
+   "mirror": false,
+   "coins": 370
+  },
+  {
+   "id": "las_vegas_13",
+   "number": 453,
+   "city": "las_vegas",
+   "song": "hyper_rush",
+   "difficulty": "expert",
+   "speed": 1.25,
+   "mirror": false,
+   "coins": 370
+  },
+  {
+   "id": "las_vegas_14",
+   "number": 454,
+   "city": "las_vegas",
+   "song": "auld_lang_syne",
+   "difficulty": "expert",
+   "speed": 1.25,
+   "mirror": false,
+   "coins": 370
+  },
+  {
+   "id": "las_vegas_15",
+   "number": 455,
+   "city": "las_vegas",
+   "song": "thunder_drop",
+   "difficulty": "expert",
+   "speed": 1.25,
+   "mirror": false,
+   "coins": 370
+  },
+  {
+   "id": "las_vegas_16",
+   "number": 456,
+   "city": "las_vegas",
+   "song": "hyper_rush",
+   "difficulty": "expert",
+   "speed": 1.285,
+   "mirror": true,
+   "coins": 370
+  },
+  {
+   "id": "las_vegas_17",
+   "number": 457,
+   "city": "las_vegas",
+   "song": "auld_lang_syne",
+   "difficulty": "expert",
+   "speed": 1.285,
+   "mirror": true,
+   "coins": 370
+  },
+  {
+   "id": "las_vegas_18",
+   "number": 458,
+   "city": "las_vegas",
+   "song": "thunder_drop",
+   "difficulty": "expert",
+   "speed": 1.285,
+   "mirror": true,
+   "coins": 370
+  },
+  {
+   "id": "las_vegas_19",
+   "number": 459,
+   "city": "las_vegas",
+   "song": "laser_show",
+   "difficulty": "expert",
+   "speed": 1.285,
+   "mirror": true,
+   "coins": 370
+  },
+  {
+   "id": "las_vegas_20",
+   "number": 460,
+   "city": "las_vegas",
+   "song": "iron_strings",
+   "difficulty": "expert",
+   "speed": 1.285,
+   "mirror": true,
+   "coins": 430
   }
  ]
 }

@@ -7,7 +7,7 @@ func _ready() -> void:
 	add_theme_constant_override("separation", 14)
 	var money := UI.card(Color("1b1550"), 14, Vector2(12, 9)); money.add_child(UI.coins(Save.data.coins))
 	add_child(UI.pad(UI.add(UI.row(), [UI.fit(UI.label(tr("shop"), 28, 800)), money])))
-	var v := UI.col(16); add_child(UI.scroll(UI.pad(v))); v.add_child(_gift())
+	var v := UI.col(16); add_child(UI.scroll(UI.pad(v))); v.add_child(_gift()); v.add_child(_wheel())
 	if Ads.offered(): v.add_child(_free())
 	var tabs := UI.row(8)
 	for t in [["help", "helpers"], ["tile", "tiles"], ["stage", "stages"], ["fx", "effects"], ["avatar", "avatars"]]:
@@ -28,6 +28,10 @@ func _gift() -> Control:
 	var r := UI.add(UI.row(12), [UI.icon("gift", 36, UI.SKY), UI.add(UI.grow(UI.col(0)), [UI.wrap(UI.label(tr("gift_day") % (g.step + 1), 16, 700)), UI.wrap(UI.label((tr("gift_ready") if g.ready else tr("gift_later")) % g.coins, 13, 500, Color("dcd8ff")))])])
 	if g.ready: r.add_child(UI.button(tr("claim"), _claim, {"h": 48, "w": 92}))
 	c.add_child(UI.add(UI.col(12), [r, days])); return c
+
+func _wheel() -> Control:
+	var hot := Wheel.ready(); var c := UI.card(Color("3a1fb8") if hot else UI.CARD, 20, Vector2(16, 12))
+	c.add_child(UI.add(UI.row(12), [UI.icon("wheel", 38, UI.GOLD), UI.add(UI.grow(UI.col(0)), [UI.wrap(UI.label(tr("wheel"), 16, 700)), UI.wrap(UI.label(tr("wheel_ready" if hot else "wheel_later"), 13, 500, Color("dcd8ff")))]), UI.button(tr("spin") if hot else tr("open"), func(): WheelView.open(main), {"h": 46, "w": 92, "size": 14, "r": 15, "style": "main" if hot else UI.CARD2})])); return c
 
 func _helpers(v: Control) -> void:
 	for k in [["wide", "wide_name", "wide_help"], ["shield", "shield_name", "shield_help"]]:

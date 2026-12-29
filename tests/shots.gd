@@ -9,6 +9,8 @@ func _ready() -> void:
 	Ads.attach(FakeAds.new())
 	if part == "2": await more(main, out, j); get_tree().quit(); return
 	if part in ["4", "5"]: await stages(main, out, j, part); get_tree().quit(); return
+	if part == "7": await fun(main, out); get_tree().quit(); return
+	if part in ["8", "9"]: await stages(main, out, j, part); get_tree().quit(); return
 	if part == "6": await rivals(main, out); get_tree().quit(); return
 	if part == "3": await extras(main, out); get_tree().quit(); return
 	main.play(j); await wait(0.4); var pl: Control = main.screen; pl.bot = true; pl.clock.player.seek(38.0)
@@ -25,7 +27,7 @@ func more(main: Control, out: String, j: Dictionary) -> void:
 	main.show_screen("home"); await wait(0.5); main.screen._open_missions(); await wait(0.4); await snap(out + "/missions.png"); main.close_dialog()
 	await stages(main, out, j, "2")
 func stages(main: Control, out: String, j: Dictionary, part: String) -> void:
-	for t in ["stage_sunset", "stage_sahara", "stage_space"] if part == "2" else ["stage_neon", "stage_ocean", "stage_aurora", "stage_volcano"] if part == "4" else ["stage_candy", "stage_casbah", "stage_jungle", "stage_cyber"]:
+	for t in ["stage_sunset", "stage_sahara", "stage_space"] if part == "2" else ["stage_neon", "stage_ocean", "stage_aurora", "stage_volcano"] if part == "4" else ["stage_sakura", "stage_timgad", "stage_football", "stage_funfair"] if part == "8" else ["stage_fireworks", "stage_dragon", "stage_ice", "stage_island"] if part == "9" else ["stage_candy", "stage_casbah", "stage_jungle", "stage_cyber"]:
 		Save.data.owned.append(t); Save.data.equipped.stage = t; main.play(j.merged({"song": "kalinka", "difficulty": "expert"}, true)); await wait(0.4); var q: Control = main.screen; q.bot = true; await wait(5.0); if t == "stage_sahara": for l in 4: q.round_.slip(l, q.clock.now())
 		q.round_.combo = 60; await wait(0.3 if t == "stage_sahara" else 0.7); await snap(out + "/%s.png" % t); q.bot = false; q.pause(); q._leave(); await wait(0.5)
 func rivals(main: Control, out: String) -> void:
@@ -35,6 +37,14 @@ func rivals(main: Control, out: String) -> void:
 	main.play({"mode": "duel", "id": "", "song": "stadium", "difficulty": "advanced", "speed": 1.0, "mirror": false, "coins": 0, "skill": 0.6, "seed": 3}); await wait(0.4); var p: Control = main.screen; p.bot = true; var i: int = range(p.round_.size()).filter(func(k): return p.round_.swipe[k] != 0)[1]
 	for k in i - 2: p.round_.advance(p.round_.t[k] - 0.01); p.round_.tap(p.round_.lane[k], p.round_.t[k]); p.round_.swipe_to(p.round_.lane[k], p.round_.swipe[k])
 	p.clock.player.seek(p.round_.t[i] - 1.1); await wait(0.5); await snap(out + "/duel_play.png"); play(p.round_, 1.0); p._end = 0.0; await wait(2.0); await snap(out + "/duel_end.png")
+func fun(main: Control, out: String) -> void:
+	main.screen._open_party(); await wait(0.4); await snap(out + "/party.png"); main.close_dialog(); main.show_screen("shop"); await wait(0.6); await snap(out + "/shop_wheel.png"); WheelView.open(main); await wait(0.4); await snap(out + "/wheel.png"); var bs := main.find_children("*", "Button", true, false).filter(func(b): return b.is_visible_in_tree()); bs[-2].pressed.emit(); await wait(3.8); await snap(out + "/wheel_won.png"); main.close_dialog()
+	for name in ["ghost", "wave", "turbo", "tilt", "fog"]:
+		var sd := range(200).filter(func(k): return Party.trick(k, 0, 0) == name)[0] as int
+		main.play({"mode": "party", "id": "", "song": "pop_star", "difficulty": "advanced", "speed": 1.0, "mirror": false, "coins": 0, "seed": sd}); await wait(0.4); var p: Control = main.screen; p.bot = true; var at := Party.FIRST + 1.0
+		for i in p.round_.size(): if p.round_.t[i] < at - 0.1: p.round_.advance(p.round_.t[i] - 0.01); p.round_.tap(p.round_.lane[i], p.round_.t[i]); p.round_.swipe_to(p.round_.lane[i], p.round_.swipe[i])
+		p.clock.player.seek(at); await wait(2.6); await snap(out + "/trick_%s.png" % name); p.bot = false; p.pause(); p._leave(); await wait(0.5)
+	main.play({"mode": "free", "id": "", "song": "night_drift", "difficulty": "advanced", "speed": 1.0, "mirror": false, "coins": 0}); await wait(0.4); var q: Control = main.screen; q.bot = true; await wait(3.0); q.round_.combo = 200; q._on_judged(0, 0, 0.0); await wait(0.45); await snap(out + "/celebrate.png")
 func extras(main: Control, out: String) -> void:
 	Festival.open(main); await wait(0.4); await snap(out + "/festival.png"); main.screen._open_marathon(); await wait(0.4); await snap(out + "/marathon.png"); Help.open(main, tr("start"), func(): pass); await wait(0.4); await snap(out + "/help.png"); main.close_dialog()
 	main.play(Game.marathon_job()); await wait(0.4); var m: Control = main.screen; m.bot = true; await wait(5.5); await snap(out + "/marathon_play.png"); play(m.run.now(), 1.0); m.run.next_lap(); play(m.run.now(), 0.3); m._finish(); await wait(1.6); await snap(out + "/marathon_end.png")

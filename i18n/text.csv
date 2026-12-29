@@ -323,3 +323,62 @@ m_duels,افز في مبارزة,Win a duel,Gagne un duel
 duel_10,10 مبارزات فائزة,10 duels won,10 duels gagnés
 plus_1000,1000 مثالي+,"1,000 Perfect+",1 000 Parfait+
 shields_gift,دروع: %d,Shields: %d,Boucliers : %d
+party,مفاجآت,Surprise,Surprise
+party_title,حفلة المفاجآت,Surprise party,Fête surprise
+party_help,أغنية عشوائية، وكل بضع ثوانٍ خدعة جديدة على المسرح. ثق بأذنك!,"A random song, with a new stage trick every few seconds. Trust your ears!",Un titre au hasard et un nouveau tour de scène toutes les quelques secondes. Fie-toi à tes oreilles !
+trick_ghost,أشباح,Ghosts,Fantômes
+trick_ghost_help,المربعات تختفي قبل الخط,Tiles fade before the line,Les tuiles s'effacent avant la ligne
+trick_wave,موجة,Wave,Vague
+trick_wave_help,المربعات تتمايل من بعيد,Tiles sway in the distance,Les tuiles ondulent au loin
+trick_turbo,توربو,Turbo,Turbo
+trick_turbo_help,المربعات أسرع,Tiles rush in,Les tuiles foncent
+trick_tilt,زلزال,Quake,Séisme
+trick_tilt_help,المسرح يميل,The stage tilts,La scène penche
+trick_disco,ديسكو,Disco,Disco
+trick_disco_help,الأضواء ترقص,The lights are dancing,Les lumières dansent
+trick_fog,ضباب,Fog,Brouillard
+trick_fog_help,المربعات تظهر متأخرة,Tiles appear late,Les tuiles apparaissent tard
+trick_rain,مطر الذهب,Coin rain,Pluie d'or
+trick_rain_help,مربعات ذهبية كثيرة,Golden tiles everywhere,Des tuiles dorées partout
+in_a_row,مربع متتالٍ!,in a row!,d'affilée !
+wheel,عجلة الحظ,Lucky wheel,Roue de la chance
+wheel_help,لفة مجانية كل يوم,One free spin every day,Un tour gratuit chaque jour
+wheel_ready,لفتك المجانية جاهزة,Your free spin is ready,Ton tour gratuit est prêt
+wheel_later,لفة مجانية جديدة غداً,A new free spin tomorrow,Un nouveau tour gratuit demain
+spin,أدر العجلة,Spin,Tourner
+spin_ad,لفة إضافية مقابل إعلان,One more spin for an ad,Un tour de plus contre une pub
+spin_tomorrow,عد غداً للفة جديدة,Come back tomorrow,Reviens demain
+you_won,ربحت: %s,You won: %s,Tu gagnes : %s
+odds,الفرص:,Odds:,Chances :
+m_parties,شارك في حفلة مفاجآت,Play a surprise party,Joue une fête surprise
+stage_football,ملعب الأبطال,Football stadium,Stade de foot
+stage_island,جزيرة قوس قزح,Rainbow island,Île arc-en-ciel
+stage_sakura,حديقة الكرز,Cherry garden,Jardin de cerisiers
+stage_timgad,آثار تيمقاد,Timgad ruins,Ruines de Timgad
+stage_funfair,مدينة الملاهي,Funfair,Fête foraine
+stage_ice,قصر الجليد,Ice palace,Palais de glace
+stage_dragon,معبد التنين,Dragon temple,Temple du dragon
+stage_fireworks,ليلة رأس السنة,New Year's night,Nuit du Nouvel An
+auld_lang_syne,وداعاً للعام,Auld Lang Syne,Ce n'est qu'un au revoir
+night_drift,انجراف الليل,Night Drift,Drift de nuit
+iron_strings,أوتار الحديد,Iron Strings,Cordes d'acier
+wahran_nights,ليالي وهران,Oran Nights,Nuits d'Oran
+sugar_plum,جنية السكر,Sugar Plum Fairy,Fée Dragée
+island_steel,طبول الجزيرة,Island Steel,Steel des îles
+spring,الربيع,Spring,Le printemps
+sky_high,فوق الغيوم,Sky High,Plus haut que le ciel
+sakura,ساكورا,Sakura,Sakura
+hyper_rush,اندفاع,Hyper Rush,Hyper Rush
+greensleeves,الأكمام الخضراء,Greensleeves,Greensleeves
+pop_star,نجم البوب,Pop Star,Pop star
+la_cucaracha,لا كوكاراتشا,La Cucaracha,La Cucaracha
+dune_drums,طبول الكثبان,Dune Drums,Tambours des dunes
+Folk_sc,لحن شعبي اسكتلندي,Scottish folk song,Chanson populaire écossaise
+Folk_mx,لحن شعبي مكسيكي,Mexican folk song,Chanson populaire mexicaine
+Folk_jp,لحن شعبي ياباني,Japanese folk song,Chanson populaire japonaise
+Folk_en,لحن شعبي إنجليزي,English folk song,Chanson populaire anglaise
+Vivaldi,فيفالدي,Vivaldi,Vivaldi
+constantine,قسنطينة,Constantine,Constantine
+kyoto,كيوتو,Kyoto,Kyoto
+kingston,كينغستون,Kingston,Kingston
+las_vegas,لاس فيغاس,Las Vegas,Las Vegas

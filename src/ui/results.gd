@@ -42,10 +42,10 @@ func _ready() -> void:
 	if o.stars >= 3 and not Save.data.settings.lite: _confetti()
 	if Ads.offered() and o.coins > 0:
 		var dbl := UI.ad_button(tr("double_coins") % o.coins, func(): Game.add_coins(o.coins); Sound.play("win"); page.find_child("double", true, false).hide(), {"h": 50, "size": 15, "r": 17, "style": Color("3a1fb8")}); var box := UI.pad(dbl); box.name = "double"; page.add_child(box)
-	var again := func(): main.play(Game.marathon_job() if job.mode == "marathon" else Duel.job() if job.mode == "duel" else job)
+	var again := func(): main.play(Game.marathon_job() if job.mode == "marathon" else Duel.job() if job.mode == "duel" else Party.job() if job.mode == "party" else job)
 	var nxt: Dictionary = Library.level_after(job.id) if job.mode == "level" else {}
 	var foot := UI.col(8); page.add_child(UI.pad(foot))
-	var where: String = {"level": "tour", "free": "songs", "challenge": "home", "festival": "home", "marathon": "home", "duel": "home"}[job.mode]; var back := UI.button(tr({"tour": "tour", "songs": "back_to_songs", "home": "back_home"}[where]), func(): main.show_screen(where, {"follow": true}), {"style": "soft", "size": 15})
+	var where: String = {"level": "tour", "free": "songs", "challenge": "home", "festival": "home", "marathon": "home", "duel": "home", "party": "home"}[job.mode]; var back := UI.button(tr({"tour": "tour", "songs": "back_to_songs", "home": "back_home"}[where]), func(): main.show_screen(where, {"follow": true}), {"style": "soft", "size": 15})
 	if not nxt.is_empty() and Game.level_open(nxt) and o.stars > 0:
 		foot.add_child(UI.button(tr("next_level"), func(): main.play(preload("res://src/ui/home.gd").job(nxt)), {"h": 64, "size": 21, "icon": "play", "r": 22})); foot.add_child(UI.add(UI.row(10), [UI.grow(UI.button(tr("restart"), again, {"style": "soft", "icon": "redo", "size": 15})), UI.grow(back)]))
 	else: foot.add_child(UI.button(tr("duel_again" if job.mode == "duel" else "restart"), again, {"h": 64, "size": 21, "icon": "redo", "r": 22})); foot.add_child(back)
