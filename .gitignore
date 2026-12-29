@@ -1,0 +1,12 @@
+.godot/
+*.translation
+/build/
+/android/
+*.keystore
+*.jks
+export_credentials.cfg
+.env*
+__pycache__/
+*.apk
+*.aab
+*.idsig
