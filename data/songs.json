@@ -40,6 +40,36 @@
   "length": 80.375
  },
  {
+  "id": "kalinka",
+  "artist": "Folk",
+  "genre": "hype",
+  "cover": 24,
+  "stars": 0,
+  "preview": 15,
+  "bpm": 150,
+  "length": 94.6
+ },
+ {
+  "id": "pixel_quest",
+  "artist": "WHSTO Originals",
+  "genre": "electro",
+  "cover": 25,
+  "stars": 0,
+  "preview": 14,
+  "bpm": 152,
+  "length": 74.553
+ },
+ {
+  "id": "jingle_bells",
+  "artist": "Pierpont",
+  "genre": "hype",
+  "cover": 26,
+  "stars": 3,
+  "preview": 22,
+  "bpm": 176,
+  "length": 92.04
+ },
+ {
   "id": "fire_rai",
   "artist": "WHSTO Originals",
   "genre": "hype",
@@ -58,6 +88,16 @@
   "preview": 47,
   "bpm": 96,
   "length": 71.0
+ },
+ {
+  "id": "beach_party",
+  "artist": "WHSTO Originals",
+  "genre": "hype",
+  "cover": 27,
+  "stars": 10,
+  "preview": 20,
+  "bpm": 104,
+  "length": 79.654
  },
  {
   "id": "can_can",
@@ -80,6 +120,16 @@
   "length": 78.754
  },
  {
+  "id": "fate",
+  "artist": "Beethoven",
+  "genre": "hype",
+  "cover": 28,
+  "stars": 16,
+  "preview": 19,
+  "bpm": 150,
+  "length": 86.6
+ },
+ {
   "id": "moon_letters",
   "artist": "WHSTO Originals",
   "genre": "electro",
@@ -88,6 +138,16 @@
   "preview": 39,
   "bpm": 104,
   "length": 70.423
+ },
+ {
+  "id": "dabke_fire",
+  "artist": "WHSTO Originals",
+  "genre": "oriental",
+  "cover": 29,
+  "stars": 22,
+  "preview": 16,
+  "bpm": 132,
+  "length": 78.045
  },
  {
   "id": "turbo",
@@ -108,6 +168,26 @@
   "preview": 28,
   "bpm": 146,
   "length": 83.72
+ },
+ {
+  "id": "canon",
+  "artist": "Pachelbel",
+  "genre": "classical",
+  "cover": 30,
+  "stars": 30,
+  "preview": 19,
+  "bpm": 115,
+  "length": 88.2
+ },
+ {
+  "id": "laser_show",
+  "artist": "WHSTO Originals",
+  "genre": "hype",
+  "cover": 31,
+  "stars": 34,
+  "preview": 15,
+  "bpm": 140,
+  "length": 80.643
  },
  {
   "id": "neon_casbah",
@@ -140,6 +220,26 @@
   "length": 76.833
  },
  {
+  "id": "synth_88",
+  "artist": "WHSTO Originals",
+  "genre": "electro",
+  "cover": 32,
+  "stars": 48,
+  "preview": 26,
+  "bpm": 116,
+  "length": 80.052
+ },
+ {
+  "id": "william_tell",
+  "artist": "Rossini",
+  "genre": "classical",
+  "cover": 33,
+  "stars": 52,
+  "preview": 15,
+  "bpm": 143,
+  "length": 85.64
+ },
+ {
   "id": "desert_train",
   "artist": "WHSTO Originals",
   "genre": "rhythm",
@@ -160,6 +260,16 @@
   "length": 84.04
  },
  {
+  "id": "gnawa_night",
+  "artist": "WHSTO Originals",
+  "genre": "rhythm",
+  "cover": 34,
+  "stars": 64,
+  "preview": 27,
+  "bpm": 112,
+  "length": 82.786
+ },
+ {
   "id": "ney_dawn",
   "artist": "WHSTO Originals",
   "genre": "oriental",
@@ -168,6 +278,16 @@
   "preview": 34,
   "bpm": 88,
   "length": 71.682
+ },
+ {
+  "id": "swan_lake",
+  "artist": "Tchaikovsky",
+  "genre": "classical",
+  "cover": 35,
+  "stars": 75,
+  "preview": 23,
+  "bpm": 136,
+  "length": 68.36
  },
  {
   "id": "turkish_march",
@@ -190,6 +310,16 @@
   "length": 72.796
  },
  {
+  "id": "ama_sunset",
+  "artist": "WHSTO Originals",
+  "genre": "rhythm",
+  "cover": 36,
+  "stars": 90,
+  "preview": 19,
+  "bpm": 113,
+  "length": 77.836
+ },
+ {
   "id": "minuet",
   "artist": "Petzold",
   "genre": "classical",
@@ -198,6 +328,16 @@
   "preview": 2,
   "bpm": 142,
   "length": 86.408
+ },
+ {
+  "id": "thunder_drop",
+  "artist": "WHSTO Originals",
+  "genre": "hype",
+  "cover": 37,
+  "stars": 105,
+  "preview": 15,
+  "bpm": 146,
+  "length": 70.897
  },
  {
   "id": "bass_storm",
@@ -218,6 +358,16 @@
   "preview": 31,
   "bpm": 132,
   "length": 78.045
+ },
+ {
+  "id": "symphony_40",
+  "artist": "Mozart",
+  "genre": "classical",
+  "cover": 38,
+  "stars": 140,
+  "preview": 17,
+  "bpm": 188,
+  "length": 81.8
  },
  {
   "id": "drum_market",

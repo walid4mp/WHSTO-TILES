@@ -245,3 +245,40 @@ help_hold,أبقِ إصبعك على المربع الطويل حتى ينتهي
 help_gold,المربع الذهبي يعطيك عملات,Golden tiles give you coins,Les tuiles dorées donnent des pièces
 help_empty,مربع فائت ينهي العرض، وكذلك ضغطتان على مكان فارغ,"A missed tile ends the show, and so do two taps on empty spots","Une tuile ratée arrête le show, deux touches dans le vide aussi"
 help_stars,تتكرر الأغنية أسرع وأصعب حتى 5 نجوم وما بعدها,"The song repeats, faster and harder, up to 5 stars and beyond","Le titre reprend, plus vite et plus dur, jusqu'à 5 étoiles et au-delà"
+double,مزدوج!,Double!,Double !
+double_tiles,مربعات مزدوجة: %d,Double tiles: %d,Tuiles doubles : %d
+help_double,مربعان مربوطان بشريط: اضغطهما معاً بإصبعين,Two tiles tied by a bar: tap both at once with two fingers,Deux tuiles reliées par une barre : touche-les ensemble avec deux doigts
+m_doubles,اضغط %s مربعاً مزدوجاً,Hit %s double tiles,Réussis %s tuiles doubles
+stage_neon,مطر النيون,Neon rain,Pluie de néons
+stage_ocean,أعماق البحر,Deep sea,Fond marin
+stage_aurora,الشفق القطبي,Northern lights,Aurore boréale
+stage_volcano,البركان,Volcano,Volcan
+stage_candy,مدينة الحلوى,Candy town,Pays des bonbons
+stage_casbah,قصبة الجزائر,Algiers casbah,Casbah d'Alger
+stage_jungle,معبد الغابة,Jungle temple,Temple de la jungle
+stage_cyber,النواة الرقمية,Cyber core,Cœur cyber
+kalinka,كالينكا,Kalinka,Kalinka
+pixel_quest,مغامرة البكسل,Pixel Quest,Quête pixel
+jingle_bells,أجراس الثلج,Jingle Bells,Vive le vent
+beach_party,حفلة الشاطئ,Beach Party,Fête à la plage
+fate,القدر,Fate (Symphony No. 5),Le destin (5e symphonie)
+dabke_fire,نار الدبكة,Dabke Fire,Dabké de feu
+canon,كانون,Canon,Canon
+laser_show,عرض الليزر,Laser Show,Show laser
+synth_88,شريط 88,Tape 88,Cassette 88
+william_tell,ويليام تل,William Tell,Guillaume Tell
+gnawa_night,ليلة قناوة,Gnawa Night,Nuit gnaoua
+swan_lake,بحيرة البجع,Swan Lake,Le lac des cygnes
+ama_sunset,غروب أفريقيا,African Sunset,Coucher africain
+thunder_drop,ضربة الرعد,Thunder Drop,Coup de tonnerre
+symphony_40,السيمفونية 40,Symphony No. 40,Symphonie n° 40
+Folk,لحن شعبي روسي,Russian folk song,Chanson populaire russe
+Pierpont,بيربونت,Pierpont,Pierpont
+Pachelbel,باخلبل,Pachelbel,Pachelbel
+Rossini,روسيني,Rossini,Rossini
+Tchaikovsky,تشايكوفسكي,Tchaikovsky,Tchaïkovski
+vienna,فيينا,Vienna,Vienne
+moscow,موسكو,Moscow,Moscou
+beirut,بيروت,Beirut,Beyrouth
+cancun,كانكون,Cancún,Cancún
+sydney,سيدني,Sydney,Sydney

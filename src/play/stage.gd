@@ -24,6 +24,8 @@ var _tiles: Array[MeshInstance3D] = []
 var _of := {}   # note index -> tile
 var _free: Array[int] = []
 var _fx: Array[CPUParticles3D] = []
+var _links: Array[MeshInstance3D] = []  # bars that tie double tiles together
+var _air: CPUParticles3D
 var _beams: Array[MeshInstance3D] = []
 var _press := Vector4.ZERO
 var _burst := Vector4.ZERO
@@ -47,7 +49,7 @@ func _ready() -> void:
 	for i in POOL:
 		var m := MeshInstance3D.new(); var mat := ShaderMaterial.new(); mat.shader = preload("res://src/shaders/tile.gdshader")
 		m.mesh = ArrayMesh.new(); m.material_override = mat; m.visible = false; m.custom_aabb = AABB(Vector3(-2, -1, -80), Vector3(4, 2, 160)); add_child(m); _tiles.append(m); _free.append(i)
-	get_viewport().scaling_3d_scale = 0.7 if Save.data.settings.lite else 1.0; _build_fx(); get_viewport().size_changed.connect(_fit); _fit()
+	get_viewport().scaling_3d_scale = 0.7 if Save.data.settings.lite else 1.0; _build_links(); _build_air(); _build_fx(); get_viewport().size_changed.connect(_fit); _fit()
 
 func _fit() -> void:
 	var r := get_viewport().get_visible_rect().size
@@ -68,6 +70,37 @@ func _build_fx() -> void:
 		var b := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(1.5, 6); b.mesh = q; b.position = Vector3((l - 1.5) * LANE, 2.6, 0.1)
 		var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; m.albedo_texture = preload("res://art/glow.png"); m.no_depth_test = true
 		b.material_override = m; b.visible = false; add_child(b); _beams.append(b)
+
+func _build_links() -> void:
+	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_color = Color("aef4ff"); m.render_priority = -1; m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	var glow := m.duplicate(); glow.albedo_color = Color(0.3, 0.8, 1.0, 0.35); glow.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; glow.render_priority = -2
+	for i in 14:
+		var b := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(1, 0.42); b.mesh = q; b.material_override = m; b.visible = false; add_child(b); _links.append(b)
+		var g := MeshInstance3D.new(); var gq := PlaneMesh.new(); gq.size = Vector2(1, 1.1); g.mesh = gq; g.material_override = glow; b.add_child(g)
+
+func _draw_links(r: Round, now: float) -> void:
+	var n := 0
+	for i in _of:
+		var o := r.pair[i]
+		if o < i or n >= _links.size() or r.state[i] != Round.WAITING or r.state[o] != Round.WAITING: continue
+		var a := (r.lane[i] - 1.5) * LANE; var b := (r.lane[o] - 1.5) * LANE; var l := _links[n]; n += 1
+		l.position = Vector3((a + b) / 2.0, 0.1, z_of(r, i, now)); l.scale.x = absf(a - b); l.visible = true
+	for k in range(n, _links.size()): _links[k].visible = false
+
+func flash_pair(a: int, b: int) -> void: _burst[a] = 1.25; _burst[b] = 1.25
+
+## Weather of the painted stages: [colour, size, count, seconds, fall speed, sideways, stretch]
+const AIR := {"rain": ["9fd8ff", 0.05, 90, 0.9, -34.0, -3.0, 14.0], "snow": ["ffffff", 0.16, 70, 6.0, -3.6, 1.2, 1.0], "bubbles": ["bff6ff", 0.2, 34, 6.0, 3.4, 0.5, 1.0], "embers": ["ffa03c", 0.13, 60, 4.0, 5.5, 1.6, 1.0],
+	"petals": ["ff9ed0", 0.2, 34, 6.5, -3.0, 2.6, 1.0], "fireflies": ["eaff8a", 0.17, 36, 5.0, 0.8, 1.4, 1.0], "sparks": ["6ff5ff", 0.1, 60, 3.0, 7.0, 0.0, 5.0], "lanterns": ["ffc35a", 0.18, 26, 7.0, 2.4, 0.7, 1.0]}
+func _build_air() -> void:
+	var kind: String = Game.equipped("stage").get("air", "")
+	if kind == "" or Save.data.settings.lite: return
+	var a: Array = AIR[kind]; var p := CPUParticles3D.new(); var q := QuadMesh.new(); q.size = Vector2(a[1], a[1] * a[6]); _air = p
+	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.vertex_color_use_as_albedo = true; m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED; m.render_priority = -6; m.no_depth_test = true
+	if a[6] == 1.0: m.albedo_texture = preload("res://art/dot.png")
+	var g := Gradient.new(); g.offsets = PackedFloat32Array([0, 0.15, 0.8, 1]); var c := Color(a[0]); g.colors = PackedColorArray([Color(c, 0), Color(c, 0.75), Color(c, 0.75), Color(c, 0)])
+	q.material = m; p.mesh = q; p.amount = a[2]; p.lifetime = a[3]; p.preprocess = a[3]; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(9, 9, 4); p.position = Vector3(0, 4 - signf(a[4]) * 4, -22); p.gravity = Vector3.ZERO
+	p.direction = Vector3(a[5], a[4], 0).normalized(); p.spread = 8 if a[6] > 1.0 else 24; p.initial_velocity_min = absf(a[4]) * 0.7; p.initial_velocity_max = absf(a[4]) * 1.3; p.scale_amount_min = 0.5; p.scale_amount_max = 1.3; p.color_ramp = g; _cam.add_child(p)
 
 func lane_at(screen: Vector2) -> int: return clampi(floori(lane_pos(screen)), 0, 3)
 ## The neighbour lane when the finger is close to it, else -1.
@@ -102,6 +135,7 @@ func render(r: Round, now: float, beat: float, dt: float) -> void:
 	_fever = move_toward(_fever, fever, dt * 1.5); _hue = move_toward(_hue, hue, dt * 0.15); _flash = move_toward(_flash, 0.0, dt * 2.5); tm.set_shader_parameter("fever", _fever); tm.set_shader_parameter("hue", _hue)
 	var bm: ShaderMaterial = _back.material_override; bm.set_shader_parameter("beat", beat); bm.set_shader_parameter("hue", _base_hue + _hue); bm.set_shader_parameter("fever", _fever); bm.set_shader_parameter("flash", _flash)
 	_cam.position.y = 5.7 - beat * 0.07 * _fever
+	if _air: _air.speed_scale = 0.0 if dt == 0.0 else 1.0 + _fever * 0.8
 	for i in _of.keys():
 		if r.state[i] == Round.DONE and (r.results[i] != Rules.MISS or z_of(r, i, now) > 6.0): _drop(i)
 	while _first < r.size() and (r.state[_first] == Round.DONE and not _of.has(_first)) and r.t[_first] < now: _first += 1
@@ -109,6 +143,7 @@ func render(r: Round, now: float, beat: float, dt: float) -> void:
 	while i < r.size() and (r.t[i] - now) * speed < FAR:
 		if r.state[i] != Round.DONE or _of.has(i): _place(r, i, now)
 		i += 1
+	_draw_links(r, now)
 
 ## Clears the runway for a new lap or a step back in the song.
 func reset() -> void:

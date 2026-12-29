@@ -132,6 +132,9 @@ func _on_judged(i: int, r: int, _dt: float) -> void:
 	if _hush <= 0.0:
 		_word.text = tr(["perfect", "great", "good"][r]); _word.modulate = [Color.WHITE, Color("d9c8ff"), Color("cfe9ff")][r]
 		_word.scale = Vector2.ONE * 1.18; create_tween().tween_property(_word, "scale", Vector2.ONE, 0.13); _combo.text = tr("combo") % round_.combo if round_.combo > 2 else ""
+	if round_.both(i):
+		stage.flash_pair(round_.lane[i], round_.lane[round_.pair[i]]); Sound.buzz(26)
+		if _hush <= 0.0: _word.text = tr("double"); _word.modulate = Color("7df0ff")
 	for p in _pins: if round_.progress() >= p.get_meta("at") - 0.0001: p.modulate = UI.GOLD
 	if run.stars() > _stars:  # every star makes the tiles come faster
 		_stars = run.stars(); _speed *= 1.06; stage.flash(); Sound.play("win")

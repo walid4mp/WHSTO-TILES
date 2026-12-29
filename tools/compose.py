@@ -3,7 +3,7 @@
 
 Every song is either an original written for WHSTO or a new performance of a public
 domain piece. Because charts come from the score, tiles and audio share one timeline.
-Usage: python3 tools/compose.py [song_id ...]   (needs numpy, scipy, ffmpeg)
+Usage: python3 tools/compose.py [--charts] [song_id ...]   (needs numpy, scipy, ffmpeg)
 """
 import json, os, subprocess, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
@@ -85,7 +85,25 @@ def cow(m, d, v):
 def reese(m, d, v):
     n = int(d * SR); f = hz(m); y = saw(f, n) + saw(f * 1.012, n, .3) + saw(f * .988, n, .7); t = np.arange(n) / SR
     return (np.tanh(filt(y, 900) * 1.3) * .6 + np.sin(2 * np.pi * f * t) * .8) * env(n, .003, .3, .75, .03) * v * .5
-VOICE = dict(lead=lead, brass=brass, cow=cow, piano=piano, pluck=pluck, oud=oud, bell=bell, ney=ney, marimba=marimba)
+def chip(m, d, v):
+    """A 25% pulse wave with late vibrato: old game consoles."""
+    n = int((d + .05) * SR); t = np.arange(n) / SR; f = hz(m); ph = f * (t - .0025 * np.clip((t - .12) / .2, 0, 1) * np.cos(2 * np.pi * 6 * t) / 6)
+    y = sum(np.sin(np.pi * k * .25) / k * np.cos(2 * np.pi * k * ph) for k in range(1, 24) if k * f < 16000)
+    return y * env(n, .002, .12, .6, .03) * v * .62
+def mizmar(m, d, v):
+    """Reed pipe of the wedding band: nasal, loud, with a small scoop into each note."""
+    n = int((d + .06) * SR); t = np.arange(n) / SR; f = hz(m); ph = f * (t - .012 * np.exp(-t * 40) - .003 * np.cos(2 * np.pi * 6.5 * t) / 6.5)
+    y = sum(a * np.sin(2 * np.pi * k * ph) for k, a in enumerate((.55, .8, 1, .85, .6, .5, .32, .2, .14, .1), 1) if k * f < 15000)
+    return np.tanh(y * .6) * env(n, .012, .3, .85, .04) * v * .5
+def logdrum(m, d, v):
+    n = int(max(d, .3) * SR); t = np.arange(n) / SR; f = hz(m); ph = 2 * np.pi * (f * t + f * .9 / 30 * (1 - np.exp(-t * 30)))
+    return np.tanh((np.sin(ph) + .35 * np.sin(2 * ph) * np.exp(-t * 14)) * 1.5) * np.exp(-t * 4.5) * env(n, .003, 1, 1, .04) * v * .85
+def growl(m, d, v):
+    """Dubstep bass: a saw whose brightness wobbles in time."""
+    n = int(d * SR); t = np.arange(n) / SR; f = hz(m); y = saw(f, n) + saw(f * 1.01, n, .4) + np.sign(np.sin(2 * np.pi * f * t)) * .5
+    lo, hi = filt(y, 260), filt(y, 3800); w = .5 - .5 * np.cos(2 * np.pi * t * 7.0)
+    return (np.tanh((lo + (hi - lo) * w) * 1.1) * .62 + np.sin(2 * np.pi * f * t) * .7) * env(n, .004, .4, .85, .03) * v * .5
+VOICE = dict(chip=chip, mizmar=mizmar, lead=lead, brass=brass, cow=cow, piano=piano, pluck=pluck, oud=oud, bell=bell, ney=ney, marimba=marimba)
 
 def kick():
     t = np.arange(int(.32 * SR)) / SR
@@ -200,7 +218,7 @@ def classical(c):
     u = c['unit']; t = LEAD_IN; mel = []; other = []; drums = []
     for i, k in enumerate(c['order']):
         s, chords, pick = c['parts'][k]
-        ms, t2 = parse(s, t, u); other += lh(chords, t + pick * u, u, c['bar'], c['lh'])
+        ms, t2 = parse(s, t, u); ps = c.get('pulse', 2) / 2; other += lh(chords, t + pick * u, u * ps, c['bar'] / ps, c['lh'])
         mel += [(a, d, m, 1. if round((a - t) / u - pick) % c['bar'] == 0 else .84, 2 if round((a - t) / u - pick) % c['bar'] == 0 else 1 if round((a - t) / u - pick) % 2 == 0 else 0) for a, d, m in ms]
         if i >= c.get('drums_from', 99):
             x = t + pick * u
@@ -209,11 +227,11 @@ def classical(c):
         if c.get('hype') and i >= c['switch']:
             c.setdefault('at', t); q = t + pick * u; hot = i >= c['switch'] + 1
             if i in (c['switch'], c['switch'] + 4): drums.append(('crash', q))
-            roots = [o for o in lh(chords, q, u, c['bar'], 'oom') if o[4] == .42]; now = 40
+            roots = [o for o in lh(chords, q, u * ps, c['bar'] / ps, 'oom') if o[4] == .42]; now = 40
             while q < t2 - .01:
-                now = next((o[2] for o in reversed(roots) if o[1] <= q + 1e-6 and o[2] < 52), now); drums += [('kick', q), ('ohat', q + u)]; other.append(('bass', q + u, .9 * u, now - 12 if now > 44 else now, .9))
-                if round((q - t) / u / 2) % 2: drums.append(('clap', q))
-                q += 2 * u
+                now = next((o[2] for o in reversed(roots) if o[1] <= q + 1e-6 and o[2] < 52), now); drums += [('kick', q), ('ohat', q + u * ps)]; other.append(('bass', q + u * ps, .9 * u * ps, now - 12 if now > 44 else now, .9))
+                if round((q - t) / u / ps / 2) % 2: drums.append(('clap', q))
+                q += 2 * u * ps
         t = t2
     return mel, other, drums, t + 1.5, u * c['beat']
 
@@ -253,6 +271,28 @@ OD_C = 'C G C G C G C C G C G G C G C C'
 MN_1 = 'D5:2 G4 A4 B4 C5 D5:2 G4:2 G4:2 E5:2 C5 D5 E5 F#5 G5:2 G4:2 G4:2 C5:2 D5 C5 B4 A4 B4:2 C5 B4 A4 G4 '
 MN_A = MN_1 + 'F#4:2 G4 A4 B4 G4 A4:6 ' + MN_1 + 'A4:2 B4 A4 G4 F#4 G4:6 '
 MN_B = 'B5:2 G5 A5 B5 G5 A5:2 D5 E5 F#5 D5 G5:2 E5 F#5 G5 D5 C#5:2 B4 C#5 A4:2 A4 B4 C#5 D5 E5 F#5 G5:2 F#5:2 E5:2 F#5:2 A4:2 C#5:2 D5:6 D5:2 G4 F#4 G4:2 E5:2 G4 F#4 G4:2 D5:2 C5:2 B4:2 A4 G4 F#4 G4 A4:2 D4 E4 F#4 G4 A4 B4 C5:2 B4:2 A4:2 B4 D5 G4:2 F#4:2 G4:6 '
+up = lambda s: ' '.join(k if k[0] == 'r' else k.replace(k.split(':')[0][-1], str(int(k.split(':')[0][-1]) + 1), 1) for k in s.split()) + ' '
+KA_1 = 'D5:2 B4 C5 D5:2 B4 C5 D5:2 C5 B4 A4:2 E5:2 '
+KA_A = KA_1 * 3 + 'D5:2 B4 C5 D5:2 B4 C5 D5:2 C5 B4 A4:4 '
+KA_B = 'C5:2 E5 E5 D5:2 C5 B4 C5:2 A4:2 A4:4 F5:2 A5 A5 G5:2 F5 E5 F5:2 D5:2 D5:4 E5:2 D5 C5 B4:2 E5:2 C5:2 B4 A4 G#4:4 A4:2 B4 C5 D5 C5 B4 D5 C5 B4 A4 G#4 A4:4 '  # own interlude, not part of the folk song
+WT_A = 'G4:2 G4 G4 G4:2 G4 G4 C5:2 D5:2 E5:2 G4 G4 G4:2 G4 G4 C5:2 E5 E5 D5:2 B4:2 G4:2 G4 G4 G4:2 G4 G4 G4:2 G4 G4 C5:2 D5:2 E5:2 C5 E5 G5:4 F5 E5 D5 C5 E5:2 C5:2 C5:2 G4 G4 '
+WT_B = 'A4:2 A4 A4 A4:2 A4 A4 C5:2 B4:2 A4:2 E5 E5 E5:2 E5 E5 E5:2 E5 E5 A5:2 G5:2 E5:2 E5 E5 F5:2 F5 F5 F5:2 D5 D5 E5:2 E5 E5 E5:2 C5 C5 D5:2 D5 D5 D5:2 B4 B4 C5:2 B4:2 G4:2 G4 G4 '
+FT_I = 'r E4 E4 E4 C4:8 r D4 D4 D4 B3:8 '
+FT_A = 'r E4 E4 E4 C4 F4 F4 F4 E4 C5 C5 C5 A4:4 r E4 E4 E4 B3 F4 F4 F4 E4 D5 D5 D5 B4:4 r E5 E5 D5 C5 E5 E5 D5 C5 E5 E5 D5 C5:2 A4:2 r E5 E5 D5 C5 E5 E5 D5 C5 A4 B4 C5 B4:2 E4:2 '
+FT_S = 'r G4 G4 G4 C5:4 D5:4 G4:4 G4:2 C5:2 B4:2 C5:2 D5:2 A4:2 A4:2 G4:2 '
+CN_1 = 'E5:8 D5:8 C5:8 B4:8 A4:8 G4:8 A4:8 B4:8 '
+CN_2 = 'C5:2 E5:2 G5:2 E5:2 B4:2 D5:2 G5:2 D5:2 A4:2 C5:2 E5:2 C5:2 G4:2 B4:2 E5:2 B4:2 F4:2 A4:2 C5:2 A4:2 E4:2 G4:2 C5:2 G4:2 F4:2 A4:2 C5:2 A4:2 G4:2 B4:2 D5:2 B4:2 '
+CN_3 = 'G5:2 E5 F5 G5:2 E5 F5 G5 G4 A4 B4 C5 D5 E5 F5 E5:2 C5 D5 E5:2 E4 F4 G4 A4 G4 F4 G4 C5 B4 C5 A4:2 C5 B4 A4:2 G4 F4 G4 F4 E4 F4 G4 A4 B4 C5 A4:2 C5 B4 C5:2 B4 C5 B4 A4 B4 C5 D5 E5 F5 G5 '
+CN_C = 'C G A e F C F G'
+SW_A = 'E5:4 A4 B4 C5 D5 E5:3 C5 E5:3 C5 E5:3 A4 C5 A4 F4 C5 A4:5 D5 C5 B4 E5:4 A4 B4 C5 D5 E5:3 C5 E5:3 C5 E5:3 A4 C5 A4 F4 C5 A4:8 '
+SW_B = 'B4:2 C5:2 D5:2 C5 B4 C5:2 D5:2 E5:2 D5 C5 D5:2 E5:2 F5:2 E5 D5 E5:4 B4:4 '
+JB_K = 'E5:2 E5:2 E5:4 E5:2 E5:2 E5:4 E5:2 G5:2 C5:3 D5 E5:8 F5:2 F5:2 F5:3 F5 F5:2 E5:2 E5:2 E5 E5 '
+JB_C = JB_K + 'E5:2 D5:2 D5:2 E5:2 D5:4 G5:4 ' + JB_K + 'G5:2 G5:2 F5:2 D5:2 C5:8 '
+JB_V = 'G4:2 E5:2 D5:2 C5:2 G4:6 G4 G4 G4:2 E5:2 D5:2 C5:2 A4:8 A4:2 F5:2 E5:2 D5:2 B4:8 G5:2 G5:2 F5:2 D5:2 E5:8 G4:2 E5:2 D5:2 C5:2 G4:8 G4:2 E5:2 D5:2 C5:2 A4:6 A4:2 A4:2 F5:2 E5:2 D5:2 G5:2 G5:2 G5:2 G5:2 A5:2 G5:2 F5:2 D5:2 C5:4 G5:4 '
+S40_A = 'F4 E4 E4:2 F4 E4 E4:2 F4 E4 E4:2 C5:4 C5 B4 A4:2 A4 G4 F4:2 F4 E4 D4:2 D4:4 E4 D4 D4:2 E4 D4 D4:2 E4 D4 D4:2 B4:4 B4 A4 G#4:2 G#4 F4 E4:2 E4 D4 C4:2 C4:4 '
+S40_B = 'C6 B5 C6 A5 E5:2 C5:2 B5 A5 B5 G5 E5:2 B4:2 A5 G5 A5 F5 C5:2 A4:2 G#5 F5 E5 D5 C5:2 B4:2 '
+DEM = {'kick': F4, 'snare': [3, 6, 11, 14]}; SAIDI = {'dum': [0, 6, 8], 'tek': [2, 12, 14]}; QRQ = [0, 3, 4, 7, 8, 11, 12, 15]
+CF = lambda **k: dict(hype=1, unit=k.pop('u'), bar=k.pop('bar', 8), beat=k.get('pulse', 2), lh='oom', genre='hype', **k)
 SONGS = dict(
  night_pulse=dict(seed=11, bpm=128, root=57, scale='minor', prog=[0, 5, 2, 6], rhythms=RH, form=FORM, voice='pluck', bassline=BS, drums=ED, genre='electro', cover=0),
  atlas_winds=dict(seed=5, bpm=96, root=50, scale='hijaz', prog=[0, 0, 1, 0, 3, 3, 1, 0], rhythms=RH, form=[('i', 'a', 2, 0), ('v', 'a', 8, 1), ('b', 'b', 8, 2), ('d', 'c', 8, 3)], voice='oud', bassline=BS[:2], drums=MAQ, genre='oriental', cover=1),
@@ -278,15 +318,31 @@ SONGS = dict(
  mountain_king=dict(hype=1, switch=4, unit=.19, bar=8, beat=2, lh='oom', voice='piano', voice2='brass', order=['A', 'A', 'B', 'A', 'C', 'C', 'D', 'C', 'A', 'B', 'C', 'D', 'C'], parts=dict(A=(MK_A, 'b f b b', 0), B=(MK_B, 'f f f f', 0), C=(up(MK_A), 'b f b b', 0), D=(up(MK_B), 'f f f f', 0)), genre='hype', cover=21),
  night_race=dict(hype=1, seed=523, bpm=142, root=61, scale='phrygian', prog=[0, 0, 1, 0, 5, 1, 0, 0], rhythms=HX, form=HFORM, voice='cow', bassline=[[0, 6, 8, 14], [0, 3, 6, 8, 11, 14], [0, 3, 6, 8, 11, 14]], bassv='reese', stab=(0, 8), drums=[{'hat': EIGHT}, {'kick': [0, 6, 10], 'clap': [4, 12], 'hat': EIGHT}, {'kick': [0, 3, 6, 10], 'clap': [4, 12], 'hat': EIGHT}, {'kick': [0, 3, 6, 10, 14], 'clap': [4, 12], 'hat': list(range(16)), 'ohat': [2, 10]}], genre='hype', cover=22),
  bass_storm=dict(hype=1, seed=619, bpm=172, root=54, scale='minor', prog=[0, 0, 5, 6], rhythms=HX, form=HFORM + [('o', 'b', 8, 3)], voice='lead', bassline=[[0, 8], [0, 6, 10], [0, 3, 6, 10, 13]], bassv='reese', stab=(0, 6, 12), drums=[{'hat': EIGHT}, {'kick': [0, 10], 'snare': [4, 12], 'hat': EIGHT}, {'kick': [0, 10], 'snare': [4, 12], 'hat': EIGHT}, {'kick': [0, 10], 'snare': [4, 12], 'hat': list(range(16)), 'ohat': [6, 14]}], genre='hype', cover=23),
+ kalinka=CF(u=.2, switch=1, voice='oud', voice2='lead', order=['A', 'B', 'A', 'C', 'B', 'C', 'C'], parts=dict(A=(KA_A, 'E A E A E A E A', 0), B=(KA_B, 'A A D D E A D A', 0), C=(up(KA_A), 'E A E A E A E A', 0)), cover=24),
+ pixel_quest=dict(hype=1, seed=711, bpm=152, root=60, scale='major', prog=[0, 4, 5, 3], rhythms=HF, form=HFORM[:5] + [('d', 'c', 16, 3), ('o', 'b', 4, 2)], voice='chip', bassline=HB, stab=(0, 6, 12), drums=[{'hat': EIGHT}, {'kick': F4, 'hat': EIGHT}, {'kick': F4, 'snare': [4, 12], 'hat': EIGHT}, {'kick': F4 + [10], 'snare': [4, 12], 'hat': list(range(16))}], genre='electro', cover=25),
+ jingle_bells=CF(u=.17, switch=1, voice='bell', voice2='lead', order=['V', 'K', 'V', 'K'], parts=dict(V=(JB_V, 'C C C F F G G C C C C F F G G C', 0), K=(JB_C, 'C C C C F C d G C C C C F C G C', 0)), cover=26),
+ beach_party=dict(hype=1, seed=742, bpm=104, root=57, scale='minor', prog=[5, 6, 0, 0], rhythms=HX, form=[('i', 'b', 4, 1), ('b', 'a', 4, 2), ('d', 'c', 8, 3), ('k', 'b', 4, 1), ('d', 'c', 12, 3)], voice='marimba', bassline=[[0, 6, 8, 14], [0, 3, 8, 11], [0, 3, 6, 8, 11, 14]], stab=(3, 6, 11, 14), drums=[{'hat': EIGHT}, {**DEM}, {**DEM, 'hat': EIGHT}, {**DEM, 'hat': EIGHT, 'tek': [2, 7, 10, 15], 'ohat': OFF}], genre='hype', cover=27),
+ fate=CF(u=.2, bar=4, switch=2, voice='piano', voice2='brass', order=['I', 'A', 'A', 'S', 'A', 'S', 'B'], parts=dict(I=(FT_I, '- A A - E E', 0), A=(FT_A, 'A A A A E E E E A A A A A A D E', 0), S=(FT_S + up(FT_S), 'G C G G C C D G G C G G C C D G', 0), B=(up(FT_A), 'A A A A E E E E A A A A A A D E', 0)), cover=28),
+ dabke_fire=dict(hype=1, seed=768, bpm=132, root=57, scale='hijaz', prog=[0, 0, 6, 0, 3, 1, 0, 0], rhythms=HX, form=HFORM, voice='mizmar', bassline=HB, stab=(0, 6, 8, 12), drums=[SAIDI, {**SAIDI, 'kick': F4}, {**SAIDI, 'kick': F4, 'clap': [4, 12]}, {'dum': [0, 6, 8], 'tek': [2, 3, 5, 11, 12, 14, 15], 'kick': F4, 'clap': [4, 12], 'ohat': OFF}], genre='oriental', cover=29),
+ canon=CF(u=.13, pulse=4, switch=2, voice='bell', voice2='lead', order=['1', '2', '3', '3', '2', '1', '3', '2', '3', '3'], parts={'1': (CN_1, CN_C, 0), '2': (CN_2, CN_C, 0), '3': (CN_3, CN_C, 0)}, cover=30),
+ laser_show=dict(hype=1, seed=803, bpm=140, root=57, scale='minor', prog=[0, 5, 3, 4], rhythms=dict(a=RD, b=RD, c=RC), form=HFORM + [('o', 'b', 4, 2)], voice='lead', bassline=[[2, 6, 10, 14], [2, 3, 6, 7, 10, 11, 14, 15], [2, 3, 6, 7, 10, 11, 14, 15]], stab=(0, 3, 6, 9, 12), drums=HD, genre='hype', cover=31),
+ synth_88=dict(seed=821, bpm=116, root=57, scale='minor', prog=[0, 5, 2, 6], rhythms=RH, form=FORM, voice='pluck', bassline=[EIGHT, EIGHT, EIGHT], drums=[{'hat': F4}, {'kick': F4, 'hat': OFF}, {'kick': F4, 'snare': [4, 12], 'hat': EIGHT}, {'kick': F4, 'snare': [4, 12], 'hat': list(range(16)), 'ohat': [14]}], genre='electro', cover=32),
+ william_tell=CF(u=.105, pulse=4, switch=2, voice='piano', voice2='brass', order=['A', 'A', 'A', 'B', 'A', 'C', 'B', 'A', 'C', 'B', 'A', 'C'], parts=dict(A=(WT_A, 'C C C G C C C C', 0), B=(WT_B, 'A A A A D C G G', 0), C=(up(WT_A), 'C C C G C C C C', 0)), cover=33),
+ gnawa_night=dict(seed=846, bpm=112, root=50, scale='dorian', prog=[0, 0, 6, 0, 3, 0, 6, 0], rhythms=RH, form=[('i', 'a', 4, 0), ('v', 'b', 8, 1), ('b', 'b', 4, 2), ('d', 'c', 8, 3), ('k', 'a', 4, 1), ('d', 'c', 8, 3)], voice='oud', bassline=[[0, 6, 10], [0, 3, 6, 10, 14], [0, 3, 6, 10, 14]], drums=[{'tek': QRQ}, {'tek': QRQ, 'dum': [0, 10]}, {'tek': QRQ, 'dum': [0, 6, 10], 'kick': [0, 8]}, {'tek': QRQ, 'dum': [0, 6, 10], 'kick': F4, 'clap': [4, 12]}], genre='rhythm', cover=34),
+ swan_lake=CF(u=.22, switch=2, voice='bell', voice2='lead', order=['A', 'B', 'A', 'B', 'C', 'A'], parts=dict(A=(SW_A, 'A A F A A A F A', 0), B=(SW_B, 'E A D E', 0), C=(up(SW_B), 'E A D E', 0)), cover=35),
+ ama_sunset=dict(hype=1, seed=872, bpm=113, root=57, scale='dorian', prog=[0, 3, 0, 4], rhythms=HX, form=[('i', 'b', 4, 1), ('b', 'a', 4, 2), ('d', 'c', 8, 3), ('k', 'b', 4, 1), ('d', 'c', 14, 3)], voice='piano', bassline=[[0, 7, 10], [3, 6, 10, 14], [0, 3, 6, 7, 10, 13, 14]], bassv='log', stab=(4, 11), drums=[{'hat': EIGHT}, {'hat': list(range(16)), 'kick': [0, 8]}, {'hat': list(range(16)), 'kick': F4, 'tek': [6, 14]}, {'hat': list(range(16)), 'kick': F4, 'clap': [4, 12], 'tek': [3, 6, 11, 14]}], genre='rhythm', cover=36),
+ thunder_drop=dict(hype=1, seed=899, bpm=146, root=52, scale='phrygian', prog=[0, 0, 1, 0], rhythms=HX, form=HFORM, voice='cow', bassline=[[0, 8], [0, 8], [0, 4, 6, 10, 12]], bassv='growl', stab=(0, 10), drums=[{'hat': EIGHT}, {'kick': [0, 10], 'hat': EIGHT}, {'kick': [0, 10], 'clap': [8], 'hat': EIGHT}, {'kick': [0, 3, 10], 'clap': [8], 'snare': [8], 'hat': list(range(16)), 'ohat': [6]}], genre='hype', cover=37),
+ symphony_40=CF(u=.16, switch=2, voice='piano', voice2='lead', order=['A', 'C', 'B', 'C', 'C', 'B', 'B', 'A', 'C'], parts=dict(A=(S40_A, 'A A D D E E E A', 2), B=(S40_B, 'A e F E', 2), C=(up(S40_A), 'A A D D E E E A', 2)), cover=38),
 )
 
+PAIR = dict(beginner=0, medium=4, advanced=2, expert=1)  # one strong beat in n is a double tile; 0 = never
 DIFF = dict(beginner=(.56, 0), medium=(.36, 0), advanced=(.225, 0), expert=(.15, 1))
 def chart(mel, beat, name, seed):
     """Keep the strongest melody notes that leave the hand time to move, then assign lanes by contour."""
     gap, dbl = DIFF[name]; r = np.random.RandomState(seed); keep = []
     for n in sorted(mel, key=lambda n: (-n[4], n[0])):
         if all(abs(n[0] - k[0]) >= gap - 1e-6 for k in keep): keep.append(n)
-    keep.sort(); out = []; prev = -1; pm = None; hist = []; busy = [0.] * 4
+    keep.sort(); out = []; prev = -1; pm = None; hist = []; busy = [0.] * 4; strong = 0; every = PAIR[name]
     for i, (t, d, m, v, st) in enumerate(keep):
         nx = keep[i + 1][0] if i + 1 < len(keep) else 1e9
         hist = (hist + [m])[-12:]; lo, hi = min(hist), max(hist); want = 1.5 if hi == lo else (m - lo) / (hi - lo) * 3
@@ -296,16 +352,21 @@ def chart(mel, beat, name, seed):
         hold = d if d >= max(.62, beat * 1.4) else 0
         hold = min(hold, nx - t - .14) if hold else 0; hold = round(hold, 3) if hold >= .45 else 0
         out.append([round(t, 4), lane, hold]); busy[lane] = t + hold + .22
-        if dbl and st == 2 and not hold and i % 2 == 0:
-            o = [l for l in range(4) if abs(l - lane) >= 2 and busy[l] <= t]
-            if o: out.append([round(t, 4), o[0], 0]); busy[o[0]] = t + .22
+        strong += st == 2
+        if every and st == 2 and strong % every == 0 and nx - t >= (.14 if name == 'expert' else .2) and (not hold or name in ('advanced', 'expert')):
+            o = [l for l in range(4) if abs(l - lane) >= 2 and busy[l] <= t] or [l for l in range(4) if l != lane and busy[l] <= t]
+            if o: out.append([round(t, 4), o[0], hold]); busy[o[0]] = t + hold + .22
         prev, pm = lane, m
     return out
 
 lead_v = lead
-def build(sid):
+def build(sid, sound=True):
     c = SONGS[sid]; np.random.seed(1); mel, other, drums, end, beat = (original if 'seed' in c else classical)(c)
-    mel.sort(); mx = Mix(end); play = VOICE[c['voice']]; hype = c.get('hype'); r = np.random.RandomState(3)
+    mel.sort()
+    if not sound:  # same notes, new tiles: the finished audio stays as it is
+        p = f'{ROOT}/data/charts/{sid}.json'; old = json.load(open(p)); old['charts'] = {k: chart(mel, beat, k, 100 + i) for i, k in enumerate(DIFF)}
+        json.dump(old, open(p, 'w'), separators=(',', ':')); return sid, {k: len(v) for k, v in old['charts'].items()}
+    mx = Mix(end); play = VOICE[c['voice']]; hype = c.get('hype'); r = np.random.RandomState(3)
     for t, d, m, v, _ in mel:
         if t >= c.get('at', 1e9) - 1e-6: play = VOICE[c['voice2']]
         mx.add('lead', t, play(m, d, v), .08)
@@ -313,7 +374,7 @@ def build(sid):
         if c['voice'] == 'pluck' and d > .3: mx.add('lead', t, play(m + 12, d, v * .35), -.2)
     for k, t, d, m, v in other:
         if k == 'pad': mx.add('pad', t, pad(m, d, v), (m % 5 - 2) * .25)
-        elif k == 'bass': mx.add('bass', t, (reese if hype and c.get('bassv') else bass)(m, d, v))
+        elif k == 'bass': mx.add('bass', t, (dict(reese=reese, log=logdrum, growl=growl)[c['bassv']] if c.get('bassv') else bass)(m, d, v))
         elif k == 'rise': mx.add('drum', t, riser(d))
         elif k == 'acc' and hype: mx.add('acc', t, pluck(m, d, v), .5 if m % 2 else -.5)
         elif k == 'acc': mx.add('acc', t, (piano if c['voice'] == 'piano' else pluck)(m, d, v), .4 if m % 2 else -.4)
@@ -323,7 +384,7 @@ def build(sid):
     y = mx.render([t for i, t in drums if i == 'kick']); y = y[:int((end + 1.5) * SR)]; f = int(1.4 * SR); y[-f:] *= np.linspace(1, 0, f)[:, None]
     with tempfile.NamedTemporaryFile(suffix='.wav') as w:
         wavfile.write(w.name, SR, (y * 32767).astype(np.int16))
-        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w.name, '-c:a', 'libvorbis', '-q:a', '5', f'{ROOT}/audio/songs/{sid}.ogg'], check=True)
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w.name, '-c:a', 'libvorbis', '-q:a', '4' if c['cover'] >= 24 else '5', f'{ROOT}/audio/songs/{sid}.ogg'], check=True)
     ch = {k: chart(mel, beat, k, 100 + i) for i, k in enumerate(DIFF)}
     bpm = c.get('bpm') or round(60 / beat)
     json.dump(dict(song=sid, version=1, bpm=bpm, length=round(len(y) / SR, 3), charts=ch), open(f'{ROOT}/data/charts/{sid}.json', 'w'), separators=(',', ':'))
@@ -341,7 +402,7 @@ def sfx():
     for i in range(40): k = int(round(i * .6 * SR)); y[k:k + len(c)] += c[:len(y) - k]
     w('metronome', y)
 if __name__ == '__main__':
-    ids = sys.argv[1:] or list(SONGS)
+    only = '--charts' in sys.argv; ids = [a for a in sys.argv[1:] if a[0] != '-'] or list(SONGS)
     if not sys.argv[1:]: sfx()
     with ProcessPoolExecutor(4) as ex:
-        for sid, info in ex.map(build, ids): print(sid, info)
+        for sid, info in ex.map(build, ids, [not only] * len(ids)): print(sid, info)

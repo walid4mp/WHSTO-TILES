@@ -30,6 +30,7 @@ func _ready() -> void:
 		var c := UI.card(UI.CARD, 20, Vector2(4, 11)); c.add_child(UI.add(UI.col(0), [UI.number(x[0], 21, 800, x[2]), UI.label(tr(x[1]), 13, 500, UI.MUTE, true)])); trio.add_child(UI.grow(c))
 	page.add_child(UI.pad(trio))
 	if o.gold > 0: page.add_child(UI.add(_center(), [UI.icon("coin", 20), UI.label(tr("gold_tiles") % o.gold, 14, 600, UI.GOLD)]))
+	if r.doubles() > 0: page.add_child(UI.add(_center(), [UI.icon("double", 20, Color("7df0ff")), UI.label(tr("double_tiles") % r.doubles(), 14, 600, Color("7df0ff"))]))
 	if o.stars >= 3 and not Save.data.settings.lite: _confetti()
 	if Ads.offered() and o.coins > 0:
 		var dbl := UI.ad_button(tr("double_coins") % o.coins, func(): Game.add_coins(o.coins); Sound.play("win"); page.find_child("double", true, false).hide(), {"h": 50, "size": 15, "r": 17, "style": Color("3a1fb8")}); var box := UI.pad(dbl); box.name = "double"; page.add_child(box)

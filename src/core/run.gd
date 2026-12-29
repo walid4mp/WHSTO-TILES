@@ -30,6 +30,7 @@ func next_lap() -> Round:
 func progress() -> float: return lap + now().progress()  ## 1.5 = halfway through the second lap
 func stars() -> int: return mini(5, songs_done()) if marathon() else Rules.stars(progress())
 func crowns() -> int: return maxi(0, songs_done() - (5 if marathon() else 2))
+func doubles() -> int: return laps.reduce(func(a, r): return a + r.doubles_hit(), 0)
 func gold() -> int: return laps.reduce(func(a, r): return a + r.gold_hit(), 0)
 func can_continue() -> bool: return now().failed and continues < CONTINUES
 func revive() -> float: continues += 1; return now().revive()

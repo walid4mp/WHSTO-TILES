@@ -69,6 +69,31 @@
    "id": "los_angeles",
    "stars": 760,
    "difficulty": "expert"
+  },
+  {
+   "id": "vienna",
+   "stars": 820,
+   "difficulty": "advanced"
+  },
+  {
+   "id": "moscow",
+   "stars": 880,
+   "difficulty": "advanced"
+  },
+  {
+   "id": "beirut",
+   "stars": 940,
+   "difficulty": "expert"
+  },
+  {
+   "id": "cancun",
+   "stars": 1000,
+   "difficulty": "expert"
+  },
+  {
+   "id": "sydney",
+   "stars": 1060,
+   "difficulty": "expert"
   }
  ],
  "levels": [
@@ -2871,6 +2896,1006 @@
    "speed": 1.255,
    "mirror": true,
    "coins": 295
+  },
+  {
+   "id": "vienna_01",
+   "number": 281,
+   "city": "vienna",
+   "song": "canon",
+   "difficulty": "medium",
+   "speed": 1.08,
+   "mirror": false,
+   "coins": 250
+  },
+  {
+   "id": "vienna_02",
+   "number": 282,
+   "city": "vienna",
+   "song": "swan_lake",
+   "difficulty": "medium",
+   "speed": 1.08,
+   "mirror": false,
+   "coins": 250
+  },
+  {
+   "id": "vienna_03",
+   "number": 283,
+   "city": "vienna",
+   "song": "fate",
+   "difficulty": "medium",
+   "speed": 1.08,
+   "mirror": false,
+   "coins": 250
+  },
+  {
+   "id": "vienna_04",
+   "number": 284,
+   "city": "vienna",
+   "song": "symphony_40",
+   "difficulty": "medium",
+   "speed": 1.08,
+   "mirror": false,
+   "coins": 250
+  },
+  {
+   "id": "vienna_05",
+   "number": 285,
+   "city": "vienna",
+   "song": "william_tell",
+   "difficulty": "medium",
+   "speed": 1.08,
+   "mirror": false,
+   "coins": 250
+  },
+  {
+   "id": "vienna_06",
+   "number": 286,
+   "city": "vienna",
+   "song": "fate",
+   "difficulty": "medium",
+   "speed": 1.115,
+   "mirror": true,
+   "coins": 250
+  },
+  {
+   "id": "vienna_07",
+   "number": 287,
+   "city": "vienna",
+   "song": "symphony_40",
+   "difficulty": "medium",
+   "speed": 1.115,
+   "mirror": true,
+   "coins": 250
+  },
+  {
+   "id": "vienna_08",
+   "number": 288,
+   "city": "vienna",
+   "song": "william_tell",
+   "difficulty": "medium",
+   "speed": 1.115,
+   "mirror": true,
+   "coins": 250
+  },
+  {
+   "id": "vienna_09",
+   "number": 289,
+   "city": "vienna",
+   "song": "canon",
+   "difficulty": "medium",
+   "speed": 1.115,
+   "mirror": true,
+   "coins": 250
+  },
+  {
+   "id": "vienna_10",
+   "number": 290,
+   "city": "vienna",
+   "song": "swan_lake",
+   "difficulty": "medium",
+   "speed": 1.115,
+   "mirror": true,
+   "coins": 250
+  },
+  {
+   "id": "vienna_11",
+   "number": 291,
+   "city": "vienna",
+   "song": "william_tell",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 250
+  },
+  {
+   "id": "vienna_12",
+   "number": 292,
+   "city": "vienna",
+   "song": "canon",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 250
+  },
+  {
+   "id": "vienna_13",
+   "number": 293,
+   "city": "vienna",
+   "song": "swan_lake",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 250
+  },
+  {
+   "id": "vienna_14",
+   "number": 294,
+   "city": "vienna",
+   "song": "fate",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 250
+  },
+  {
+   "id": "vienna_15",
+   "number": 295,
+   "city": "vienna",
+   "song": "symphony_40",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 250
+  },
+  {
+   "id": "vienna_16",
+   "number": 296,
+   "city": "vienna",
+   "song": "swan_lake",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 250
+  },
+  {
+   "id": "vienna_17",
+   "number": 297,
+   "city": "vienna",
+   "song": "fate",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 250
+  },
+  {
+   "id": "vienna_18",
+   "number": 298,
+   "city": "vienna",
+   "song": "symphony_40",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 250
+  },
+  {
+   "id": "vienna_19",
+   "number": 299,
+   "city": "vienna",
+   "song": "william_tell",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 250
+  },
+  {
+   "id": "vienna_20",
+   "number": 300,
+   "city": "vienna",
+   "song": "canon",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 310
+  },
+  {
+   "id": "moscow_01",
+   "number": 301,
+   "city": "moscow",
+   "song": "kalinka",
+   "difficulty": "advanced",
+   "speed": 1.1,
+   "mirror": false,
+   "coins": 265
+  },
+  {
+   "id": "moscow_02",
+   "number": 302,
+   "city": "moscow",
+   "song": "jingle_bells",
+   "difficulty": "advanced",
+   "speed": 1.1,
+   "mirror": false,
+   "coins": 265
+  },
+  {
+   "id": "moscow_03",
+   "number": 303,
+   "city": "moscow",
+   "song": "swan_lake",
+   "difficulty": "advanced",
+   "speed": 1.1,
+   "mirror": false,
+   "coins": 265
+  },
+  {
+   "id": "moscow_04",
+   "number": 304,
+   "city": "moscow",
+   "song": "laser_show",
+   "difficulty": "advanced",
+   "speed": 1.1,
+   "mirror": false,
+   "coins": 265
+  },
+  {
+   "id": "moscow_05",
+   "number": 305,
+   "city": "moscow",
+   "song": "pixel_quest",
+   "difficulty": "advanced",
+   "speed": 1.1,
+   "mirror": false,
+   "coins": 265
+  },
+  {
+   "id": "moscow_06",
+   "number": 306,
+   "city": "moscow",
+   "song": "swan_lake",
+   "difficulty": "advanced",
+   "speed": 1.135,
+   "mirror": true,
+   "coins": 265
+  },
+  {
+   "id": "moscow_07",
+   "number": 307,
+   "city": "moscow",
+   "song": "laser_show",
+   "difficulty": "advanced",
+   "speed": 1.135,
+   "mirror": true,
+   "coins": 265
+  },
+  {
+   "id": "moscow_08",
+   "number": 308,
+   "city": "moscow",
+   "song": "pixel_quest",
+   "difficulty": "advanced",
+   "speed": 1.135,
+   "mirror": true,
+   "coins": 265
+  },
+  {
+   "id": "moscow_09",
+   "number": 309,
+   "city": "moscow",
+   "song": "kalinka",
+   "difficulty": "advanced",
+   "speed": 1.135,
+   "mirror": true,
+   "coins": 265
+  },
+  {
+   "id": "moscow_10",
+   "number": 310,
+   "city": "moscow",
+   "song": "jingle_bells",
+   "difficulty": "advanced",
+   "speed": 1.135,
+   "mirror": true,
+   "coins": 265
+  },
+  {
+   "id": "moscow_11",
+   "number": 311,
+   "city": "moscow",
+   "song": "pixel_quest",
+   "difficulty": "advanced",
+   "speed": 1.17,
+   "mirror": false,
+   "coins": 265
+  },
+  {
+   "id": "moscow_12",
+   "number": 312,
+   "city": "moscow",
+   "song": "kalinka",
+   "difficulty": "advanced",
+   "speed": 1.17,
+   "mirror": false,
+   "coins": 265
+  },
+  {
+   "id": "moscow_13",
+   "number": 313,
+   "city": "moscow",
+   "song": "jingle_bells",
+   "difficulty": "advanced",
+   "speed": 1.17,
+   "mirror": false,
+   "coins": 265
+  },
+  {
+   "id": "moscow_14",
+   "number": 314,
+   "city": "moscow",
+   "song": "swan_lake",
+   "difficulty": "advanced",
+   "speed": 1.17,
+   "mirror": false,
+   "coins": 265
+  },
+  {
+   "id": "moscow_15",
+   "number": 315,
+   "city": "moscow",
+   "song": "laser_show",
+   "difficulty": "advanced",
+   "speed": 1.17,
+   "mirror": false,
+   "coins": 265
+  },
+  {
+   "id": "moscow_16",
+   "number": 316,
+   "city": "moscow",
+   "song": "jingle_bells",
+   "difficulty": "advanced",
+   "speed": 1.205,
+   "mirror": true,
+   "coins": 265
+  },
+  {
+   "id": "moscow_17",
+   "number": 317,
+   "city": "moscow",
+   "song": "swan_lake",
+   "difficulty": "advanced",
+   "speed": 1.205,
+   "mirror": true,
+   "coins": 265
+  },
+  {
+   "id": "moscow_18",
+   "number": 318,
+   "city": "moscow",
+   "song": "laser_show",
+   "difficulty": "advanced",
+   "speed": 1.205,
+   "mirror": true,
+   "coins": 265
+  },
+  {
+   "id": "moscow_19",
+   "number": 319,
+   "city": "moscow",
+   "song": "pixel_quest",
+   "difficulty": "advanced",
+   "speed": 1.205,
+   "mirror": true,
+   "coins": 265
+  },
+  {
+   "id": "moscow_20",
+   "number": 320,
+   "city": "moscow",
+   "song": "kalinka",
+   "difficulty": "advanced",
+   "speed": 1.205,
+   "mirror": true,
+   "coins": 325
+  },
+  {
+   "id": "beirut_01",
+   "number": 321,
+   "city": "beirut",
+   "song": "dabke_fire",
+   "difficulty": "advanced",
+   "speed": 1.12,
+   "mirror": false,
+   "coins": 280
+  },
+  {
+   "id": "beirut_02",
+   "number": 322,
+   "city": "beirut",
+   "song": "gnawa_night",
+   "difficulty": "advanced",
+   "speed": 1.12,
+   "mirror": false,
+   "coins": 280
+  },
+  {
+   "id": "beirut_03",
+   "number": 323,
+   "city": "beirut",
+   "song": "fate",
+   "difficulty": "advanced",
+   "speed": 1.12,
+   "mirror": false,
+   "coins": 280
+  },
+  {
+   "id": "beirut_04",
+   "number": 324,
+   "city": "beirut",
+   "song": "fire_rai",
+   "difficulty": "advanced",
+   "speed": 1.12,
+   "mirror": false,
+   "coins": 280
+  },
+  {
+   "id": "beirut_05",
+   "number": 325,
+   "city": "beirut",
+   "song": "kalinka",
+   "difficulty": "advanced",
+   "speed": 1.12,
+   "mirror": false,
+   "coins": 280
+  },
+  {
+   "id": "beirut_06",
+   "number": 326,
+   "city": "beirut",
+   "song": "fate",
+   "difficulty": "advanced",
+   "speed": 1.155,
+   "mirror": true,
+   "coins": 280
+  },
+  {
+   "id": "beirut_07",
+   "number": 327,
+   "city": "beirut",
+   "song": "fire_rai",
+   "difficulty": "advanced",
+   "speed": 1.155,
+   "mirror": true,
+   "coins": 280
+  },
+  {
+   "id": "beirut_08",
+   "number": 328,
+   "city": "beirut",
+   "song": "kalinka",
+   "difficulty": "advanced",
+   "speed": 1.155,
+   "mirror": true,
+   "coins": 280
+  },
+  {
+   "id": "beirut_09",
+   "number": 329,
+   "city": "beirut",
+   "song": "dabke_fire",
+   "difficulty": "advanced",
+   "speed": 1.155,
+   "mirror": true,
+   "coins": 280
+  },
+  {
+   "id": "beirut_10",
+   "number": 330,
+   "city": "beirut",
+   "song": "gnawa_night",
+   "difficulty": "advanced",
+   "speed": 1.155,
+   "mirror": true,
+   "coins": 280
+  },
+  {
+   "id": "beirut_11",
+   "number": 331,
+   "city": "beirut",
+   "song": "kalinka",
+   "difficulty": "expert",
+   "speed": 1.19,
+   "mirror": false,
+   "coins": 280
+  },
+  {
+   "id": "beirut_12",
+   "number": 332,
+   "city": "beirut",
+   "song": "dabke_fire",
+   "difficulty": "expert",
+   "speed": 1.19,
+   "mirror": false,
+   "coins": 280
+  },
+  {
+   "id": "beirut_13",
+   "number": 333,
+   "city": "beirut",
+   "song": "gnawa_night",
+   "difficulty": "expert",
+   "speed": 1.19,
+   "mirror": false,
+   "coins": 280
+  },
+  {
+   "id": "beirut_14",
+   "number": 334,
+   "city": "beirut",
+   "song": "fate",
+   "difficulty": "expert",
+   "speed": 1.19,
+   "mirror": false,
+   "coins": 280
+  },
+  {
+   "id": "beirut_15",
+   "number": 335,
+   "city": "beirut",
+   "song": "fire_rai",
+   "difficulty": "expert",
+   "speed": 1.19,
+   "mirror": false,
+   "coins": 280
+  },
+  {
+   "id": "beirut_16",
+   "number": 336,
+   "city": "beirut",
+   "song": "gnawa_night",
+   "difficulty": "expert",
+   "speed": 1.225,
+   "mirror": true,
+   "coins": 280
+  },
+  {
+   "id": "beirut_17",
+   "number": 337,
+   "city": "beirut",
+   "song": "fate",
+   "difficulty": "expert",
+   "speed": 1.225,
+   "mirror": true,
+   "coins": 280
+  },
+  {
+   "id": "beirut_18",
+   "number": 338,
+   "city": "beirut",
+   "song": "fire_rai",
+   "difficulty": "expert",
+   "speed": 1.225,
+   "mirror": true,
+   "coins": 280
+  },
+  {
+   "id": "beirut_19",
+   "number": 339,
+   "city": "beirut",
+   "song": "kalinka",
+   "difficulty": "expert",
+   "speed": 1.225,
+   "mirror": true,
+   "coins": 280
+  },
+  {
+   "id": "beirut_20",
+   "number": 340,
+   "city": "beirut",
+   "song": "dabke_fire",
+   "difficulty": "expert",
+   "speed": 1.225,
+   "mirror": true,
+   "coins": 340
+  },
+  {
+   "id": "cancun_01",
+   "number": 341,
+   "city": "cancun",
+   "song": "beach_party",
+   "difficulty": "advanced",
+   "speed": 1.13,
+   "mirror": false,
+   "coins": 295
+  },
+  {
+   "id": "cancun_02",
+   "number": 342,
+   "city": "cancun",
+   "song": "ama_sunset",
+   "difficulty": "advanced",
+   "speed": 1.13,
+   "mirror": false,
+   "coins": 295
+  },
+  {
+   "id": "cancun_03",
+   "number": 343,
+   "city": "cancun",
+   "song": "synth_88",
+   "difficulty": "advanced",
+   "speed": 1.13,
+   "mirror": false,
+   "coins": 295
+  },
+  {
+   "id": "cancun_04",
+   "number": 344,
+   "city": "cancun",
+   "song": "stadium",
+   "difficulty": "advanced",
+   "speed": 1.13,
+   "mirror": false,
+   "coins": 295
+  },
+  {
+   "id": "cancun_05",
+   "number": 345,
+   "city": "cancun",
+   "song": "pixel_quest",
+   "difficulty": "advanced",
+   "speed": 1.13,
+   "mirror": false,
+   "coins": 295
+  },
+  {
+   "id": "cancun_06",
+   "number": 346,
+   "city": "cancun",
+   "song": "synth_88",
+   "difficulty": "advanced",
+   "speed": 1.165,
+   "mirror": true,
+   "coins": 295
+  },
+  {
+   "id": "cancun_07",
+   "number": 347,
+   "city": "cancun",
+   "song": "stadium",
+   "difficulty": "advanced",
+   "speed": 1.165,
+   "mirror": true,
+   "coins": 295
+  },
+  {
+   "id": "cancun_08",
+   "number": 348,
+   "city": "cancun",
+   "song": "pixel_quest",
+   "difficulty": "advanced",
+   "speed": 1.165,
+   "mirror": true,
+   "coins": 295
+  },
+  {
+   "id": "cancun_09",
+   "number": 349,
+   "city": "cancun",
+   "song": "beach_party",
+   "difficulty": "advanced",
+   "speed": 1.165,
+   "mirror": true,
+   "coins": 295
+  },
+  {
+   "id": "cancun_10",
+   "number": 350,
+   "city": "cancun",
+   "song": "ama_sunset",
+   "difficulty": "advanced",
+   "speed": 1.165,
+   "mirror": true,
+   "coins": 295
+  },
+  {
+   "id": "cancun_11",
+   "number": 351,
+   "city": "cancun",
+   "song": "pixel_quest",
+   "difficulty": "expert",
+   "speed": 1.2,
+   "mirror": false,
+   "coins": 295
+  },
+  {
+   "id": "cancun_12",
+   "number": 352,
+   "city": "cancun",
+   "song": "beach_party",
+   "difficulty": "expert",
+   "speed": 1.2,
+   "mirror": false,
+   "coins": 295
+  },
+  {
+   "id": "cancun_13",
+   "number": 353,
+   "city": "cancun",
+   "song": "ama_sunset",
+   "difficulty": "expert",
+   "speed": 1.2,
+   "mirror": false,
+   "coins": 295
+  },
+  {
+   "id": "cancun_14",
+   "number": 354,
+   "city": "cancun",
+   "song": "synth_88",
+   "difficulty": "expert",
+   "speed": 1.2,
+   "mirror": false,
+   "coins": 295
+  },
+  {
+   "id": "cancun_15",
+   "number": 355,
+   "city": "cancun",
+   "song": "stadium",
+   "difficulty": "expert",
+   "speed": 1.2,
+   "mirror": false,
+   "coins": 295
+  },
+  {
+   "id": "cancun_16",
+   "number": 356,
+   "city": "cancun",
+   "song": "ama_sunset",
+   "difficulty": "expert",
+   "speed": 1.235,
+   "mirror": true,
+   "coins": 295
+  },
+  {
+   "id": "cancun_17",
+   "number": 357,
+   "city": "cancun",
+   "song": "synth_88",
+   "difficulty": "expert",
+   "speed": 1.235,
+   "mirror": true,
+   "coins": 295
+  },
+  {
+   "id": "cancun_18",
+   "number": 358,
+   "city": "cancun",
+   "song": "stadium",
+   "difficulty": "expert",
+   "speed": 1.235,
+   "mirror": true,
+   "coins": 295
+  },
+  {
+   "id": "cancun_19",
+   "number": 359,
+   "city": "cancun",
+   "song": "pixel_quest",
+   "difficulty": "expert",
+   "speed": 1.235,
+   "mirror": true,
+   "coins": 295
+  },
+  {
+   "id": "cancun_20",
+   "number": 360,
+   "city": "cancun",
+   "song": "beach_party",
+   "difficulty": "expert",
+   "speed": 1.235,
+   "mirror": true,
+   "coins": 355
+  },
+  {
+   "id": "sydney_01",
+   "number": 361,
+   "city": "sydney",
+   "song": "thunder_drop",
+   "difficulty": "expert",
+   "speed": 1.16,
+   "mirror": false,
+   "coins": 310
+  },
+  {
+   "id": "sydney_02",
+   "number": 362,
+   "city": "sydney",
+   "song": "laser_show",
+   "difficulty": "expert",
+   "speed": 1.16,
+   "mirror": false,
+   "coins": 310
+  },
+  {
+   "id": "sydney_03",
+   "number": 363,
+   "city": "sydney",
+   "song": "william_tell",
+   "difficulty": "expert",
+   "speed": 1.16,
+   "mirror": false,
+   "coins": 310
+  },
+  {
+   "id": "sydney_04",
+   "number": 364,
+   "city": "sydney",
+   "song": "symphony_40",
+   "difficulty": "expert",
+   "speed": 1.16,
+   "mirror": false,
+   "coins": 310
+  },
+  {
+   "id": "sydney_05",
+   "number": 365,
+   "city": "sydney",
+   "song": "bass_storm",
+   "difficulty": "expert",
+   "speed": 1.16,
+   "mirror": false,
+   "coins": 310
+  },
+  {
+   "id": "sydney_06",
+   "number": 366,
+   "city": "sydney",
+   "song": "william_tell",
+   "difficulty": "expert",
+   "speed": 1.195,
+   "mirror": true,
+   "coins": 310
+  },
+  {
+   "id": "sydney_07",
+   "number": 367,
+   "city": "sydney",
+   "song": "symphony_40",
+   "difficulty": "expert",
+   "speed": 1.195,
+   "mirror": true,
+   "coins": 310
+  },
+  {
+   "id": "sydney_08",
+   "number": 368,
+   "city": "sydney",
+   "song": "bass_storm",
+   "difficulty": "expert",
+   "speed": 1.195,
+   "mirror": true,
+   "coins": 310
+  },
+  {
+   "id": "sydney_09",
+   "number": 369,
+   "city": "sydney",
+   "song": "thunder_drop",
+   "difficulty": "expert",
+   "speed": 1.195,
+   "mirror": true,
+   "coins": 310
+  },
+  {
+   "id": "sydney_10",
+   "number": 370,
+   "city": "sydney",
+   "song": "laser_show",
+   "difficulty": "expert",
+   "speed": 1.195,
+   "mirror": true,
+   "coins": 310
+  },
+  {
+   "id": "sydney_11",
+   "number": 371,
+   "city": "sydney",
+   "song": "bass_storm",
+   "difficulty": "expert",
+   "speed": 1.23,
+   "mirror": false,
+   "coins": 310
+  },
+  {
+   "id": "sydney_12",
+   "number": 372,
+   "city": "sydney",
+   "song": "thunder_drop",
+   "difficulty": "expert",
+   "speed": 1.23,
+   "mirror": false,
+   "coins": 310
+  },
+  {
+   "id": "sydney_13",
+   "number": 373,
+   "city": "sydney",
+   "song": "laser_show",
+   "difficulty": "expert",
+   "speed": 1.23,
+   "mirror": false,
+   "coins": 310
+  },
+  {
+   "id": "sydney_14",
+   "number": 374,
+   "city": "sydney",
+   "song": "william_tell",
+   "difficulty": "expert",
+   "speed": 1.23,
+   "mirror": false,
+   "coins": 310
+  },
+  {
+   "id": "sydney_15",
+   "number": 375,
+   "city": "sydney",
+   "song": "symphony_40",
+   "difficulty": "expert",
+   "speed": 1.23,
+   "mirror": false,
+   "coins": 310
+  },
+  {
+   "id": "sydney_16",
+   "number": 376,
+   "city": "sydney",
+   "song": "laser_show",
+   "difficulty": "expert",
+   "speed": 1.265,
+   "mirror": true,
+   "coins": 310
+  },
+  {
+   "id": "sydney_17",
+   "number": 377,
+   "city": "sydney",
+   "song": "william_tell",
+   "difficulty": "expert",
+   "speed": 1.265,
+   "mirror": true,
+   "coins": 310
+  },
+  {
+   "id": "sydney_18",
+   "number": 378,
+   "city": "sydney",
+   "song": "symphony_40",
+   "difficulty": "expert",
+   "speed": 1.265,
+   "mirror": true,
+   "coins": 310
+  },
+  {
+   "id": "sydney_19",
+   "number": 379,
+   "city": "sydney",
+   "song": "bass_storm",
+   "difficulty": "expert",
+   "speed": 1.265,
+   "mirror": true,
+   "coins": 310
+  },
+  {
+   "id": "sydney_20",
+   "number": 380,
+   "city": "sydney",
+   "song": "thunder_drop",
+   "difficulty": "expert",
+   "speed": 1.265,
+   "mirror": true,
+   "coins": 370
   }
  ]
 }

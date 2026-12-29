@@ -12,6 +12,7 @@ var lane := PackedInt32Array()
 var hold := PackedFloat64Array()
 var state := PackedByteArray()
 var results := PackedByteArray()
+var pair := PackedInt32Array()  ## the other half of a double tile, or -1
 var gold := PackedByteArray()  ## 1 = a golden tile, worth coins
 var counts := [0, 0, 0, 0]
 var combo := 0
@@ -29,6 +30,7 @@ var _next := 0
 var _last_hit := [-9.0, -9.0, -9.0, -9.0]
 var _last_slip := -9.0
 var _holding := [-1, -1, -1, -1]
+var _worth := [1.0, 1.0, 1.0, 1.0]  # multiplier when the hold began, so the order of two fingers never matters
 
 func _init(notes: Array, mirror := false, speed := 1.0, start_combo := 0) -> void:
 	rate = speed; combo = start_combo; best_combo = combo
@@ -37,7 +39,8 @@ func _init(notes: Array, mirror := false, speed := 1.0, start_combo := 0) -> voi
 		t.append(n[0]); lane.append(3 - int(n[1]) if mirror else int(n[1])); hold.append(n[2])
 		c += 1
 		raw_max += (100.0 + Rules.hold_points(n[2])) * Rules.multiplier(c)
-	state.resize(t.size()); results.resize(t.size()); results.fill(255); gold.resize(t.size())
+	state.resize(t.size()); results.resize(t.size()); results.fill(255); gold.resize(t.size()); pair.resize(t.size()); pair.fill(-1)
+	for i in t.size() - 1: if absf(t[i + 1] - t[i]) < 0.001: pair[i] = i + 1; pair[i + 1] = i
 
 ## Spreads the golden tiles evenly over the lap; long tiles are never golden.
 func mark_gold(n: int) -> void:
@@ -45,6 +48,12 @@ func mark_gold(n: int) -> void:
 		var i := int((k + 0.5) * size() / n)
 		while i < size() and (hold[i] > 0.0 or gold[i]): i += 1
 		if i < size(): gold[i] = 1
+## True once both halves were hit.
+func both(i: int) -> bool: return pair[i] >= 0 and results[i] < Rules.MISS and results[pair[i]] < Rules.MISS
+func doubles_hit() -> int:
+	var n := 0
+	for i in size(): if pair[i] > i and both(i): n += 1
+	return n
 func gold_hit() -> int:
 	var n := 0
 	for i in size(): if gold[i] and results[i] < Rules.MISS: n += 1
@@ -107,14 +116,14 @@ func _judge(i: int, r: int, dt: float) -> void:
 	else:
 		combo += 1; best_combo = maxi(best_combo, combo)
 		raw += 100.0 * Rules.WEIGHT[r] * Rules.multiplier(combo)
-		if hold[i] > 0.0: state[i] = HOLDING; _holding[lane[i]] = i
+		if hold[i] > 0.0: state[i] = HOLDING; _holding[lane[i]] = i; _worth[lane[i]] = Rules.multiplier(combo)
 		else: state[i] = DONE
 	judged.emit(i, r, dt)
 
 func _end_hold(i: int, now: float) -> void:
 	var done := clampf((now - t[i]) / hold[i], 0.0, 1.0) if now < INF else 1.0
 	var complete := now >= t[i] + hold[i] - 0.18 * rate  # letting go slightly early still counts
-	raw += Rules.hold_points(hold[i]) * (1.0 if complete else done) * Rules.multiplier(combo)
+	raw += Rules.hold_points(hold[i]) * (1.0 if complete else done) * _worth[lane[i]]
 	state[i] = DONE; _holding[lane[i]] = -1; _last_hit[lane[i]] = now if now < INF else t[i] + hold[i]
 	hold_ended.emit(i, complete)
 
@@ -126,5 +135,7 @@ func revive() -> float:
 
 ## A shield takes the hit: the tile counts as played, without points, and the music never stops.
 func forgive() -> void:
-	if missed >= 0: counts[Rules.MISS] -= 1; counts[Rules.GOOD] += 1; results[missed] = Rules.GOOD
+	if missed >= 0:
+		counts[Rules.MISS] -= 1; counts[Rules.GOOD] += 1; results[missed] = Rules.GOOD; var o := pair[missed]
+		if o >= 0 and state[o] == WAITING: state[o] = DONE; results[o] = Rules.GOOD; counts[Rules.GOOD] += 1  # one shield covers a whole double
 	failed = false; revived += 1; missed = -1; slips = 0

@@ -11,7 +11,7 @@ func _ready() -> void:
 	Save.path = "user://test_save_%d.json" % OS.get_process_id()  # parallel runs must not share a file
 	for p in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(Save.path + p)
 	Save.data = Save.fresh()
-	for t in ["judge", "scoring", "holds", "failing", "slips", "helpers", "missions", "gold", "marathon", "festival", "chests", "laps", "progress", "economy", "saving", "content", "text", "calibration", "challenges", "clock"]:
+	for t in ["judge", "scoring", "holds", "failing", "slips", "helpers", "missions", "gold", "doubles", "marathon", "festival", "chests", "laps", "progress", "economy", "saving", "content", "text", "calibration", "challenges", "clock"]:
 		var before := _fail; _open = t; call("test_" + t); ok(_open == "", "%s stopped before its end" % t); print("ok    " if _fail == before else "FAIL  ", t)
 	_open = "real_play"; await test_real_play()
 	ok(_open == "", "%s stopped before its end" % _open)
@@ -96,6 +96,23 @@ func test_gold() -> void:
 	var j := {"mode": "free", "id": "", "song": "night_pulse", "difficulty": "beginner", "speed": 1.0, "mirror": false, "coins": 0}
 	ok(visit(j, 1, 0.0).gold() == 8 and visit(j, 0, 0.0).gold() == 0, "golden tiles count once hit"); Save.data = Save.fresh(); var c0: int = Save.data.coins; var o := Game.finish(j, visit(j, 0, 0.3))
 	ok(o.stars == 0 and o.gold > 0 and Save.data.coins == c0 + o.gold * Rules.GOLD_COINS, "their coins are kept even without a star")
+	_open = ""
+func test_doubles() -> void:
+	for s in Library.songs:
+		var last := -1
+		for d in Rules.DIFFICULTIES:
+			var r := Round.new(Library.chart(s.id, d)); var n := 0; var fair := true
+			for i in r.size():
+				if r.pair[i] > i: n += 1; fair = fair and r.pair[r.pair[i]] == i and r.lane[i] != r.lane[r.pair[i]] and absf(r.hold[i] - r.hold[r.pair[i]]) < 0.001 and (i + 2 >= r.size() or r.t[i + 2] - r.t[i] > 0.1)
+			ok(fair, "%s %s: doubles are two lanes, never three" % [s.id, d]); ok((n == 0) if d == "beginner" else n >= last, "%s %s has %d doubles" % [s.id, d, n]); last = n
+		ok(last > 5, s.id + " has doubles for experts")
+	var r := Round.new([[1.0, 0, 0], [1.0, 2, 0], [2.0, 1, 0]]); ok(r.pair[0] == 1 and r.pair[1] == 0 and r.pair[2] == -1, "tiles at the same moment form a pair")
+	r.tap(0, 1.0); ok(not r.both(0) and r.doubles_hit() == 0, "one half is not a double"); r.tap(2, 1.05); ok(r.both(0) and r.both(1) and r.doubles_hit() == 1, "both halves are"); ok(r.slips == 0, "two fingers are no mistake")
+	var m := Round.new([[1.0, 0, 0], [1.0, 2, 0], [2.0, 1, 0]]); m.advance(1.3); ok(m.failed, "missing a double ends it"); m.forgive(); m.advance(1.4); ok(not m.failed and m.counts[3] == 0 and m.counts[2] == 2, "one shield covers both halves"); m.tap(1, 2.0); ok(m.finished(), "and the lap can finish")
+	var c := Round.new([[1.0, 0, 0], [1.0, 2, 0]]); c.tap(0, 1.0); c.advance(1.3); ok(c.failed and c.revive() == 1.0, "half a double is a miss"); c.tap(2, 1.0); ok(c.finished() and c.counts[0] == 2, "a continue asks only for the missing half")
+	var h: Array = range(9).map(func(i): return [1.0 + i, 0, 0]) + [[10.0, 0, 1.0], [10.0, 2, 1.0]]
+	ok(perfect(h).score() == 1000000, "holding two long tiles is worth the same whichever finger was first")
+	for it in Library.shop: if it.has("air"): ok(Stage.AIR.has(it.air), "weather of " + it.id)
 	_open = ""
 func test_marathon() -> void:
 	Save.data = Save.fresh(); var j := Game.marathon_job(); ok(j.playlist.size() >= 2 and j.playlist.all(func(x): return Game.song_open(Library.song(x))), "a marathon plays open songs only")
