@@ -11,9 +11,9 @@ func _enter_tree() -> void: load_file()
 
 static func fresh() -> Dictionary:
 	return {"version": VERSION, "name": "", "xp": 0, "coins": 200, "levels": {}, "songs": {}, "owned": ["electric", "stage_blue", "fx_shards"],
-		"equipped": {"tile": "electric", "stage": "stage_blue", "fx": "fx_shards", "avatar": "av_star"}, "challenges": {}, "boost": {"wide_until": 0, "shields": 1}, "missions": {"day": 0, "progress": {}, "claimed": []}, "gift": {"day": 0, "streak": 0}, "ad_coins": {"day": 0, "taken": 0},
-		"stats": {"plays": 0, "clears": 0, "notes": 0, "hit_weight": 0.0, "best_combo": 0, "full_combos": 0, "perfect_runs": 0}, "history": [], "claimed": [],
-		"settings": {"locale": "", "music": 1.0, "sfx": 0.7, "haptics": true, "offset_ms": 0, "speed": 1.0}}
+		"equipped": {"tile": "electric", "stage": "stage_blue", "fx": "fx_shards", "avatar": "av_star"}, "challenges": {}, "boost": {"wide_until": 0, "shields": 1}, "missions": {"day": 0, "progress": {}, "claimed": []}, "marathon": {"score": 0, "songs": 0}, "festival": {"id": "", "stars": {}, "claimed": false}, "chests": 0, "favorites": [], "seen_help": false, "gift": {"day": 0, "streak": 0}, "ad_coins": {"day": 0, "taken": 0},
+		"stats": {"plays": 0, "clears": 0, "notes": 0, "hit_weight": 0.0, "best_combo": 0, "full_combos": 0, "perfect_runs": 0, "gold": 0}, "history": [], "claimed": [],
+		"settings": {"locale": "", "music": 1.0, "sfx": 0.7, "haptics": true, "offset_ms": 0, "speed": 1.0, "lite": false}}
 
 func load_file() -> void:
 	data = fresh()

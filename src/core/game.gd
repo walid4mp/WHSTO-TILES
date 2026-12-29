@@ -3,7 +3,7 @@ extends Node
 
 signal changed
 const GIFTS := [50, 80, 120, 200, 250, 300, 600]
-const ACHIEVEMENTS := [["stars_30", "star", 30], ["stars_100", "star", 100], ["plays_25", "music", 25], ["combo_100", "play", 100], ["combo_300", "play", 300], ["full_combo", "check", 1], ["all_perfect", "crown", 1], ["streak_7", "gift", 7]]
+const ACHIEVEMENTS := [["stars_30", "star", 30], ["stars_100", "star", 100], ["plays_25", "music", 25], ["combo_100", "play", 100], ["combo_300", "play", 300], ["full_combo", "check", 1], ["all_perfect", "crown", 1], ["streak_7", "gift", 7], ["gold_200", "coin", 200], ["marathon_5", "marathon", 5]]
 
 func total_stars() -> int:
 	var n := 0
@@ -26,28 +26,63 @@ func current_level() -> Dictionary:
 func best(song: String, difficulty: String) -> Dictionary: return Save.data.songs.get(song + "/" + difficulty, {})
 func player() -> Dictionary: return Rules.level_of(int(Save.data.xp))
 
-## job: {mode: level|free|challenge, id, song, difficulty, speed, mirror, coins}
+func is_favorite(song: String) -> bool: return song in Save.data.favorites
+func toggle_favorite(song: String) -> void:
+	if is_favorite(song): Save.data.favorites.erase(song)
+	else: Save.data.favorites.append(song)
+	Save.touch(); changed.emit()
+
+## Every open song in a new order, starting gently.
+func marathon_job() -> Dictionary:
+	var list := Library.songs.filter(func(s): return song_open(s)).map(func(s): return s.id); list.shuffle()
+	return {"mode": "marathon", "id": "", "song": list[0], "playlist": list, "difficulty": "beginner", "speed": 1.0, "mirror": false, "coins": 0}
+
+## This festival's progress: {id, stars: {stage: n}, claimed}.
+func festival_state(id: String) -> Dictionary:
+	if Save.data.festival.id != id: Save.data.festival = {"id": id, "stars": {}, "claimed": false}
+	return Save.data.festival
+func festival_stars(id: String) -> int: return festival_state(id).stars.values().reduce(func(a, n): return a + int(n), 0)
+func festival_open(id: String, stage: int) -> bool: return stage == 0 or festival_state(id).stars.has(str(stage - 1))
+const FESTIVAL_COINS := 500
+const FESTIVAL_SHIELDS := 2
+func claim_festival(id: String) -> bool:
+	if festival_state(id).claimed or festival_stars(id) < Library.FESTIVAL_GOAL: return false
+	Save.data.festival.claimed = true; Save.data.boost.shields = shields() + FESTIVAL_SHIELDS; add_coins(FESTIVAL_COINS); return true
+
+## One chest for every 20 tour stars; every third also holds a shield.
+const CHEST_STARS := 20
+func chests_waiting() -> int: return total_stars() / CHEST_STARS - int(Save.data.chests)
+func open_chest() -> Dictionary:
+	if chests_waiting() <= 0: return {}
+	Save.data.chests = int(Save.data.chests) + 1; var n := int(Save.data.chests); var out := {"coins": mini(300, 80 + 20 * n), "shields": 1 if n % 3 == 0 else 0}
+	Save.data.boost.shields = shields() + out.shields; add_coins(out.coins); return out
+
+## job: {mode: level|free|challenge|festival|marathon, id, song, difficulty, speed, mirror, coins}
 func finish(job: Dictionary, r: Run) -> Dictionary:
 	var d: Dictionary = Save.data
 	var score := r.score(); var stars := r.stars(); var won := stars > 0; var crowns := r.crowns()
-	var key: String = job.song + "/" + job.difficulty
-	var old := best(job.song, job.difficulty)
+	var long: bool = job.mode == "marathon"; var key: String = job.song + "/" + job.difficulty
+	var old: Dictionary = {"score": d.marathon.score} if long else best(job.song, job.difficulty)
 	var before := int(old.get("score", 0)); var had := int(old.get("stars", 0)); var bonus := 0; var first := false
 	if job.mode == "level": had = level_stars(job.id); bonus = int(job.coins)
+	if job.mode == "festival": had = int(festival_state(job.festival).stars.get(str(job.stage), 0)); bonus = int(job.coins)
 	var gain := Rules.rewards(score, stars, had, maxi(0, crowns - int(old.get("crowns", 0))), bonus)
 	if job.mode == "challenge" and won:
 		if not d.challenges.has(job.id): gain.coins += int(job.coins); first = true
 		d.challenges[job.id] = maxi(score, int(d.challenges.get(job.id, 0)))
+	if job.mode == "festival" and won: d.festival.stars[str(job.stage)] = maxi(stars, had)
+	if long and won: d.marathon = {"score": maxi(score, before), "songs": maxi(r.songs_done(), int(d.marathon.songs))}
 	if job.mode == "level" and won:
 		var l: Dictionary = d.levels.get(job.id, {"stars": 0, "score": 0})
 		d.levels[job.id] = {"stars": maxi(stars, int(l.stars)), "score": maxi(score, int(l.score)), "crowns": maxi(crowns, int(l.get("crowns", 0)))}
 	var top := {"score": before, "accuracy": old.get("accuracy", 0.0), "combo": old.get("combo", 0)}
 	if score > before: top = {"score": score, "accuracy": r.accuracy(), "combo": r.best_combo()}
-	if won: d.songs[key] = top.merged({"stars": maxi(stars, int(old.get("stars", 0))), "crowns": maxi(crowns, int(old.get("crowns", 0)))})
+	if won and not long: d.songs[key] = top.merged({"stars": maxi(stars, int(old.get("stars", 0))), "crowns": maxi(crowns, int(old.get("crowns", 0)))})
 	var lv := int(player().level)
+	var gold := r.gold(); gain.coins += gold * Rules.GOLD_COINS
 	d.xp += gain.xp; d.coins += gain.coins
 	var s: Dictionary = d.stats; var first_lap := r.laps[0]
-	s.plays += 1; s.notes += r.hits(); s.hit_weight += r.accuracy() * r.hits(); s.best_combo = maxi(int(s.best_combo), r.best_combo())
+	s.plays += 1; s.gold += gold; s.notes += r.hits(); s.hit_weight += r.accuracy() * r.hits(); s.best_combo = maxi(int(s.best_combo), r.best_combo())
 	if won: s.clears += 1
 	if first_lap.progress() >= 1.0 and first_lap.revived == 0:
 		s.full_combos += 1
@@ -56,7 +91,7 @@ func finish(job: Dictionary, r: Run) -> Dictionary:
 	if d.history.size() > 30: d.history.resize(30)
 	Missions.record(r, today())
 	Save.touch(); changed.emit()
-	return {"score": score, "stars": stars, "crowns": crowns, "won": won, "record": won and score > before, "gap": score - before, "had": before, "xp": gain.xp, "coins": gain.coins, "level_up": int(player().level) > lv, "challenge_done": first}
+	return {"score": score, "stars": stars, "crowns": crowns, "won": won, "record": won and score > before, "gap": score - before, "had": before, "xp": gain.xp, "coins": gain.coins, "gold": gold, "level_up": int(player().level) > lv, "challenge_done": first}
 
 func add_coins(n: int) -> void: Save.data.coins += n; Save.touch(); changed.emit()
 
@@ -116,7 +151,7 @@ func achievement_value(id: String) -> int:
 	if id.begins_with("stars"): return total_stars()
 	if id.begins_with("plays"): return int(s.plays)
 	if id.begins_with("combo"): return int(s.best_combo)
-	return int({"full_combo": s.full_combos, "all_perfect": s.perfect_runs, "streak_7": Save.data.gift.streak}[id])
+	return int({"full_combo": s.full_combos, "all_perfect": s.perfect_runs, "streak_7": Save.data.gift.streak, "gold_200": s.gold, "marathon_5": Save.data.marathon.songs}[id])
 func can_claim(a: Array) -> bool: return achievement_value(a[0]) >= a[2] and not a[0] in Save.data.claimed
 func claim(a: Array) -> int:
 	if not can_claim(a): return 0

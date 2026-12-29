@@ -8,6 +8,8 @@ const WEIGHT := [1.0, 0.75, 0.4, 0.0]
 ## Where the stars sit, in laps of the song: three in the first lap, two in the second.
 const STAR_AT := [1.0 / 3.0, 2.0 / 3.0, 1.0, 1.5, 2.0]
 const DIFFICULTIES := ["beginner", "medium", "advanced", "expert"]
+const GOLD_TILES := 8   ## golden tiles in a lap
+const GOLD_COINS := 3   ## coins for each one hit
 const APPROACH := {"beginner": 10.0, "medium": 12.5, "advanced": 15.5, "expert": 18.5}
 
 ## dt is in real seconds.

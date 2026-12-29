@@ -11,7 +11,7 @@ var previewing := ""
 func _ready() -> void:
 	for b in ["Music", "Sfx"]:
 		AudioServer.add_bus(); AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
-	for n in ["tap", "miss", "click", "win"]: _sfx[n] = load("res://audio/sfx/%s.wav" % n)
+	for n in ["tap", "miss", "click", "win", "coin"]: _sfx[n] = load("res://audio/sfx/%s.wav" % n)
 	for i in 8:
 		var p := AudioStreamPlayer.new(); p.bus = "Sfx"; add_child(p); _pool.append(p)
 	_preview.bus = "Music"; add_child(_preview); apply()

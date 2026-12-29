@@ -9,6 +9,7 @@ func _ready() -> void:
 	var cur := Game.current_level()
 	if city == "" or args.get("follow", false): city = cur.city; level = cur.id
 	add_child(UI.pad(UI.add(UI.row(), [UI.add(UI.grow(UI.col(0)), [UI.label(tr("tour_title"), 28, 800), UI.label(tr("tour_sub"), 13, 500, UI.MUTE)]), UI.icon("star", 20, UI.GOLD), UI.number(str(Game.total_stars()), 17)])))
+	add_child(UI.pad(_chest()))
 	var v := UI.col(12); var s := UI.scroll(UI.pad(v)); add_child(s); var focus: Control
 	for c in Library.cities:
 		var n := _stop(c); v.add_child(n)
@@ -16,6 +17,20 @@ func _ready() -> void:
 	v.add_child(UI.gap(10))
 	await get_tree().process_frame; await get_tree().process_frame
 	if focus and is_instance_valid(focus): s.scroll_vertical = int(maxf(0, focus.position.y - 4))
+
+func _chest() -> Control:
+	var n := Game.chests_waiting(); var into := Game.total_stars() % Game.CHEST_STARS; var c := UI.card(Color("3a1fb8") if n > 0 else UI.CARD, 18, Vector2(14, 10)); var foot: Control
+	var bar := Control.new(); bar.custom_minimum_size.y = 8; bar.layout_direction = LAYOUT_DIRECTION_LTR
+	for x in [[Color(1, 1, 1, 0.16), 1.0], [UI.GOLD, 1.0 if n > 0 else float(into) / Game.CHEST_STARS]]: var f := UI.fill(x[0], x[0], 4); f.anchor_right = maxf(0.03, x[1]); f.anchor_bottom = 1.0; bar.add_child(f)
+	if n > 0: foot = UI.button(tr("open"), _open_chest, {"h": 44, "w": 82, "size": 14, "r": 14})
+	else: foot = UI.number("%d/%d" % [into, Game.CHEST_STARS], 15, 800, UI.GOLD)
+	c.add_child(UI.add(UI.row(12), [UI.icon("chest", 34, UI.GOLD), UI.add(UI.grow(UI.col(6)), [UI.label(tr("star_chest") if n < 2 else tr("star_chests") % n, 14, 700), bar]), foot])); return c
+
+func _open_chest() -> void:
+	var o := Game.open_chest(); if o.is_empty(): return
+	Sound.play("win"); var prize := UI.coins(o.coins, 26); prize.alignment = ALIGNMENT_CENTER; var ic := UI.icon("chest", 84, UI.GOLD); ic.size_flags_horizontal = SIZE_SHRINK_CENTER; var v := UI.add(UI.col(14), [ic, UI.label(tr("star_chest"), 22, 800, Color.WHITE, true), prize])
+	if o.shields > 0: v.add_child(UI.label(tr("plus_shield"), 16, 700, UI.SKY, true))
+	v.add_child(UI.button(tr("great_ok"), func(): main.close_dialog(); main.reload())); main.dialog(v, false)
 
 func _stop(c: Dictionary) -> Control:
 	var open := Game.city_open(c); var list := Library.in_city(c.id); var done := list.filter(func(l): return Game.level_stars(l.id) > 0).size(); var full: bool = done == list.size(); var on: bool = c.id == city and open

@@ -12,8 +12,10 @@ static func open(main: Control) -> void:
 	v.add_child(_slider(main.tr("tile_speed"), s, "speed", 0.7, 1.6, 0.1, func(x): return "x%.1f" % x))
 	var sw := CheckButton.new(); sw.button_pressed = s.haptics; sw.custom_minimum_size = Vector2(60, 44); sw.toggled.connect(func(on): s.haptics = on; Save.touch(); Sound.buzz(30))
 	v.add_child(UI.add(UI.row(), [UI.fit(UI.label(main.tr("haptics"), 15, 600)), sw]))
+	var li := CheckButton.new(); li.button_pressed = s.lite; li.custom_minimum_size = Vector2(60, 44); li.toggled.connect(func(on): s.lite = on; Save.touch())
+	v.add_child(UI.add(UI.row(), [UI.add(UI.grow(UI.col(0)), [UI.label(main.tr("lite"), 15, 600), UI.wrap(UI.label(main.tr("lite_help"), 12, 500, UI.MUTE))]), li]))
 	v.add_child(UI.add(UI.row(8), [UI.add(UI.grow(UI.col(0)), [UI.label(main.tr("timing"), 15, 600), UI.wrap(UI.label(main.tr("timing_now") % int(s.offset_ms), 12, 500, UI.MUTE))]), UI.button(main.tr("calibrate"), func(): calibrate(main), {"style": "soft", "h": 46, "w": 92, "size": 14, "r": 14})]))
-	v.add_child(UI.button(main.tr("close"), main.close_dialog)); v.add_child(UI.wrap(UI.label(main.tr("credits"), 12, 500, UI.MUTE, true))); main.dialog(v)
+	v.add_child(UI.add(UI.row(10), [UI.grow(UI.button(main.tr("help"), func(): Help.open(main, main.tr("close"), func(): pass), {"style": "soft", "size": 15})), UI.grow(UI.button(main.tr("close"), main.close_dialog))])); v.add_child(UI.wrap(UI.label(main.tr("credits"), 12, 500, UI.MUTE, true))); main.dialog(v)
 
 static func _slider(t: String, s: Dictionary, k: String, a: float, b: float, step: float, show: Callable) -> Control:
 	var n := UI.number(show.call(s[k]), 14, 700, UI.SKY); var h := HSlider.new(); h.min_value = a; h.max_value = b; h.step = step; h.value = s[k]; h.custom_minimum_size.y = 34

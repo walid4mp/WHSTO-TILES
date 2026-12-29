@@ -216,3 +216,32 @@ marrakesh,مراكش,Marrakesh,Marrakech
 rio,ريو,Rio,Rio
 seoul,سيول,Seoul,Séoul
 los_angeles,لوس أنجلوس,Los Angeles,Los Angeles
+marathon,ماراثون,Marathon,Marathon
+marathon_help,أغنية بعد أغنية بلا توقف، وتزداد الصعوبة كل أغنيتين. نجمة لكل أغنية تكملها.,"Song after song without a break, harder every two songs. A star for each song you finish.","Les titres s'enchaînent, plus durs tous les deux titres. Une étoile par titre terminé."
+marathon_best,أفضل ما وصلت إليه: %d أغنيات، %s نقطة,"Your best: %d songs, %s points","Ton record : %d titres, %s points"
+marathon_tip,أكمل الأغنية الأولى لتحصل على نجمة,Finish the first song to earn a star,Termine le premier titre pour une étoile
+songs_done,أغنيات أكملتها: %d,Songs finished: %d,Titres terminés : %d
+song_n,الأغنية %d: %s,Song %d: %s,Titre %d : %s
+festival,المهرجان,Festival,Festival
+festival_of,مهرجان: %s,Festival: %s,Festival : %s
+ends_in,ينتهي بعد: %s,Ends in: %s,Fin dans : %s
+festival_prize,اجمع %d نجمة: %d عملة و%d درع,Earn %d stars: %d coins and %d shields,Gagne %d étoiles : %d pièces et %d boucliers
+open,افتح,Open,Ouvrir
+star_chest,صندوق النجوم,Star chest,Coffre d'étoiles
+star_chests,صناديق النجوم: %d,Star chests: %d,Coffres d'étoiles : %d
+plus_shield,ودرع إضافي,And an extra shield,Et un bouclier en plus
+great_ok,رائع,Great,Super
+favorites,المفضلة,Favorites,Favoris
+no_favorites,لا أغانٍ مفضلة بعد. اضغط القلب بجانب اسم أي أغنية لتجدها هنا.,No favorites yet. Tap the heart next to a song to keep it here.,Pas encore de favoris. Touche le cœur à côté d'un titre pour le garder ici.
+gold_tiles,مربعات ذهبية: %d,Golden tiles: %d,Tuiles dorées : %d
+m_gold,اضغط %s مربعاً ذهبياً,Hit %s golden tiles,Touche %s tuiles dorées
+gold_200,200 مربع ذهبي,200 golden tiles,200 tuiles dorées
+marathon_5,5 أغانٍ بالماراثون,5 marathon songs,5 titres en marathon
+lite,رسومات خفيفة,Light graphics,Graphismes légers
+lite_help,لعب أسلس على الهواتف الأضعف وتوفير للبطارية,"Smoother on slower phones, and saves battery","Plus fluide sur les téléphones lents, économise la batterie"
+help,كيف تلعب,How to play,Comment jouer
+help_tap,اضغط المربع عندما يصل إلى الخط,Tap each tile when it reaches the line,Touche chaque tuile quand elle atteint la ligne
+help_hold,أبقِ إصبعك على المربع الطويل حتى ينتهي,Keep your finger on a long tile until it ends,Garde le doigt sur une tuile longue jusqu'au bout
+help_gold,المربع الذهبي يعطيك عملات,Golden tiles give you coins,Les tuiles dorées donnent des pièces
+help_empty,مربع فائت ينهي العرض، وكذلك ضغطتان على مكان فارغ,"A missed tile ends the show, and so do two taps on empty spots","Une tuile ratée arrête le show, deux touches dans le vide aussi"
+help_stars,تتكرر الأغنية أسرع وأصعب حتى 5 نجوم وما بعدها,"The song repeats, faster and harder, up to 5 stars and beyond","Le titre reprend, plus vite et plus dur, jusqu'à 5 étoiles et au-delà"

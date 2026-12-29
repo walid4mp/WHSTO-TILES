@@ -11,7 +11,7 @@ func _ready() -> void:
 	Save.path = "user://test_save_%d.json" % OS.get_process_id()  # parallel runs must not share a file
 	for p in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(Save.path + p)
 	Save.data = Save.fresh()
-	for t in ["judge", "scoring", "holds", "failing", "slips", "helpers", "missions", "laps", "progress", "economy", "saving", "content", "text", "calibration", "challenges", "clock"]:
+	for t in ["judge", "scoring", "holds", "failing", "slips", "helpers", "missions", "gold", "marathon", "festival", "chests", "laps", "progress", "economy", "saving", "content", "text", "calibration", "challenges", "clock"]:
 		var before := _fail; _open = t; call("test_" + t); ok(_open == "", "%s stopped before its end" % t); print("ok    " if _fail == before else "FAIL  ", t)
 	_open = "real_play"; await test_real_play()
 	ok(_open == "", "%s stopped before its end" % _open)
@@ -83,10 +83,43 @@ func test_missions() -> void:
 		var m := Missions.of_day(d); ok(m.size() == 3 and m[0][0] != m[1][0] and m[1][0] != m[2][0] and m[0][0] != m[2][0], "three different missions"); for x in m: seen[x[0]] = 1
 	ok(seen.size() == Missions.POOL.size(), "every mission turns up"); var day := 20000; var three := Missions.of_day(day); ok(Missions.claim(three[0], day).is_empty(), "nothing to claim yet")
 	var j := {"mode": "free", "id": "", "song": "night_pulse", "difficulty": "beginner", "speed": 1.0, "mirror": false, "coins": 0}
-	for i in 5: Missions.record(visit(j, 2, 0.1), day)
+	for i in 6: Missions.record(visit(j, 2, 0.1), day)
 	ok(Missions.done_count(day) == 3 and Missions.waiting(day), "playing completes them"); var c0: int = Save.data.coins; var s0 := Game.shields(); var sum := 0
 	for m in three: sum += m[2]; ok(Missions.claim(m, day).coins == m[2] and Missions.claim(m, day).is_empty(), "a mission pays once")
 	ok(Save.data.coins == c0 + sum and Game.shields() == s0 + 1, "all three give a shield"); ok(Missions.done_count(day + 1) == 0, "new day, new missions"); Missions.state(day); ok(int(Save.data.missions.day) == day + 1, "turning the clock back does not renew them")
+	_open = ""
+func test_gold() -> void:
+	for s in Library.songs: for d in Rules.DIFFICULTIES:
+		var r := Round.new(Library.chart(s.id, d)); r.mark_gold(8); var n := 0; var long := false
+		for i in r.size(): n += r.gold[i]; long = long or (r.gold[i] and r.hold[i] > 0.0)
+		ok(n == 8 and not long, "%s %s has 8 golden tiles, none long (%d)" % [s.id, d, n])
+	var j := {"mode": "free", "id": "", "song": "night_pulse", "difficulty": "beginner", "speed": 1.0, "mirror": false, "coins": 0}
+	ok(visit(j, 1, 0.0).gold() == 8 and visit(j, 0, 0.0).gold() == 0, "golden tiles count once hit"); Save.data = Save.fresh(); var c0: int = Save.data.coins; var o := Game.finish(j, visit(j, 0, 0.3))
+	ok(o.stars == 0 and o.gold > 0 and Save.data.coins == c0 + o.gold * Rules.GOLD_COINS, "their coins are kept even without a star")
+	_open = ""
+func test_marathon() -> void:
+	Save.data = Save.fresh(); var j := Game.marathon_job(); ok(j.playlist.size() >= 2 and j.playlist.all(func(x): return Game.song_open(Library.song(x))), "a marathon plays open songs only")
+	j.playlist = ["night_pulse", "stadium", "night_pulse"]; j.song = "night_pulse"; var r := visit(j, 3, 0.5); ok(r.song() == "night_pulse" and r.laps[1].size() == Library.chart("stadium", "beginner").size(), "every lap is another song"); ok(r.difficulty() == "medium" and r.rate() > 1.05, "harder every two songs")
+	ok(r.songs_done() == 3 and r.stars() == 3 and r.crowns() == 0, "a star for each song"); var o := Game.finish(j, r); ok(o.won and o.record and int(Save.data.marathon.songs) == 3 and int(Save.data.marathon.score) == o.score, "the best marathon is kept"); ok(Save.data.songs.is_empty(), "and stays out of the song records")
+	Game.finish(j, visit(j, 1, 0.2)); ok(int(Save.data.marathon.songs) == 3, "a shorter one never lowers it"); ok(visit(j, 7, 0.1).stars() == 5 and visit(j, 7, 0.1).crowns() == 2, "crowns after five songs"); var none := Game.finish(j, visit(j, 0, 0.9)); ok(none.stars == 0 and none.xp >= 0, "no star before the first song ends")
+	_open = ""
+func test_festival() -> void:
+	var seen := {}
+	for k in 12:
+		var f := Library.festival(1.8e9 + k * Library.FESTIVAL_SECONDS); seen[f.theme] = 1; ok(f.stages.size() == 5 and f.stages.all(func(s): return Library.song(s.song).genre == f.theme), "festival of " + f.theme); ok(f == Library.festival(f.ends - 1) and f.id != Library.festival(f.ends).id, "lasts three days")
+	ok(seen.size() == Library.THEMES.size(), "every kind of music gets a turn")
+	Save.data = Save.fresh(); var f := Library.festival(1.8e9); ok(Game.festival_open(f.id, 0) and not Game.festival_open(f.id, 1), "stages open in order"); var c0: int = Save.data.coins; var o := Game.finish(f.stages[0], visit(f.stages[0], 2, 0.0))
+	ok(o.stars == 5 and Game.festival_open(f.id, 1) and Game.festival_stars(f.id) == 5 and o.coins - o.gold * 3 == o.score / 20000 + 100 + 60, "a stage pays and opens the next"); ok(Save.data.coins == c0 + o.coins and Game.total_stars() == 0, "festival stars stay in the festival")
+	ok(not Game.claim_festival(f.id), "the chest needs 15 stars"); for i in [1, 2]: Game.finish(f.stages[i], visit(f.stages[i], 2, 0.0))
+	var s0 := Game.shields(); ok(Game.claim_festival(f.id) and not Game.claim_festival(f.id) and Game.shields() == s0 + 2, "and opens once"); var g := Library.festival(f.ends); ok(Game.festival_stars(g.id) == 0 and not Game.festival_state(g.id).claimed, "a new festival starts from zero")
+	Save._dirty = true; Save.flush(); Save.load_file(); ok(Save.data.festival.id == g.id, "festival survives a restart")
+	_open = ""
+func test_chests() -> void:
+	Save.data = Save.fresh(); ok(Game.open_chest().is_empty(), "no stars, no chest"); for i in 13: Save.data.levels[Library.levels[i].id] = {"stars": 5, "score": 1}
+	ok(Game.chests_waiting() == 3, "65 stars are three chests"); var c0: int = Save.data.coins; var s0 := Game.shields(); var sum := 0
+	for i in 3: sum += Game.open_chest().coins
+	ok(sum == 360 and Save.data.coins == c0 + sum and Game.shields() == s0 + 1 and Game.open_chest().is_empty(), "each opens once, the third holds a shield")
+	Game.toggle_favorite("stadium"); ok(Game.is_favorite("stadium"), "favorite on"); Game.toggle_favorite("stadium"); ok(not Game.is_favorite("stadium"), "favorite off")
 	_open = ""
 func test_laps() -> void:
 	ok(Run.difficulty_at("beginner", 0) == "beginner" and Run.difficulty_at("beginner", 1) == "medium" and Run.difficulty_at("beginner", 9) == "expert", "laps get denser"); ok(Run.rate_at(0) == 1.0 and Run.rate_at(1) > 1.05 and Run.rate_at(5) > Run.rate_at(4) and Run.rate_at(50) < 1.6, "laps get faster, within reason")
@@ -99,11 +132,11 @@ func test_progress() -> void:
 	ok(Rules.level_of(0).level == 1 and Rules.level_of(200).level == 2 and Rules.level_of(199).level == 1, "level thresholds")
 	Save.data = Save.fresh(); var a: Dictionary = Library.levels[0]; var b: Dictionary = Library.levels[1]
 	ok(Game.level_open(a) and not Game.level_open(b), "only the first level is open"); ok(not Game.city_open(Library.cities[1]), "second city is closed")
-	var job := level_job(a); var lost := Game.finish(job, visit(job, 0, 0.2)); ok(not lost.won and lost.coins == 0 and not Game.level_open(b), "no star, no progress")
+	var job := level_job(a); var lost := Game.finish(job, visit(job, 0, 0.2)); ok(not lost.won and lost.coins == lost.gold * 3 and not Game.level_open(b), "no star, no progress")
 	var c0: int = Save.data.coins; var o := Game.finish(job, visit(job, 1, 0.1))
-	ok(o.stars == 3 and o.record and Game.level_open(b) and Game.total_stars() == 3, "stars open the next level"); ok(Save.data.coins == c0 + o.coins and o.coins == o.score / 20000 + 60 + int(a.coins), "first clear pays stars and level reward")
-	var again := Game.finish(job, visit(job, 1, 0.1)); ok(again.coins == again.score / 20000 and not again.record, "replay pays only for the score")
-	var top := Game.finish(job, visit(job, 4, 0.1)); ok(top.stars == 5 and top.crowns == 2 and top.coins == top.score / 20000 + 40 + 100, "new stars and crowns pay once"); ok(int(Game.best(a.song, a.difficulty).crowns) == 2, "crowns are kept")
+	ok(o.stars == 3 and o.record and Game.level_open(b) and Game.total_stars() == 3, "stars open the next level"); ok(Save.data.coins == c0 + o.coins and o.coins - o.gold * 3 == o.score / 20000 + 60 + int(a.coins), "first clear pays stars and level reward")
+	var again := Game.finish(job, visit(job, 1, 0.1)); ok(again.coins - again.gold * 3 == again.score / 20000 and not again.record, "replay pays only for the score")
+	var top := Game.finish(job, visit(job, 4, 0.1)); ok(top.stars == 5 and top.crowns == 2 and top.coins - top.gold * 3 == top.score / 20000 + 40 + 100, "new stars and crowns pay once"); ok(int(Game.best(a.song, a.difficulty).crowns) == 2, "crowns are kept")
 	Game.finish(job, visit(job, 0, 0.4)); ok(Game.level_stars(a.id) == 5 and int(Game.best(a.song, a.difficulty).crowns) == 2, "a shorter run never lowers the best")
 	Save.data.levels = {}
 	for l in Library.in_city("algiers"): Save.data.levels[l.id] = {"stars": 2, "score": 700000}
@@ -175,8 +208,8 @@ func test_clock() -> void:
 	_open = ""
 ## The whole game loop with real audio: menu -> play -> pause -> resume -> touch.
 func test_real_play() -> void:
-	var before := _fail; Save.data = Save.fresh(); Save.data.settings.locale = "ar"; var main: Control = load("res://scenes/main.tscn").instantiate(); add_child(main); await get_tree().create_timer(0.4).timeout
-	for s in ["songs", "tour", "shop", "me", "home"]: main.show_screen(s); await get_tree().create_timer(0.3).timeout; ok(main.current == s, "opens " + s)
+	var before := _fail; Save.data = Save.fresh(); Save.data.seen_help = true; Save.data.settings.locale = "ar"; var main: Control = load("res://scenes/main.tscn").instantiate(); add_child(main); await get_tree().create_timer(0.4).timeout
+	for s in ["songs", "tour", "shop", "me", "home"]: main.show_screen(s); await get_tree().create_timer(0.3).timeout; ok(main.current == s, "opens " + s); ok(main._nav.visible and find_text(main._nav, tr("shop")) != null and main._body.get_theme_constant("margin_bottom") >= 60, "navigation bar on " + s)
 	main.play({"mode": "free", "id": "", "song": "night_pulse", "difficulty": "medium", "speed": 1.0, "mirror": false, "coins": 0}); await get_tree().create_timer(0.4).timeout
 	var p: Control = main.screen; p.bot = true; ok(not Ads.offered(), "no ad offers without an ad service"); var last := -99.0; var back := 0; var drift := 0.0; var gaps := [1.0, 1.0, 1.0]; await get_tree().create_timer(0.6).timeout; var end := Time.get_ticks_msec() + 5000  # skip device start-up, inside the silent lead-in
 	while Time.get_ticks_msec() < end:

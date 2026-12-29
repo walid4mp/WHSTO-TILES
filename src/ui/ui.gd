@@ -67,6 +67,7 @@ static func gap(h := 0.0) -> Control:
 	if h > 0: c.custom_minimum_size.y = h
 	else: c.size_flags_vertical = Control.SIZE_EXPAND_FILL; c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return c
+static func gap_w(w: float) -> Control: var c := Control.new(); c.custom_minimum_size.x = w; c.mouse_filter = Control.MOUSE_FILTER_IGNORE; return c
 static func grow(c: Control, ratio := 1.0) -> Control: c.size_flags_horizontal = Control.SIZE_EXPAND_FILL; c.size_flags_stretch_ratio = ratio; return c
 static func add(parent: Node, kids: Array) -> Node:
 	for k in kids: parent.add_child(k)

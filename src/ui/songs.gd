@@ -12,18 +12,22 @@ func _ready() -> void:
 	add_theme_constant_override("separation", 14)
 	add_child(UI.pad(UI.add(UI.row(), [UI.fit(UI.label(tr("pick_song"), 26, 800)), UI.icon("star", 20, UI.GOLD), UI.number(str(Game.total_stars()), 16)])))
 	var g := UI.row(8); var chosen: Button
-	for k in ["all", "hype", "electro", "oriental", "classical", "piano", "rhythm"]:
+	for k in ["all", "favorites", "hype", "electro", "oriental", "classical", "piano", "rhythm"]:
 		var on: bool = k == genre
 		var b := UI.button("  %s  " % tr(k), func(): genre = k; main.reload(), {"style": Color.WHITE if on else Color("1b1550"), "fg": Color("1a0f66") if on else Color.WHITE, "h": 44, "size": 14, "r": 13, "weight": 600}); g.add_child(b)
 		if on: chosen = b
 	add_child(UI.strip(UI.pad(g), chosen))
-	_list = Library.songs.filter(func(x): return genre == "all" or x.genre == genre)
+	_list = Library.songs.filter(func(x): return genre == "all" or x.genre == genre or (genre == "favorites" and Game.is_favorite(x.id)))
+	if _list.is_empty(): add_child(UI.gap()); add_child(UI.pad(UI.wrap(UI.label(tr("no_favorites"), 16, 500, UI.MUTE, true)), 40)); add_child(UI.gap()); return
 	var at := 0
 	for i in _list.size(): if _list[i].id == picked: at = i
 	_car.size_flags_vertical = SIZE_EXPAND_FILL; _car.custom_minimum_size.y = 150; add_child(_car)
 	_car.setup(_list.map(func(x): return Library.cover(x.cover)), _list.map(func(x): return not Game.song_open(x)), at)
 	_car.picked.connect(func(i): _show(i)); _car.tapped.connect(func(i): _hear(_list[i]))
 	add_child(UI.pad(_info)); add_child(UI.gap(6)); _show(at)
+
+func _heart(s: Dictionary, i: int) -> Button:
+	var on := Game.is_favorite(s.id); return UI.button("", func(): Game.toggle_favorite(s.id); main.reload() if genre == "favorites" else _show(i), {"icon": "heart", "isize": 28, "w": 48, "h": 44, "style": "plain", "fg": Color("ff5c93") if on else Color(1, 1, 1, 0.32)})
 
 func _hear(s: Dictionary) -> void:
 	if Sound.previewing == s.id: Sound.stop_preview()
@@ -35,7 +39,7 @@ func _show(i: int) -> void:
 	if was != picked and Sound.previewing != "": Sound.stop_preview()
 	for c in _info.get_children(): c.queue_free(); _info.remove_child(c)
 	var open := Game.song_open(s)
-	UI.add(_info, [UI.add(UI.col(0), [UI.fit(UI.label(tr(s.id), 30, 800, Color.WHITE, true)), UI.label(tr("by_bpm") % [tr(s.artist), s.bpm] if open else tr("needs_stars") % int(s.stars), 14, 500, UI.MUTE if open else UI.GOLD, true)])])
+	UI.add(_info, [UI.add(UI.col(0), [UI.add(UI.row(4), [UI.gap_w(48), UI.fit(UI.label(tr(s.id), 28, 800, Color.WHITE, true)), _heart(s, i)]), UI.label(tr("by_bpm") % [tr(s.artist), s.bpm] if open else tr("needs_stars") % int(s.stars), 14, 500, UI.MUTE if open else UI.GOLD, true)])])
 	var d := UI.row(0)
 	for k in Rules.DIFFICULTIES:
 		d.add_child(UI.grow(UI.button(tr(k), func(): difficulty = k; _show(i), {"style": "main" if k == difficulty else "plain", "fg": Color.WHITE if k == difficulty else Color("c3bff0"), "h": 44, "size": 13, "r": 13, "weight": 600})))

@@ -42,7 +42,7 @@ func show_screen(n: String, a := {}) -> void:
 	if screen:
 		var t := create_tween(); t.tween_property(_body, "modulate:a", 0.0, 0.09); await t.finished
 		screen.queue_free(); _body.remove_child(screen)
-	current = n; args = a; _background(); _build_nav()
+	current = n; args = a; OS.low_processor_usage_mode = n != "play"; Engine.max_fps = 60 if n != "play" or Save.data.settings.lite else 0; _background(); _build_nav()  # menus only redraw when something moves
 	screen = SCREENS[n].new(); screen.main = self; screen.args = a; _body.add_child(screen)
 	_insets.call_deferred(); create_tween().tween_property(_body, "modulate:a", 1.0, 0.14); _busy = false
 func reload() -> void: show_screen(current, args)
@@ -62,7 +62,9 @@ func _build_nav() -> void:
 		UI.add(c, [UI.icon(t[1], 25, Color("6fb4ff") if on else Color("9a95d0")), UI.label(tr(t[0]), 11, 700 if on else 500, Color.WHITE if on else Color("a9a4de"), true)])
 		r.add_child(UI.grow(UI.inside(UI.button("", func(): if current != t[0]: show_screen(t[0]), {"style": "plain", "h": 58, "r": 14}), c)))
 
-func play(job: Dictionary) -> void: show_screen("play", job)
+func play(job: Dictionary) -> void:
+	if not Save.data.seen_help and int(Save.data.stats.plays) == 0: Help.open(self, tr("start"), func(): play(job))
+	else: show_screen("play", job)
 
 func dialog(content: Control, dismiss := true) -> void:
 	close_dialog(); _dialog = Control.new(); _dialog.set_anchors_preset(PRESET_FULL_RECT); add_child(_dialog)

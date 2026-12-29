@@ -6,7 +6,7 @@ func _ready() -> void:
 	var job: Dictionary = args.job; var r: Run = args.run; var o: Dictionary = args.out
 	horizontal_scroll_mode = SCROLL_MODE_DISABLED; vertical_scroll_mode = SCROLL_MODE_SHOW_NEVER
 	var page := UI.col(12); page.alignment = BoxContainer.ALIGNMENT_CENTER; page.size_flags_horizontal = SIZE_EXPAND_FILL; page.size_flags_vertical = SIZE_EXPAND_FILL; add_child(page)
-	page.add_child(UI.label("%s • %s" % [tr(job.song), tr(job.difficulty)], 16, 600, Color.WHITE, true))
+	page.add_child(UI.label(tr("marathon") if r.marathon() else "%s • %s" % [tr(job.song), tr(job.difficulty)], 16, 600, Color.WHITE, true))
 	var st := UI.row(0); st.layout_direction = LAYOUT_DIRECTION_LTR; st.alignment = BoxContainer.ALIGNMENT_CENTER; page.add_child(st)
 	for i in 5:
 		var big: int = [52, 66, 88, 66, 52][i]; var s := UI.icon("star", big, UI.GOLD if i < o.stars else Color(1, 1, 1, 0.16)); s.size_flags_vertical = SIZE_SHRINK_BEGIN if i == 2 else SIZE_SHRINK_CENTER if i in [1, 3] else SIZE_SHRINK_END; st.add_child(s)
@@ -16,7 +16,7 @@ func _ready() -> void:
 	var msg := ""; var hot := true
 	if o.level_up: msg = tr("level_up") % Game.player().level
 	elif o.challenge_done: msg = tr("challenge_done")
-	elif not o.won: msg = tr("one_star_tip"); hot = false
+	elif not o.won: msg = tr("marathon_tip" if r.marathon() else "one_star_tip"); hot = false
 	elif o.record: msg = tr("new_best") % UI.num(o.gap) if o.gap < o.score else tr("first_best")
 	if msg != "":
 		var c := UI.card(UI.GOLD if hot else UI.CARD2, 12, Vector2(14, 7)); c.size_flags_horizontal = SIZE_SHRINK_CENTER; c.add_child(UI.label(msg, 14, 700, Color("2a1a00") if hot else Color.WHITE, true)); page.add_child(c)
@@ -24,20 +24,28 @@ func _ready() -> void:
 	var graph := RunGraph.new(); graph.run = r; graph.custom_minimum_size.y = 46; var counts := UI.row(0); var k := 0
 	for t in [["perfect", Color("6fc4ff")], ["great", Color("b99bff")], ["good", Color("d6d3f5")]]:
 		counts.add_child(UI.grow(UI.add(UI.col(0), [UI.number(str(r.counts()[k]), 22, 800, t[1]), UI.label(tr(t[0]), 13, 500, UI.MUTE, true)]))); k += 1
-	var card := UI.card(UI.CARD, 22, Vector2(18, 15)); card.add_child(UI.add(UI.col(12), [UI.add(UI.row(), [UI.fit(UI.label(tr("laps_done") % (r.lap + 1), 14, 600)), UI.label(tr("accuracy"), 14, 500, UI.MUTE), UI.number("%.1f%%" % (r.accuracy() * 100), 14)]), graph, counts])); page.add_child(UI.pad(card))
+	var card := UI.card(UI.CARD, 22, Vector2(18, 15)); card.add_child(UI.add(UI.col(12), [UI.add(UI.row(), [UI.fit(UI.label(tr("songs_done" if r.marathon() else "laps_done") % (r.songs_done() if r.marathon() else r.lap + 1), 14, 600)), UI.label(tr("accuracy"), 14, 500, UI.MUTE), UI.number("%.1f%%" % (r.accuracy() * 100), 14)]), graph, counts])); page.add_child(UI.pad(card))
 	var trio := UI.row(12)
 	for x in [["+%d" % o.xp, "xp", Color("6fc4ff")], ["+%d" % o.coins, "coins", UI.GOLD], [str(r.best_combo()), "best_combo", Color.WHITE]]:
 		var c := UI.card(UI.CARD, 20, Vector2(4, 11)); c.add_child(UI.add(UI.col(0), [UI.number(x[0], 21, 800, x[2]), UI.label(tr(x[1]), 13, 500, UI.MUTE, true)])); trio.add_child(UI.grow(c))
 	page.add_child(UI.pad(trio))
+	if o.gold > 0: page.add_child(UI.add(_center(), [UI.icon("coin", 20), UI.label(tr("gold_tiles") % o.gold, 14, 600, UI.GOLD)]))
+	if o.stars >= 3 and not Save.data.settings.lite: _confetti()
 	if Ads.offered() and o.coins > 0:
 		var dbl := UI.ad_button(tr("double_coins") % o.coins, func(): Game.add_coins(o.coins); Sound.play("win"); page.find_child("double", true, false).hide(), {"h": 50, "size": 15, "r": 17, "style": Color("3a1fb8")}); var box := UI.pad(dbl); box.name = "double"; page.add_child(box)
-	var again := func(): main.play(job)
+	var again := func(): main.play(Game.marathon_job() if job.mode == "marathon" else job)
 	var nxt: Dictionary = Library.level_after(job.id) if job.mode == "level" else {}
 	var foot := UI.col(10); page.add_child(UI.pad(foot))
-	var where: String = {"level": "tour", "free": "songs", "challenge": "home"}[job.mode]; var back := UI.button(tr({"tour": "tour", "songs": "back_to_songs", "home": "back_home"}[where]), func(): main.show_screen(where, {"follow": true}), {"style": "soft", "size": 15})
+	var where: String = {"level": "tour", "free": "songs", "challenge": "home", "festival": "home", "marathon": "home"}[job.mode]; var back := UI.button(tr({"tour": "tour", "songs": "back_to_songs", "home": "back_home"}[where]), func(): main.show_screen(where, {"follow": true}), {"style": "soft", "size": 15})
 	if not nxt.is_empty() and Game.level_open(nxt) and o.stars > 0:
 		foot.add_child(UI.button(tr("next_level"), func(): main.play(preload("res://src/ui/home.gd").job(nxt)), {"h": 64, "size": 21, "icon": "play", "r": 22})); foot.add_child(UI.add(UI.row(10), [UI.grow(UI.button(tr("restart"), again, {"style": "soft", "icon": "redo", "size": 15})), UI.grow(back)]))
 	else: foot.add_child(UI.button(tr("restart"), again, {"h": 64, "size": 21, "icon": "redo", "r": 22})); foot.add_child(back)
+
+func _confetti() -> void:
+	var p := CPUParticles2D.new(); var im := Image.create_empty(8, 14, false, Image.FORMAT_RGBA8); im.fill(Color.WHITE); p.texture = ImageTexture.create_from_image(im); p.position = Vector2(main.size.x / 2, -20); p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE; p.emission_rect_extents = Vector2(main.size.x / 2, 6)
+	p.one_shot = true; p.amount = 90; p.lifetime = 3.4; p.explosiveness = 0.55; p.direction = Vector2.DOWN; p.spread = 30; p.gravity = Vector2(0, 190); p.initial_velocity_min = 60; p.initial_velocity_max = 260; p.angle_max = 360; p.angular_velocity_min = -260; p.angular_velocity_max = 260; p.scale_amount_min = 0.6; p.scale_amount_max = 1.2
+	var g := Gradient.new(); g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT; g.offsets = PackedFloat32Array([0, 0.25, 0.5, 0.75]); g.colors = PackedColorArray([UI.GOLD, Color("ff5c93"), Color("4fb4ff"), Color("a86bff")]); p.color_initial_ramp = g
+	main.add_child(p); p.emitting = true; p.finished.connect(p.queue_free); tree_exiting.connect(func(): if is_instance_valid(p): p.queue_free())
 
 static func _center() -> HBoxContainer:
 	var b := UI.row(6); b.alignment = BoxContainer.ALIGNMENT_CENTER; b.layout_direction = Control.LAYOUT_DIRECTION_LTR; return b

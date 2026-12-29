@@ -21,12 +21,13 @@ func _ready() -> void:
 		bot.size = Vector2(w, w * 1.125); bot.position = Vector2(area.size.x / 2 - w / 2, feet - area.global_position.y - w * 1.125 * 0.955)
 	area.resized.connect(place); place.call_deferred()
 	var side := UI.row(0); side.set_anchors_preset(PRESET_TOP_WIDE); side.offset_left = 14; side.offset_right = -14; side.offset_top = 16; area.add_child(side)
-	UI.add(side, [UI.add(UI.col(8), [_challenge("daily", "cal", Color("5fb0ff")), _missions_chip()]), UI.gap(), _challenge("weekly", "cup", UI.GOLD)]); side.get_child(2).size_flags_vertical = SIZE_SHRINK_BEGIN
+	UI.add(side, [UI.add(UI.col(8), [_challenge("daily", "cal", Color("5fb0ff")), _missions_chip()]), UI.gap(), UI.add(UI.col(8), [_festival_chip(), _challenge("weekly", "cup", UI.GOLD)])])
 	var l := Game.current_level()
 	var b := UI.button("", func(): main.play(job(l)), {"h": 84, "r": 24})
 	var words := UI.add(UI.col(0), [UI.label(tr("play_now"), 27, 800), UI.label(tr("next_up") % tr(l.song), 13, 500, Color("e6e4ff"))]); words.alignment = ALIGNMENT_CENTER
 	var r := UI.add(UI.row(14), [UI.icon("play", 32), words]); r.alignment = ALIGNMENT_CENTER; r.set_anchors_preset(PRESET_FULL_RECT); b.add_child(r)
-	add_child(UI.pad(b, 24)); add_child(UI.gap(18)); _tick()
+	var long := UI.inside(UI.button("", _open_marathon, {"style": Color("1b1550"), "h": 84, "w": 88, "r": 24}), UI.add(UI.col(3), [UI.icon("marathon", 34, UI.GOLD), UI.label(tr("marathon"), 12, 700, Color.WHITE, true)]), 4, 12)
+	add_child(UI.pad(UI.add(UI.row(10), [UI.grow(b), long]), 20)); add_child(UI.gap(18)); _tick()
 
 static func job(l: Dictionary) -> Dictionary:
 	var j := l.duplicate(); j.mode = "level"; return j
@@ -38,6 +39,16 @@ func _challenge(kind: String, ic: String, c: Color) -> Button:
 	if done: t.text = tr("done"); t.text_direction = Control.TEXT_DIRECTION_AUTO
 	else: _timers.append([t, int(ch.ends)])
 	return UI.inside(UI.button("", func(): _open(ch), {"style": Color(0.106, 0.082, 0.314, 0.93), "w": 92, "h": 96}), v, 6, 11)
+
+func _festival_chip() -> Button:
+	var f := Library.festival(); var got := Game.festival_stars(f.id); var hot: bool = got >= Library.FESTIVAL_GOAL and not Game.festival_state(f.id).claimed
+	var t := UI.number("", 12, 600, Color("ffd875")); t.custom_minimum_size.y = 17; _timers.append([t, int(f.ends)])
+	return UI.inside(UI.button("", func(): Festival.open(main), {"style": Color("3a1fb8") if hot else Color(0.106, 0.082, 0.314, 0.93), "w": 92, "h": 86}), UI.add(UI.col(3), [UI.icon("festival", 28, Color("ff7ab0")), UI.label(tr("festival"), 12, 700, Color.WHITE, true), t]), 6, 10)
+
+func _open_marathon() -> void:
+	var m: Dictionary = Save.data.marathon; var v := UI.col(14); UI.add(v, [UI.icon("marathon", 64, UI.GOLD), UI.label(tr("marathon"), 24, 800, Color.WHITE, true), UI.wrap(UI.label(tr("marathon_help"), 15, 500, Color("d6d3f5"), true))]); v.get_child(0).size_flags_horizontal = SIZE_SHRINK_CENTER
+	if int(m.songs) > 0: v.add_child(UI.label(tr("marathon_best") % [int(m.songs), UI.num(int(m.score))], 15, 700, UI.SKY, true))
+	v.add_child(UI.button(tr("start"), func(): main.close_dialog(); main.play(Game.marathon_job()), {"icon": "play", "size": 20, "h": 60})); main.dialog(v)
 
 func _missions_chip() -> Button:
 	var day := Game.today(); var hot := Missions.waiting(day); var n := UI.number("%d/3" % Missions.done_count(day), 13, 700, UI.GOLD if hot else UI.SKY)

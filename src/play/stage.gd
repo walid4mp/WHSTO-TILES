@@ -7,6 +7,7 @@ const HALF := 0.95
 const ASPECT := 390.0 / 844.0
 const FAR := 62.0
 const POOL := 48
+const GOLD := ["ff9d00", "fff3a0"]
 var speed := 12.0
 var wide := false   ## helper: tiles are drawn wider and take touches past their edge
 var fever := 0.0
@@ -46,7 +47,7 @@ func _ready() -> void:
 	for i in POOL:
 		var m := MeshInstance3D.new(); var mat := ShaderMaterial.new(); mat.shader = preload("res://src/shaders/tile.gdshader")
 		m.mesh = ArrayMesh.new(); m.material_override = mat; m.visible = false; m.custom_aabb = AABB(Vector3(-2, -1, -80), Vector3(4, 2, 160)); add_child(m); _tiles.append(m); _free.append(i)
-	_build_fx(); get_viewport().size_changed.connect(_fit); _fit()
+	get_viewport().scaling_3d_scale = 0.7 if Save.data.settings.lite else 1.0; _build_fx(); get_viewport().size_changed.connect(_fit); _fit()
 
 func _fit() -> void:
 	var r := get_viewport().get_visible_rect().size
@@ -88,6 +89,7 @@ func lane_pos(screen: Vector2) -> float:
 func press(l: int) -> void: _press[l] = 1.0
 func hit(l: int, r: int) -> void:
 	_burst[l] = 1.0 if r == Rules.PERFECT else 0.6
+	if Save.data.settings.lite: return
 	var p := _fx[_fi]; _fi = (_fi + 1) % _fx.size(); p.position = Vector3((l - 1.5) * LANE, 0.3, 0); p.restart()
 
 func render(r: Round, now: float, beat: float, dt: float) -> void:
@@ -119,7 +121,7 @@ func _place(r: Round, i: int, now: float) -> void:
 	if not _of.has(i):
 		if _free.is_empty(): return
 		_of[i] = _free.pop_back()
-		var c: Array = _colors[(r.lane[i] + int(r.hold[i] > 0)) % 2]; var mt: ShaderMaterial = _tiles[_of[i]].material_override
+		var c: Array = GOLD if r.gold[i] else _colors[(r.lane[i] + int(r.hold[i] > 0)) % 2]; var mt: ShaderMaterial = _tiles[_of[i]].material_override
 		mt.set_shader_parameter("deep", col(c[0])); mt.set_shader_parameter("light", col(c[1])); mt.set_shader_parameter("fade", 1.0)
 	var m := _tiles[_of[i]]; var z := z_of(r, i, now); var half: float = HALF + r.hold[i] * speed * 0.5
 	var mat: ShaderMaterial = m.material_override
@@ -128,7 +130,7 @@ func _place(r: Round, i: int, now: float) -> void:
 		mat.set_shader_parameter("lit", 0.6)
 	else:
 		if absf(_halves.get(i, 0.0) - half) > 0.004: _shape(m, half); _halves[i] = half  # also follows speed changes
-		mat.set_shader_parameter("lit", 0.0 if r.results[i] != Rules.MISS else 0.9)
+		mat.set_shader_parameter("lit", 0.9 if r.results[i] == Rules.MISS else 0.28 + 0.2 * sin(now * 9.0) if r.gold[i] else 0.0)
 	if r.results[i] == Rules.MISS: mat.set_shader_parameter("fade", 1.0)
 	else: mat.set_shader_parameter("fade", smoothstep(FAR, FAR - 10.0, -z))
 	m.position = Vector3((r.lane[i] - 1.5) * LANE, 0.0, z + HALF - half); m.scale.x = 1.1 if wide else 1.0; m.visible = true

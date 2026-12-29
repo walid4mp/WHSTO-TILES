@@ -46,3 +46,14 @@ func challenge(kind: String, unix := Time.get_unix_time_from_system()) -> Dictio
 	var s: Dictionary = songs[h % songs.size()]
 	return {"id": "%s_%d" % [kind, n], "kind": kind, "song": s.id, "difficulty": ["advanced", "expert"][(h / 97) % 2] if weekly else ["beginner", "medium", "medium"][(h / 97) % 3],
 		"speed": 1.1 if weekly else 1.0, "mirror": (h / 7) % 2 == 1, "coins": 600 if weekly else 150, "ends": (n + 1) * span - shift}
+
+
+const FESTIVAL_SECONDS := 259200
+const THEMES := ["hype", "oriental", "electro", "classical", "rhythm", "piano"]
+const FESTIVAL_GOAL := 15  ## stars out of 25 that open the festival chest
+## Five special stages around one kind of music, renewed every three days. Locked songs are playable here.
+func festival(unix := Time.get_unix_time_from_system()) -> Dictionary:
+	var n := int(unix) / FESTIVAL_SECONDS; var theme: String = THEMES[n % THEMES.size()]; var own := songs.filter(func(s): return s.genre == theme); var from := absi(hash("festival:%d" % n)) % own.size(); var out := []
+	for i in 5:
+		out.append({"id": "festival_%d_%d" % [n, i], "mode": "festival", "festival": "festival_%d" % n, "stage": i, "song": own[(from + i) % own.size()].id, "difficulty": ["beginner", "medium", "medium", "advanced", "expert"][i], "speed": [1.0, 1.0, 1.05, 1.1, 1.1][i], "mirror": i % 2 == 1, "coins": 60 + 20 * i})
+	return {"id": "festival_%d" % n, "theme": theme, "stages": out, "ends": (n + 1) * FESTIVAL_SECONDS}

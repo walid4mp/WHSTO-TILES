@@ -12,6 +12,7 @@ var lane := PackedInt32Array()
 var hold := PackedFloat64Array()
 var state := PackedByteArray()
 var results := PackedByteArray()
+var gold := PackedByteArray()  ## 1 = a golden tile, worth coins
 var counts := [0, 0, 0, 0]
 var combo := 0
 var best_combo := 0
@@ -36,7 +37,18 @@ func _init(notes: Array, mirror := false, speed := 1.0, start_combo := 0) -> voi
 		t.append(n[0]); lane.append(3 - int(n[1]) if mirror else int(n[1])); hold.append(n[2])
 		c += 1
 		raw_max += (100.0 + Rules.hold_points(n[2])) * Rules.multiplier(c)
-	state.resize(t.size()); results.resize(t.size()); results.fill(255)
+	state.resize(t.size()); results.resize(t.size()); results.fill(255); gold.resize(t.size())
+
+## Spreads the golden tiles evenly over the lap; long tiles are never golden.
+func mark_gold(n: int) -> void:
+	for k in n:
+		var i := int((k + 0.5) * size() / n)
+		while i < size() and (hold[i] > 0.0 or gold[i]): i += 1
+		if i < size(): gold[i] = 1
+func gold_hit() -> int:
+	var n := 0
+	for i in size(): if gold[i] and results[i] < Rules.MISS: n += 1
+	return n
 
 func size() -> int: return t.size()
 func finished() -> bool: return counts[0] + counts[1] + counts[2] + counts[3] == size() and _holding.max() == -1

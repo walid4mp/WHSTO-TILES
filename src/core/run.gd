@@ -14,17 +14,23 @@ func _init(j: Dictionary) -> void: job = j
 static func difficulty_at(base: String, n: int) -> String: return Rules.DIFFICULTIES[mini(3, Rules.DIFFICULTIES.find(base) + n)]
 ## One semitone up per lap, so the music stays in tune while it speeds up.
 static func rate_at(n: int) -> float: return pow(2.0, mini(n, 8) / 12.0)
-func difficulty() -> String: return difficulty_at(job.difficulty, lap)
-func rate() -> float: return rate_at(lap)
+## A marathon plays another song each lap, so it gets harder at half the pace.
+func marathon() -> bool: return job.mode == "marathon"
+func song() -> String: return job.playlist[lap % job.playlist.size()] if marathon() else job.song
+func step() -> int: return lap / 2 if marathon() else lap
+func difficulty() -> String: return difficulty_at(job.difficulty, step())
+func rate() -> float: return rate_at(step())
+func songs_done() -> int: return floori(progress() + 0.0001)
 func now() -> Round: return laps[lap]
 
 func next_lap() -> Round:
 	lap += 1; var combo := laps[-1].combo if lap > 0 else 0
-	laps.append(Round.new(Library.chart(job.song, difficulty()), bool(job.mirror) != (lap % 2 == 1), rate(), combo)); return laps[-1]
+	laps.append(Round.new(Library.chart(song(), difficulty()), bool(job.mirror) != (lap % 2 == 1), rate(), combo)); laps[-1].mark_gold(Rules.GOLD_TILES); return laps[-1]
 
 func progress() -> float: return lap + now().progress()  ## 1.5 = halfway through the second lap
-func stars() -> int: return Rules.stars(progress())
-func crowns() -> int: return maxi(0, floori(progress() + 0.0001) - 2)
+func stars() -> int: return mini(5, songs_done()) if marathon() else Rules.stars(progress())
+func crowns() -> int: return maxi(0, songs_done() - (5 if marathon() else 2))
+func gold() -> int: return laps.reduce(func(a, r): return a + r.gold_hit(), 0)
 func can_continue() -> bool: return now().failed and continues < CONTINUES
 func revive() -> float: continues += 1; return now().revive()
 
