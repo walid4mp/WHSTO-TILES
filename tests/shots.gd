@@ -10,7 +10,8 @@ func _ready() -> void:
 	if part == "2": await more(main, out, j); get_tree().quit(); return
 	if part in ["4", "5"]: await stages(main, out, j, part); get_tree().quit(); return
 	if part == "7": await fun(main, out); get_tree().quit(); return
-	if part in ["8", "9"]: await stages(main, out, j, part); get_tree().quit(); return
+	if part == "a": await library(main, out); get_tree().quit(); return
+	if part in ["8", "9", "b", "c"]: await stages(main, out, j, part); get_tree().quit(); return
 	if part == "6": await rivals(main, out); get_tree().quit(); return
 	if part == "3": await extras(main, out); get_tree().quit(); return
 	main.play(j); await wait(0.4); var pl: Control = main.screen; pl.bot = true; pl.clock.player.seek(38.0)
@@ -27,7 +28,7 @@ func more(main: Control, out: String, j: Dictionary) -> void:
 	main.show_screen("home"); await wait(0.5); main.screen._open_missions(); await wait(0.4); await snap(out + "/missions.png"); main.close_dialog()
 	await stages(main, out, j, "2")
 func stages(main: Control, out: String, j: Dictionary, part: String) -> void:
-	for t in ["stage_sunset", "stage_sahara", "stage_space"] if part == "2" else ["stage_neon", "stage_ocean", "stage_aurora", "stage_volcano"] if part == "4" else ["stage_sakura", "stage_timgad", "stage_football", "stage_funfair"] if part == "8" else ["stage_fireworks", "stage_dragon", "stage_ice", "stage_island"] if part == "9" else ["stage_candy", "stage_casbah", "stage_jungle", "stage_cyber"]:
+	for t in ["stage_sunset", "stage_sahara", "stage_space"] if part == "2" else ["stage_neon", "stage_ocean", "stage_aurora", "stage_volcano"] if part == "4" else ["stage_pirate", "stage_haunted", "stage_disco", "stage_opera"] if part == "b" else ["stage_algiers", "stage_giza", "stage_moonbase", "stage_clouds"] if part == "c" else ["stage_sakura", "stage_timgad", "stage_football", "stage_funfair"] if part == "8" else ["stage_fireworks", "stage_dragon", "stage_ice", "stage_island"] if part == "9" else ["stage_candy", "stage_casbah", "stage_jungle", "stage_cyber"]:
 		Save.data.owned.append(t); Save.data.equipped.stage = t; main.play(j.merged({"song": "kalinka", "difficulty": "expert"}, true)); await wait(0.4); var q: Control = main.screen; q.bot = true; await wait(5.0); if t == "stage_sahara": for l in 4: q.round_.slip(l, q.clock.now())
 		q.round_.combo = 60; await wait(0.3 if t == "stage_sahara" else 0.7); await snap(out + "/%s.png" % t); q.bot = false; q.pause(); q._leave(); await wait(0.5)
 func rivals(main: Control, out: String) -> void:
@@ -37,6 +38,11 @@ func rivals(main: Control, out: String) -> void:
 	main.play({"mode": "duel", "id": "", "song": "stadium", "difficulty": "advanced", "speed": 1.0, "mirror": false, "coins": 0, "skill": 0.6, "seed": 3}); await wait(0.4); var p: Control = main.screen; p.bot = true; var i: int = range(p.round_.size()).filter(func(k): return p.round_.swipe[k] != 0)[1]
 	for k in i - 2: p.round_.advance(p.round_.t[k] - 0.01); p.round_.tap(p.round_.lane[k], p.round_.t[k]); p.round_.swipe_to(p.round_.lane[k], p.round_.swipe[k])
 	p.clock.player.seek(p.round_.t[i] - 1.1); await wait(0.5); await snap(out + "/duel_play.png"); play(p.round_, 1.0); p._end = 0.0; await wait(2.0); await snap(out + "/duel_end.png")
+func library(main: Control, out: String) -> void:
+	var Songs := preload("res://src/ui/songs.gd"); Songs.picked = "algiers_sun"; main.show_screen("songs"); await wait(0.7); await snap(out + "/songs2.png"); main.screen._practice(Library.song("algiers_sun")); await wait(0.4); await snap(out + "/practice.png"); main.close_dialog()
+	Songs.listing = true; Songs.order = "newest"; main.reload(); await wait(0.6); await snap(out + "/list.png"); Songs.words = "نور"; Songs.words = "ليالي"; main.reload(); await wait(0.6); await snap(out + "/search.png"); Songs.listing = false; Songs.words = ""
+	preload("res://src/ui/shop.gd").tab = "stage"; Save.data.settings.shuffle = true; main.show_screen("shop"); await wait(0.7); await snap(out + "/shuffle.png")
+	main.play({"mode": "practice", "id": "", "song": "sax_nights", "difficulty": "medium", "speed": 1.0, "mirror": false, "coins": 0, "rate": 0.8}); await wait(7.5); await snap(out + "/practice_play.png"); main.screen._end = 0.0; await wait(1.0); await snap(out + "/practice_end.png")
 func fun(main: Control, out: String) -> void:
 	main.screen._open_party(); await wait(0.4); await snap(out + "/party.png"); main.close_dialog(); main.show_screen("shop"); await wait(0.6); await snap(out + "/shop_wheel.png"); WheelView.open(main); await wait(0.4); await snap(out + "/wheel.png"); var bs := main.find_children("*", "Button", true, false).filter(func(b): return b.is_visible_in_tree()); bs[-2].pressed.emit(); await wait(3.8); await snap(out + "/wheel_won.png"); main.close_dialog()
 	for name in ["ghost", "wave", "turbo", "tilt", "fog"]:

@@ -122,7 +122,34 @@ def steel(m, d, v):
     n = int(max(d, .45) * SR); t = np.arange(n) / SR; f = hz(m)
     y = np.sin(2 * np.pi * f * t + .5 * np.exp(-t * 25) * np.sin(2 * np.pi * f * 3.98 * t)) + .55 * np.sin(2 * np.pi * f * 2.003 * t + 1) * np.exp(-t * 3) + .25 * np.sin(2 * np.pi * f * 3.01 * t) * np.exp(-t * 7)
     return y * np.exp(-t * 4.2) * env(n, .002, 1, 1, .05) * v * .6
-VOICE = dict(vox=vox, guitar=guitar, accordion=accordion, steel=steel, chip=chip, mizmar=mizmar, lead=lead, brass=brass, cow=cow, piano=piano, pluck=pluck, oud=oud, bell=bell, ney=ney, marimba=marimba)
+def strings(m, d, v):
+    """A small string section: many bows, none quite in tune, swelling into the note."""
+    n = int((d + .12) * SR); t = np.arange(n) / SR; f = hz(m); vib = .0035 * np.sin(2 * np.pi * 5.8 * t) * np.clip((t - .12) / .2, 0, 1)
+    y = sum(saw(f * q, n, q * 7 % 1) for q in (.994, .998, 1, 1.003, 1.007)) * .22 + .3 * saw(f * 2.001, n, .3) * (1 + 40 * vib)
+    return filt(filt(y, 5200), 160, 'high') * env(n, .035, .3, .88, .11) * v * .62
+def sax(m, d, v):
+    n = int((d + .05) * SR); t = np.arange(n) / SR; f = hz(m); ph = f * (t - .012 * np.exp(-t * 26) - .0045 * np.clip((t - .2) / .2, 0, 1) * np.cos(2 * np.pi * 5.2 * t) / 5.2)
+    form = lambda q: 1 / (1 + (q / 1500) ** 2) + .55 * np.exp(-((q - 1350) / 420) ** 2) + .25 * np.exp(-((q - 2900) / 600) ** 2)
+    y = sum(form(k * f) * np.sin(2 * np.pi * k * ph + .6 * k) * (1.15 if k % 2 else .8) for k in range(1, 20) if k * f < 9000)
+    y = np.tanh(y * 1.1) + filt(np.random.randn(n), 2600) * .05 * (np.exp(-t * 18) + .25); return y * env(n, .012, .2, .82, .05) * v * .5
+def organ(m, d, v):
+    n = int((d + .04) * SR); t = np.arange(n) / SR; f = hz(m); y = sum(a * np.sin(2 * np.pi * f * k * t + .25 * np.sin(2 * np.pi * 6.4 * t + k)) for k, a in ((.5, .6), (1, 1), (1.5, .35), (2, .7), (3, .4), (4, .4), (6, .18), (8, .2)) if f * k < 12000)
+    return (y + np.random.randn(n) * .25 * np.exp(-t * 300)) * env(n, .004, .1, .95, .035) * v * .27
+def kalimba(m, d, v):
+    n = int(max(d, .7) * SR); t = np.arange(n) / SR; f = hz(m)
+    y = np.sin(2 * np.pi * f * t) * np.exp(-t * 4.5) + .3 * np.sin(2 * np.pi * f * 2 * t) * np.exp(-t * 7) + .35 * np.sin(2 * np.pi * min(f * 5.4, 9000) * t) * np.exp(-t * 28) + .12 * np.random.randn(n) * np.exp(-t * 220)
+    return y * env(n, .001, 1, 1, .08) * v * .85
+def mandole(m, d, v):
+    """Doubled metal strings; long notes are picked again and again, as in chaabi."""
+    n = int((d + .15) * SR); y = np.zeros(n); f = hz(m); step = .115 if d > .4 else d + 1; at = 0.
+    while at < d - .05 or at == 0:
+        k = int(at * SR); q = np.arange(n - k) / SR; y[k:] += (1 if at == 0 else .62) * sum(np.sin(2 * np.pi * f * h * s * q + h) * np.exp(-q * (3.5 + h * 1.6)) / h ** .85 for s in (1, 1.004) for h in range(1, 13) if f * h < 10000) * .5; at += step
+    return np.tanh(y * .9) * env(n, .001, 1, 1, .1) * v * .75
+def gasba(m, d, v):
+    """The breathy reed flute of the Aures."""
+    n = int((d + .06) * SR); t = np.arange(n) / SR; f = hz(m); ph = f * (t - .02 * np.exp(-t * 22) - .008 * np.cos(2 * np.pi * 6.2 * t) / 6.2); y = np.sin(2 * np.pi * ph) + .55 * np.sin(4 * np.pi * ph) + .4 * np.sin(6 * np.pi * ph) + .15 * np.sin(8 * np.pi * ph)
+    air = filt(filt(np.random.randn(n), 5200), 900, 'high'); return (np.tanh(y * .9) + air * (.22 + .3 * np.exp(-t * 14))) * env(n, .02, .2, .86, .05) * v * .52
+VOICE = dict(strings=strings, sax=sax, organ=organ, kalimba=kalimba, mandole=mandole, gasba=gasba, vox=vox, guitar=guitar, accordion=accordion, steel=steel, chip=chip, mizmar=mizmar, lead=lead, brass=brass, cow=cow, piano=piano, pluck=pluck, oud=oud, bell=bell, ney=ney, marimba=marimba)
 
 def kick():
     t = np.arange(int(.32 * SR)) / SR
@@ -327,6 +354,24 @@ CU_1 = 'G4 G4 G4 C5:3 E5:2 G4 G4 G4 C5:3 E5:2 '
 CU_2 = 'G4 G4 G4 B4:3 D5:2 G4 G4 G4 B4:3 D5:2 '
 CU_A = CU_1 + 'r:3 C5:2 C5 B4 B4 A4 A4:2 G4:5 ' + CU_2 + 'r:3 G5:2 A5 G5 F5 E5 D5:2 C5:5 '
 CU_B = 'G4 G4 G4 C5:2 C5:2 E5 E5 E5 E5 G5:4 r G5 A5 G5 F5:2 E5:2 F5 E5 D5 C5 D5:4 r G4 G4 G4 B4:2 B4:2 D5 D5 D5 D5 F5:4 r G5 A5 G5 F5:2 E5:2 D5:2 B4:2 C5:4 r '  # own middle part
+EN_1 = 'E5 C6:2 E5 C6:2 E5 C6:6 '
+EN_A = 'D5 D#5 ' + EN_1 + 'C6 D6 D#6 E6 C6 D6 E6:2 B5 D6:2 C6:6 D5 D#5 ' + EN_1 + 'r A5 G5 F#5 A5 C6 E6:2 D6 C6 A5 D6:6 D5 D#5 ' + EN_1 + 'C6 D6 D#6 E6 C6 D6 E6:2 B5 D6:2 C6:6 C6 D6 E6 C6 D6 E6:2 C6 D6 C6 E6 C6 D6 E6:2 C6 D6 C6 E6 C6 D6 E6:2 B5 D6:2 C6:4 r:2 '
+EN_B = 'G5 G5 A5:2 G5 E5:2 C5:3 F5 A5 C6:2 A5 F5:2 A5 G5 E5 C5:2 E5 G5:2 E5 D5 F5 G5:2 F5 D5:2 B4 A5:2 G5 E5:2 C5:3 F5 A5 C6:2 A5 F5:2 A5 G5 B5 D6:2 B5 G5:2 B5 C6:4 r:2 '  # own answer
+CB_1 = 'C5:2 B4 C5 A4:2 '
+CB_B = 'E5:2 E5 E5 D5 C5 B4:2 D5 D5 C5 B4 A4:2 C5 C5 B4 A4 G4:2 B4 B4 A4 G4 ' * 2  # own middle part
+CB_C = 'E4 F#4 G#4 A4 B4 C5 D5:2 C5 B4 A4:2 ' * 2 + up(CB_1) * 4
+DS_V = 'A4:2 A4 A4 A4:2 A4 A4 A4:2 D4:2 F4:2 A4:2 G4:2 G4 G4 G4:2 G4 G4 G4:2 C4:2 E4:2 G4:2 A4:2 A4 A4 A4:2 A4 A4 A4:2 B4:2 C5:2 D5:2 C5:2 A4:2 G4:2 E4:2 D4:4 D4:4 '
+DS_C = 'A4:4 A4:4 A4:2 D4:2 F4:2 A4:2 G4:4 G4:4 G4:2 C4:2 E4:2 G4:2 A4:4 A4:4 A4:2 B4:2 C5:2 D5:2 C5:2 A4:2 G4:2 E4:2 D4:4 D4:4 '
+SM_P = 'C4:2 E4:2 F4:2 '
+SM_A = SM_P + 'G4:8 r:2 ' + SM_P + 'G4:8 r:2 ' + SM_P + 'G4:4 E4:4 C4:4 E4:4 D4:8 r:2 E4:2 E4:2 D4:2 C4:6 C4:2 E4:4 G4:4 G4:2 F4:6 r:4 E4:2 F4:2 G4:4 E4:4 C4:4 D4:4 C4:8 r:2 '
+TW_1 = 'C5:2 C5:2 G5:2 G5:2 A5:2 A5:2 G5:4 F5:2 F5:2 E5:2 E5:2 D5:2 D5:2 C5:4 '
+TW_A = TW_1 + 'G5:2 G5:2 F5:2 F5:2 E5:2 E5:2 D5:4 ' * 2 + TW_1
+TW_2 = 'C5 E5 G5 E5 C5 E5 G5 E5 F5 A5 C6 A5 G5 E5 C5 E5 F5 A5 F5 D5 E5 G5 E5 C5 D5 F5 B4 D5 C5:4 '
+TW_V = TW_2 + 'G5 E5 C5 E5 F5 D5 B4 D5 E5 C5 G4 C5 D5 B4 G4 B4 ' * 2 + TW_2  # own variation
+TW_H = 'C C F C F C G C C G C G C G C G C C F C F C G C'
+TF_T = 'A5 G5 A5:6 G5 F5 E5 D5 C#5:4 D5:8 A4 G4 A4:6 E4:2 F4:2 C#4:2 D4:10 A4 B4 C#5 D5 E5 F5 G5 A5:8 r '
+TF_S = 'A4 G4 A4 F4 A4 E4 A4 D4 A4 C#4 A4 D4 A4 E4 A4 F4 D5 A4 F5 A4 E5 A4 D5 A4 C#5 A4 D5 A4 E5 A4 C#5 A4 F4 C5 A4 C5 F5 C5 A4 C5 E5 C5 G4 C5 E5 G5 E5 C5 A5 F5 D5 F5 A5 F5 D5 F5 G5 E5 C#5 E5 A4 C#5 E5 G5 '  # after the fugue's first bar this is our own
+SF_A = 'D4:4 D4:2 A4:2 A4:2 A4:2 E4:3 F4 E4:2 D4:6 r:2 A4:2 C5:2 D5:4 C5:2 A4:2 B4:2 G4:2 A4:4 D5:2 D5:2 D5:2 D5:2 C5:4 A4:2 A4:2 G4:2 F4:2 E4:2 C4:4 D4:4 A4:2 G4:4 F4:2 E4:2 D4:2 C4:2 D4:6 '
 MR = {'dum': [0, 7, 10], 'tek': [3, 4, 12, 14]}; DNB = {'kick': [0, 10], 'snare': [4, 12]}
 CF = lambda **k: dict(hype=1, unit=k.pop('u'), bar=k.pop('bar', 8), beat=k.get('pulse', 2), lh='oom', genre=k.pop('genre', 'hype'), **k)
 SONGS = dict(
@@ -383,6 +428,22 @@ SONGS = dict(
  pop_star=dict(hype=1, seed=983, bpm=124, root=57, scale='minor', prog=[5, 6, 0, 2], rhythms=HX, form=HFORM, voice='vox', bassline=[[0, 4, 8, 12], HB[1], [0, 2, 6, 8, 10, 14]], stab=(0, 3, 6, 10), drums=HD, genre='hype', cover=50),
  la_cucaracha=CF(u=.18, switch=1, voice='marimba', voice2='brass', genre='rhythm', order=['A', 'A', 'B', 'A', 'B', 'A', 'B', 'A', 'A'], parts=dict(A=(CU_A, 'C C C G G G G C', 3), B=(CU_B, 'C C F G G G G C', 3)), cover=51),
  dune_drums=dict(hype=1, seed=996, bpm=126, root=55, scale='hijaz', prog=[0, 0, 1, 6], rhythms=HF, form=HFORM, voice='ney', bassline=[[0, 8], [0, 6, 8, 14], [0, 3, 6, 8, 11, 14]], bassv='log', stab=(0, 6, 10), drums=[SAIDI, {**SAIDI, 'kick': [0, 8]}, {**SAIDI, 'kick': F4, 'hat': EIGHT}, {'dum': [0, 3, 6, 8, 11], 'tek': [2, 4, 5, 10, 12, 13, 14, 15], 'kick': F4, 'clap': [4, 12]}], genre='rhythm', cover=52),
+ entertainer=CF(u=.15, pulse=4, switch=1, voice='piano', voice2='sax', genre='piano', order=['A', 'B', 'A', 'B', 'A'], parts=dict(A=(EN_A, 'C F C C C F d G C F C C C F G C', 2), B=(EN_B, 'C F C G C F G C', 2)), cover=53),
+ sax_nights=dict(hype=1, seed=1010, bpm=122, root=57, scale='dorian', prog=[0, 3, 0, 4], rhythms=HX, form=HFORM, voice='sax', bassline=[[2, 6, 10, 14], [0, 3, 6, 10, 13], [0, 3, 6, 8, 11, 14]], stab=(2, 5, 10, 13), drums=HD, genre='hype', cover=54),
+ carol_bells=CF(u=.15, bar=6, pulse=2, switch=2, voice='bell', voice2='strings', order=['A', 'A', 'B', 'C', 'A', 'B', 'B', 'C', 'A'], parts=dict(A=(CB_1 * 8, 'A A G G F F e e', 0), B=(CB_B, 'A G F e A G F e', 0), C=(CB_C, 'E A E A A A F F', 0)), cover=55),
+ disco_light=dict(hype=1, seed=1023, bpm=118, root=57, scale='minor', prog=[0, 3, 6, 5], rhythms=HX, form=HFORM, voice='strings', bassline=[EIGHT, [0, 2, 4, 6, 8, 10, 12, 14], [0, 2, 3, 6, 8, 10, 11, 14]], stab=(2, 6, 7, 10, 14), drums=[{'hat': EIGHT}, {'kick': F4, 'ohat': OFF}, {'kick': F4, 'snare': [4, 12], 'ohat': OFF}, {'kick': F4, 'snare': [4, 12], 'clap': [4, 12], 'ohat': OFF, 'hat': list(range(16))}], genre='rhythm', cover=56),
+ drunken_sailor=CF(u=.155, switch=1, voice='accordion', voice2='guitar', order=['V', 'C', 'V', 'C', 'K', 'C', 'K'], parts=dict(V=(DS_V, 'D D C C D D C D', 0), C=(DS_C, 'D D C C D D C D', 0), K=(up(DS_V), 'D D C C D D C D', 0)), cover=57),
+ titan_march=dict(hype=1, seed=1036, bpm=140, root=50, scale='minor', prog=[0, 5, 2, 6], rhythms=HF, form=HFORM + [('o', 'b', 4, 2)], voice='strings', bassline=[[0, 8], [0, 3, 6, 8, 11, 14], EIGHT], stab=(0, 3, 6, 8, 11, 14), drums=[{'dum': [0, 8]}, {'kick': [0, 8], 'dum': [3, 6, 11, 14]}, {'kick': [0, 6, 8, 14], 'dum': [3, 11], 'snare': [4, 12]}, {'kick': F4, 'dum': [3, 6, 11, 14], 'snare': [4, 12]}], genre='hype', cover=58),
+ kalimba_rain=dict(seed=1049, bpm=92, root=60, scale='major', prog=[0, 5, 3, 4], rhythms=RS, form=[('i', 'a', 4, 0), ('v', 'b', 8, 1), ('b', 'b', 8, 2), ('d', 'c', 8, 3)], voice='kalimba', bassline=BS, drums=SOFT, genre='piano', cover=59),
+ twinkle=CF(u=.2, bar=4, switch=1, voice='kalimba', voice2='piano', genre='piano', order=['T', 'V', 'T', 'V', 'V'], parts=dict(T=(TW_A, TW_H, 0), V=(TW_V, TW_H, 0)), cover=60),
+ algiers_sun=dict(hype=1, seed=1062, bpm=116, root=57, scale='hijaz', prog=[0, 3, 0, 1], rhythms=HF, form=HFORM, voice='mandole', bassline=[[0, 6, 10], [0, 3, 6, 10, 14], [0, 3, 6, 8, 11, 14]], stab=(3, 6, 11, 14), drums=[MAQ[1], {**MAQ[2], 'kick': [0, 8]}, {**MAQ[2], 'kick': F4}, {**MAQ[3], 'kick': F4, 'clap': [4, 12], 'ohat': OFF}], genre='oriental', cover=61),
+ toccata=CF(u=.115, pulse=4, switch=1, voice='organ', voice2='lead', genre='classical', order=['T', 'S', 'S', 'S', 'T', 'S', 'S', 'S', 'S'], parts=dict(T=(TF_T, 'D a D D a D a a', 0), S=(TF_S, 'D a D a F C D a', 0)), cover=62),
+ aures_fire=dict(hype=1, seed=1075, bpm=128, root=57, scale='phrygian', prog=[0, 0, 1, 0], rhythms=HF, form=HFORM, voice='gasba', bassline=[[0, 8], [0, 6, 8, 14], [0, 3, 6, 8, 11, 14]], bassv='log', stab=(0, 6, 8, 14), drums=[{'dum': [0, 3, 8], 'tek': [6, 12]}, {'dum': [0, 3, 8], 'tek': [6, 12, 14], 'kick': [0, 8]}, {'dum': [0, 3, 8, 11], 'tek': [6, 12, 14], 'kick': F4}, {'dum': [0, 3, 8, 11], 'tek': [2, 5, 6, 10, 12, 13, 14], 'kick': F4, 'clap': [4, 12]}], genre='oriental', cover=63),
+ first_light=dict(hype=1, seed=1088, bpm=138, root=54, scale='minor', prog=[0, 5, 2, 6], rhythms=dict(a=RA, b=RD, c=RB), form=[('i', 'a', 4, 1), ('b', 'b', 8, 2), ('d', 'c', 16, 3), ('k', 'a', 4, 1), ('b', 'b', 4, 2), ('d', 'c', 16, 3)], voice='organ', bassline=[OFF, OFF, [2, 3, 6, 7, 10, 11, 14, 15]], stab=(0, 3, 6, 9, 12), drums=HD, genre='electro', cover=64),
+ when_saints=CF(u=.165, switch=1, voice='brass', voice2='sax', genre='rhythm', order=['A', 'B', 'A', 'B', 'B'], parts=dict(A=(SM_A, 'C C C C C C G G C C F F C G C C', 6), B=(up(SM_A), 'C C C C C C G G C C F F C G C C', 6)), cover=65),
+ robot_dance=dict(hype=1, seed=1101, bpm=126, root=57, scale='minor', prog=[0, 0, 5, 6], rhythms=HF, form=HFORM, voice='chip', bassline=[[0, 3, 6, 10], [0, 3, 6, 8, 11, 14], [0, 2, 3, 6, 8, 10, 11, 14]], bassv='growl', stab=(0, 3, 8, 11), drums=[{'tek': EIGHT}, {'kick': F4, 'tek': OFF}, {'kick': F4, 'clap': [4, 12], 'tek': OFF}, {'kick': [0, 4, 7, 8, 12], 'clap': [4, 12], 'tek': [2, 6, 10, 14, 15], 'hat': list(range(16))}], genre='electro', cover=66),
+ scarborough=CF(u=.21, bar=6, pulse=2, switch=1, voice='gasba', voice2='strings', genre='classical', order=['A', 'B', 'A', 'B'], parts=dict(A=(SF_A, 'D D C D F D G D D F F C D C C D', 0), B=(up(SF_A), 'D D C D F D G D D F F C D C C D', 0)), cover=67),
+ dust_devil=dict(hype=1, seed=1114, bpm=146, root=52, scale='hijaz', prog=[0, 1, 0, 6], rhythms=HF, form=HFORM + [('o', 'b', 4, 2)], voice='guitar', bassline=[EIGHT, EIGHT, list(range(16))], bassv='reese', stab=(0, 6, 8), drums=[{'dum': [0, 6, 8], 'tek': [3, 10, 14]}, {'kick': [0, 8], 'snare': [4, 12], 'tek': [3, 11]}, {'kick': [0, 6, 8], 'snare': [4, 12], 'hat': EIGHT}, {'kick': [0, 2, 6, 8, 10], 'snare': [4, 12], 'ohat': F4, 'tek': [3, 7, 11, 15]}], genre='hype', cover=68),
 )
 
 PAIR = dict(beginner=0, medium=4, advanced=2, expert=1)  # one strong beat in n is a double tile; 0 = never
@@ -434,7 +495,7 @@ def build(sid, sound=True):
     y = mx.render([t for i, t in drums if i == 'kick']); y = y[:int((end + 1.5) * SR)]; f = int(1.4 * SR); y[-f:] *= np.linspace(1, 0, f)[:, None]
     with tempfile.NamedTemporaryFile(suffix='.wav') as w:
         wavfile.write(w.name, SR, (y * 32767).astype(np.int16))
-        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w.name, '-c:a', 'libvorbis', '-q:a', '4' if c['cover'] >= 24 else '5', f'{ROOT}/audio/songs/{sid}.ogg'], check=True)
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w.name, '-c:a', 'libvorbis', '-q:a', '3', f'{ROOT}/audio/songs/{sid}.ogg'], check=True)
     ch = {k: chart(mel, beat, k, 100 + i) for i, k in enumerate(DIFF)}
     bpm = c.get('bpm') or round(60 / beat)
     json.dump(dict(song=sid, version=1, bpm=bpm, length=round(len(y) / SR, 3), charts=ch), open(f'{ROOT}/data/charts/{sid}.json', 'w'), separators=(',', ':'))

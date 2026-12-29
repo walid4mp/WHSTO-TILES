@@ -26,6 +26,7 @@ var _of := {}   # note index -> tile
 var _free: Array[int] = []
 var _fx: Array[CPUParticles3D] = []
 var _links: Array[MeshInstance3D] = []  # bars that tie double tiles together
+var _set := {}
 var trick := ""       ## surprise party: what the stage is up to, and how strongly
 var strength := 0.0
 var _party: Array[CPUParticles3D] = []
@@ -43,9 +44,9 @@ static func col(h: String) -> Vector3: var c := Color(h); return Vector3(c.r, c.
 
 func _ready() -> void:
 	add_child(_cam); _cam.position = Vector3(0, 5.7, 6.3); _cam.look_at(Vector3(0, 0, -6.3)); _cam.far = 200
-	var skin := Game.equipped("tile"); _colors = [skin.a, skin.b]
+	_set = Game.stage_now(); var skin := Game.equipped("tile"); _colors = [skin.a, skin.b]
 	var bm := ShaderMaterial.new(); bm.shader = preload("res://src/shaders/backdrop.gdshader"); bm.render_priority = -10
-	bm.set_shader_parameter("tex", load("res://art/%s.webp" % Game.equipped("stage").get("art", "backdrop"))); _base_hue = Game.equipped("stage").hue
+	bm.set_shader_parameter("tex", load("res://art/%s.webp" % _set.get("art", "backdrop"))); _base_hue = _set.hue
 	var qm := QuadMesh.new(); var d := 120.0; var s := 2.0 * d * tan(deg_to_rad(31.5)) * 1000.0 / 844.0; qm.size = Vector2(s, s)
 	_back.mesh = qm; _back.material_override = bm; _back.position.z = -d; _cam.add_child(_back)
 	var tm := ShaderMaterial.new(); tm.shader = preload("res://src/shaders/track.gdshader"); tm.render_priority = -5
@@ -131,7 +132,7 @@ func flash_pair(a: int, b: int) -> void: _burst[a] = 1.25; _burst[b] = 1.25
 const AIR := {"rain": ["9fd8ff", 0.05, 90, 0.9, -34.0, -3.0, 14.0], "snow": ["ffffff", 0.16, 70, 6.0, -3.6, 1.2, 1.0], "bubbles": ["bff6ff", 0.2, 34, 6.0, 3.4, 0.5, 1.0], "embers": ["ffa03c", 0.13, 60, 4.0, 5.5, 1.6, 1.0],
 	"petals": ["ff9ed0", 0.2, 34, 6.5, -3.0, 2.6, 1.0], "fireflies": ["eaff8a", 0.17, 36, 5.0, 0.8, 1.4, 1.0], "glitter": ["ffe08a", 0.14, 50, 5.0, -4.0, 1.2, 1.0], "sparks": ["6ff5ff", 0.1, 60, 3.0, 7.0, 0.0, 5.0], "lanterns": ["ffc35a", 0.18, 26, 7.0, 2.4, 0.7, 1.0]}
 func _build_air() -> void:
-	var kind: String = Game.equipped("stage").get("air", "")
+	var kind: String = _set.get("air", "")
 	if kind == "" or Save.data.settings.lite: return
 	var a: Array = AIR[kind]; var p := CPUParticles3D.new(); var q := QuadMesh.new(); q.size = Vector2(a[1], a[1] * a[6]); _air = p
 	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.vertex_color_use_as_albedo = true; m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED; m.render_priority = -6; m.no_depth_test = true

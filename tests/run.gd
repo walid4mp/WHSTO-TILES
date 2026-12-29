@@ -12,7 +12,7 @@ func _ready() -> void:
 	for p in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(Save.path + p)
 	Save.data = Save.fresh()
 	var part: String = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 else ""  # "rules" and "real" can run side by side; nothing = both
-	for t in [] if part == "real" else ["judge", "scoring", "holds", "failing", "slips", "helpers", "missions", "gold", "doubles", "swipes", "grades", "duels", "season", "party", "wheel", "marathon", "festival", "chests", "laps", "progress", "economy", "saving", "content", "text", "calibration", "challenges", "clock"]:
+	for t in [] if part == "real" else ["judge", "scoring", "holds", "failing", "slips", "helpers", "missions", "gold", "doubles", "swipes", "grades", "duels", "season", "party", "wheel", "practice", "search", "shuffle", "marathon", "festival", "chests", "laps", "progress", "economy", "saving", "content", "text", "calibration", "challenges", "clock"]:
 		var before := _fail; _open = t; call("test_" + t); ok(_open == "", "%s stopped before its end" % t); print("ok    " if _fail == before else "FAIL  ", t)
 	if part != "rules":
 		for t in ["real_play", "real_duel"]:
@@ -179,6 +179,21 @@ func test_party() -> void:
 	var j := Party.job(); ok(Game.song_open(Library.song(j.song)), "an open song"); j.song = "night_pulse"; j.seed = 5; var run := Run.new(j); var r := run.next_lap(); ok(r.gold_hit() == 0 and range(r.size()).filter(func(i): return r.gold[i] == 1).size() > Rules.GOLD_TILES + 4, "coin rain"); play(r); ok(r.score() == 1000000, "tricks never touch the rules")
 	run.next_lap().advance(1e6); var o := Game.finish(j, run); ok(o.won and int(Save.data.party.score) == 1000000 and Save.data.songs.is_empty(), "the party keeps its own record")
 	_open = ""
+func test_practice() -> void:
+	Save.data = Save.fresh(); for x in Run.PRACTICE:
+		var run := Run.new({"mode": "practice", "song": "stadium", "difficulty": "expert", "mirror": false, "rate": x}); var r := run.next_lap()
+		ok(is_equal_approx(r.rate, x) and range(r.size()).all(func(i): return r.gold[i] == 0), "practice sets the pace and has no gold"); var n := 0; var now := 0.0
+		while now < r.t[-1] + 3.0: r.advance(now); now += 0.05; if r.failed: n += 1; r.forgive()
+		ok(r.finished() and n > r.size() / 2, "a song played without touching anything still ends")
+	_open = ""
+func test_search() -> void:
+	Save.data = Save.fresh(); var ids := func(q: String, g := "all", o := "") -> Array: return Library.search(q, g, o).map(func(s): return s.id)
+	ok(ids.call("").size() == Library.songs.size(), "no words, every song"); ok(ids.call("STADIUM") == ["stadium"], "case"); ok("algiers_sun" in ids.call("شمس العاصمه"), "Arabic, with a loose ending"); ok("sugar_plum" in ids.call("fee dragee"), "French without accents")
+	ok(ids.call("bach").has("toccata") and ids.call("zzz").is_empty(), "artists, and nothing"); ok(ids.call("", "piano").all(func(i): return Library.song(i).genre == "piano"), "genre"); ok(Library.search("", "all", "newest")[0].cover == Library.songs.map(func(s): return s.cover).max(), "newest first")
+	Save.data.songs["stadium/medium"] = {"score": 5, "stars": 1}; ok(not "stadium" in ids.call("", "all", "new_to_me"), "songs already played are left out"); _open = ""
+func test_shuffle() -> void:
+	Save.data = Save.fresh(); Save.data.owned.append("stage_pirate"); ok(Game.stage_now().id == "stage_blue", "the chosen stage"); Save.data.settings.shuffle = true; var seen := {}; for i in 200: seen[Game.stage_now().id] = 1
+	ok(seen.size() == 2 and seen.has("stage_pirate"), "only owned stages"); Game.equip("stage_pirate"); ok(not Save.data.settings.shuffle and Game.stage_now().id == "stage_pirate", "choosing a stage stops the shuffle"); _open = ""
 func test_wheel() -> void:
 	Save.data = Save.fresh(); ok(Wheel.SLICES.reduce(func(a, s): return a + s[2], 0) == 100, "the odds add up"); var c: int = Save.data.coins; ok(Wheel.ready(20000) and not Wheel.by_ad(20000) and Wheel.spin(true, 20000) == -1, "the free spin comes first")
 	ok(Wheel.spin(false, 20000, 0.0) == 0 and int(Save.data.coins) == c + 50 and Wheel.spin(false, 20000) == -1, "one free spin a day"); ok(Wheel.spin(true, 20000, 99.9) == 7 and int(Save.data.coins) == c + 1050 and not Wheel.by_ad(20000), "one more for an ad"); ok(Wheel.ready(20001) and not Wheel.ready(19999), "tomorrow again, not yesterday")

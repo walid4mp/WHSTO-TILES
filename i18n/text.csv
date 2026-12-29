@@ -382,3 +382,54 @@ constantine,قسنطينة,Constantine,Constantine
 kyoto,كيوتو,Kyoto,Kyoto
 kingston,كينغستون,Kingston,Kingston
 las_vegas,لاس فيغاس,Las Vegas,Las Vegas
+practice,تدريب,Practice,Entraînement
+practice_help,تعلّم الأغنية ببطء. لا تخسر مهما أخطأت، ولا تُحتسب نقاط ولا عملات.,"Learn the song slowly. Mistakes never end the run, and no points or coins are counted.","Apprends le titre lentement. Une erreur n'arrête jamais la partie, et rien n'est compté."
+practice_done,انتهى التدريب,Practice complete,Entraînement terminé
+practice_clean,بلا أي خطأ!,Not a single mistake!,Aucune erreur !
+mistakes,أخطاء: %d,Mistakes: %d,Erreurs : %d
+slow,بطيء,Slow,Lent
+medium_speed,متوسط,Medium,Moyen
+full_speed,السرعة الكاملة,Full speed,Pleine vitesse
+faster,أسرع,Faster,Plus vite
+play_real,العب بجد,Play for real,Jouer pour de vrai
+search_song,ابحث عن أغنية أو فنان,Search songs or artists,Chercher un titre ou un artiste
+nothing_found,لا توجد أغنية مطابقة,No matching song,Aucun titre trouvé
+sort_gallery,الكل بالترتيب,In order,Par ordre
+newest,الأحدث,Newest,Récents
+new_to_me,لم ألعبها,Not played,Jamais joués
+shuffle,مسرح عشوائي,Random stage,Scène au hasard
+shuffle_help,مسرح مختلف من مسارحك مع كل أغنية,A different stage you own with every song,Une de tes scènes au hasard à chaque titre
+stage_pirate,خليج القراصنة,Pirate bay,Baie des pirates
+stage_haunted,القصر المسكون,Haunted manor,Manoir hanté
+stage_disco,نادي الديسكو,Disco club,Club disco
+stage_opera,دار الأوبرا,Opera house,Opéra
+stage_algiers,خليج الجزائر,Bay of Algiers,Baie d'Alger
+stage_giza,أهرامات الجيزة,Pyramids of Giza,Pyramides de Gizeh
+stage_moonbase,قاعدة القمر,Moon base,Base lunaire
+stage_clouds,مملكة الغيوم,Cloud kingdom,Royaume des nuages
+entertainer,الفنان,The Entertainer,The Entertainer
+sax_nights,ليالي الساكس,Sax Nights,Nuits de sax
+carol_bells,ترنيمة الأجراس,Carol of the Bells,Carol of the Bells
+disco_light,أضواء الديسكو,Disco Lights,Lumières disco
+drunken_sailor,أغنية البحّار,Drunken Sailor,Drunken Sailor
+titan_march,مسيرة العمالقة,Titan March,Marche des titans
+kalimba_rain,مطر الكاليمبا,Kalimba Rain,Pluie de kalimba
+twinkle,يا نجمة صغيرة,Twinkle Twinkle,"Ah ! vous dirai-je, maman"
+algiers_sun,شمس العاصمة,Algiers Sun,Soleil d'Alger
+toccata,توكاتا,Toccata,Toccata
+aures_fire,نار الأوراس,Aurès Fire,Feu des Aurès
+first_light,أول ضوء,First Light,Première lumière
+when_saints,موكب نيو أورلينز,When the Saints,When the Saints
+robot_dance,رقصة الروبوت,Robot Dance,Danse du robot
+scarborough,سوق سكاربورو,Scarborough Fair,Scarborough Fair
+dust_devil,زوبعة الغبار,Dust Devil,Tourbillon de sable
+Folk_fr,لحن شعبي فرنسي,French folk song,Chanson populaire française
+Folk_sea,أغنية بحّارة قديمة,Old sea shanty,Vieux chant de marins
+Folk_us,لحن شعبي أمريكي,American folk song,Chanson populaire américaine
+Joplin,سكوت جوبلين,Scott Joplin,Scott Joplin
+Leontovych,ليونتوفيتش,Leontovych,Leontovytch
+Bach,باخ,Bach,Bach
+batna,باتنة,Batna,Batna
+new_orleans,نيو أورلينز,New Orleans,La Nouvelle-Orléans
+venice,البندقية,Venice,Venise
+berlin,برلين,Berlin,Berlin

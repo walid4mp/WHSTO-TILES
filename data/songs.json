@@ -80,6 +80,36 @@
   "length": 78.045
  },
  {
+  "id": "twinkle",
+  "artist": "Folk_fr",
+  "genre": "piano",
+  "cover": 60,
+  "stars": 0,
+  "preview": 14,
+  "bpm": 150,
+  "length": 101.0
+ },
+ {
+  "id": "drunken_sailor",
+  "artist": "Folk_sea",
+  "genre": "hype",
+  "cover": 57,
+  "stars": 0,
+  "preview": 12,
+  "bpm": 194,
+  "length": 74.44
+ },
+ {
+  "id": "disco_light",
+  "artist": "WHSTO Originals",
+  "genre": "rhythm",
+  "cover": 56,
+  "stars": 0,
+  "preview": 18,
+  "bpm": 118,
+  "length": 86.89
+ },
+ {
   "id": "jingle_bells",
   "artist": "Pierpont",
   "genre": "hype",
@@ -108,6 +138,16 @@
   "preview": 15,
   "bpm": 148,
   "length": 76.473
+ },
+ {
+  "id": "entertainer",
+  "artist": "Joplin",
+  "genre": "piano",
+  "cover": 53,
+  "stars": 7,
+  "preview": 15,
+  "bpm": 100,
+  "length": 81.8
  },
  {
   "id": "atlas_winds",
@@ -160,6 +200,16 @@
   "length": 78.754
  },
  {
+  "id": "sax_nights",
+  "artist": "WHSTO Originals",
+  "genre": "hype",
+  "cover": 54,
+  "stars": 14,
+  "preview": 17,
+  "bpm": 122,
+  "length": 84.156
+ },
+ {
   "id": "fate",
   "artist": "Beethoven",
   "genre": "hype",
@@ -200,6 +250,16 @@
   "length": 78.045
  },
  {
+  "id": "algiers_sun",
+  "artist": "WHSTO Originals",
+  "genre": "oriental",
+  "cover": 61,
+  "stars": 22,
+  "preview": 18,
+  "bpm": 116,
+  "length": 88.328
+ },
+ {
   "id": "turbo",
   "artist": "WHSTO Originals",
   "genre": "hype",
@@ -228,6 +288,16 @@
   "preview": 28,
   "bpm": 146,
   "length": 83.72
+ },
+ {
+  "id": "when_saints",
+  "artist": "Folk_us",
+  "genre": "rhythm",
+  "cover": 65,
+  "stars": 29,
+  "preview": 25,
+  "bpm": 182,
+  "length": 110.6
  },
  {
   "id": "canon",
@@ -270,6 +340,16 @@
   "length": 74.214
  },
  {
+  "id": "robot_dance",
+  "artist": "WHSTO Originals",
+  "genre": "electro",
+  "cover": 66,
+  "stars": 36,
+  "preview": 17,
+  "bpm": 126,
+  "length": 81.595
+ },
+ {
   "id": "sahara_rave",
   "artist": "WHSTO Originals",
   "genre": "hype",
@@ -288,6 +368,16 @@
   "preview": 17,
   "bpm": 122,
   "length": 84.156
+ },
+ {
+  "id": "kalimba_rain",
+  "artist": "WHSTO Originals",
+  "genre": "piano",
+  "cover": 59,
+  "stars": 44,
+  "preview": 14,
+  "bpm": 92,
+  "length": 79.152
  },
  {
   "id": "music_box",
@@ -330,6 +420,16 @@
   "length": 85.64
  },
  {
+  "id": "carol_bells",
+  "artist": "Leontovych",
+  "genre": "hype",
+  "cover": 55,
+  "stars": 52,
+  "preview": 13,
+  "bpm": 200,
+  "length": 69.8
+ },
+ {
   "id": "desert_train",
   "artist": "WHSTO Originals",
   "genre": "rhythm",
@@ -370,6 +470,16 @@
   "length": 82.786
  },
  {
+  "id": "titan_march",
+  "artist": "WHSTO Originals",
+  "genre": "hype",
+  "cover": 58,
+  "stars": 64,
+  "preview": 15,
+  "bpm": 140,
+  "length": 80.643
+ },
+ {
   "id": "ney_dawn",
   "artist": "WHSTO Originals",
   "genre": "oriental",
@@ -398,6 +508,16 @@
   "preview": 23,
   "bpm": 136,
   "length": 68.36
+ },
+ {
+  "id": "scarborough",
+  "artist": "Folk_en",
+  "genre": "classical",
+  "cover": 67,
+  "stars": 78,
+  "preview": 24,
+  "bpm": 143,
+  "length": 85.64
  },
  {
   "id": "turkish_march",
@@ -450,6 +570,16 @@
   "length": 86.408
  },
  {
+  "id": "aures_fire",
+  "artist": "WHSTO Originals",
+  "genre": "oriental",
+  "cover": 63,
+  "stars": 95,
+  "preview": 17,
+  "bpm": 128,
+  "length": 80.375
+ },
+ {
   "id": "thunder_drop",
   "artist": "WHSTO Originals",
   "genre": "hype",
@@ -478,6 +608,16 @@
   "preview": 13,
   "bpm": 172,
   "length": 71.872
+ },
+ {
+  "id": "toccata",
+  "artist": "Bach",
+  "genre": "classical",
+  "cover": 62,
+  "stars": 120,
+  "preview": 11,
+  "bpm": 130,
+  "length": 71.24
  },
  {
   "id": "skyline",
@@ -510,6 +650,16 @@
   "length": 81.8
  },
  {
+  "id": "first_light",
+  "artist": "WHSTO Originals",
+  "genre": "electro",
+  "cover": 64,
+  "stars": 140,
+  "preview": 24,
+  "bpm": 138,
+  "length": 95.674
+ },
+ {
   "id": "drum_market",
   "artist": "WHSTO Originals",
   "genre": "rhythm",
@@ -518,6 +668,16 @@
   "preview": 33,
   "bpm": 124,
   "length": 75.113
+ },
+ {
+  "id": "dust_devil",
+  "artist": "WHSTO Originals",
+  "genre": "hype",
+  "cover": 68,
+  "stars": 160,
+  "preview": 14,
+  "bpm": 146,
+  "length": 77.473
  },
  {
   "id": "storm_keys",

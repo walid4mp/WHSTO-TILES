@@ -10,6 +10,7 @@ var clock := SongClock.new()
 var stage := Stage.new()
 var _music := AudioStreamPlayer.new()
 var _trick_n := -1
+var _errors := 0  # practice only
 var _fingers := {}
 var _from := {}   # finger -> where it went down, for swipes
 var rival: Duel
@@ -87,6 +88,7 @@ func _next_lap() -> void:
 		_announce(tr(run.song()), tr(run.difficulty()), 1.7)
 		if run.lap > 0: Sound.play("win")
 	elif run.lap > 0: _announce(tr("lap_n") % (run.lap + 1) if run.lap == 1 else tr("crown_lap"), tr("harder"), 1.7); Sound.play("win")
+	if run.practice(): _show_errors()
 	clock.rate = run.rate(); _state = "playing"; clock.start()
 
 func _announce(big: String, small: String, sec: float) -> void:
@@ -112,10 +114,12 @@ func _process(dt: float) -> void:
 		_hush -= dt
 		if _hush <= 0.0: _combo.text = ""; _word.modulate.a = 0.0
 	else: _word.modulate.a = move_toward(_word.modulate.a, 0.0, dt * 1.7)
-	if round_.failed and Game.use_shield(): _shielded()
+	if round_.failed and run.practice(): _errors += 1; round_.forgive(); _show_errors()
+	elif round_.failed and Game.use_shield(): _shielded()
 	elif round_.failed: _missed()
 	elif now >= _end or (not _music.playing and round_.finished()):
 		if rival: _finish()
+		elif run.practice(): _practiced()
 		else: _next_lap()
 
 func _surprise(now: float) -> void:
@@ -190,13 +194,22 @@ func _on_slip(n: int) -> void:
 	if n < Rules.SLIPS: _announce(tr("slip"), tr("slip_warn"), 1.3); _word.modulate = Color("ff9db8")
 	else: _why = "slip_title"
 
+func _show_errors() -> void: _lap.text = tr("practice") + " • x%.1f • " % float(args.rate) + tr("mistakes") % _errors
+## The end of a practice run: what to do next, nothing saved.
+func _practiced() -> void:
+	_state = "over"; clock.pause(true); _word.modulate.a = 0; _combo.text = ""; Sound.play("win"); var next: float = Run.PRACTICE[mini(Run.PRACTICE.find(float(args.rate)) + 1, Run.PRACTICE.size() - 1)]
+	var v := UI.col(12); UI.add(v, [UI.label(tr("practice_clean" if _errors == 0 else "practice_done"), 24, 800, UI.GOLD if _errors == 0 else Color.WHITE, true), UI.label(tr(run.song()) + " • x%.1f" % float(args.rate), 15, 500, UI.MUTE, true), UI.label(tr("mistakes") % _errors, 20, 700, UI.SKY, true)])
+	if next > float(args.rate): v.add_child(UI.button(tr("faster") + " x%.1f" % next, func(): main.close_dialog(); main.play(args.merged({"rate": next}, true)), {"icon": "bolt", "h": 60, "size": 18}))
+	v.add_child(UI.button(tr("play_real"), func(): main.close_dialog(); main.play(args.merged({"mode": "free"}, true)), {"icon": "play", "h": 60 if next <= float(args.rate) else 52, "size": 18 if next <= float(args.rate) else 16, "style": "main" if next <= float(args.rate) else "soft"}))
+	UI.add(v, [UI.button(tr("restart"), func(): main.close_dialog(); main.play(args), {"icon": "redo", "style": "soft", "h": 52}), UI.button(tr("close"), func(): main.close_dialog(); main.show_screen("songs"), {"style": "soft", "h": 48})]); main.dialog(v, false)
+
 func _shielded() -> void:
 	round_.forgive(); _why = "missed_title"; Sound.play("win"); Sound.buzz(60); stage.flash(); _announce(tr("shield_used"), tr("shields_left") % Game.shields(), 1.3); _show_helpers()
 
 func _show_helpers() -> void:
 	stage.wide = Game.wide_left() > 0
 	for c in _helpers.get_children(): c.queue_free()
-	if Game.shields() > 0: UI.add(_helpers, [UI.icon("shield", 20, UI.SKY), UI.number(str(Game.shields()), 14)])
+	if Game.shields() > 0 and not run.practice(): UI.add(_helpers, [UI.icon("shield", 20, UI.SKY), UI.number(str(Game.shields()), 14)])
 	if _gold > 0: UI.add(_helpers, [UI.icon("coin", 20), UI.number("+%d" % _gold, 14, 700, UI.GOLD)])
 	if stage.wide: _helpers.add_child(UI.icon("wide", 22, UI.GOLD))
 
@@ -212,8 +225,8 @@ func _let_go() -> void:
 ## Quitting keeps whatever was earned.
 func _leave() -> void:
 	main.close_dialog()
-	if run.stars() > 0 or rival: _finish()
-	else: main.show_screen({"level": "tour", "free": "songs", "challenge": "home", "festival": "home", "marathon": "home", "duel": "home", "party": "home"}[args.mode])
+	if (run.stars() > 0 and not run.practice()) or rival: _finish()
+	else: main.show_screen({"level": "tour", "free": "songs", "practice": "songs", "challenge": "home", "festival": "home", "marathon": "home", "duel": "home", "party": "home"}[args.mode])
 
 func _count_in() -> void:
 	_state = "counting"; _combo.text = tr("get_ready"); _hush = 0.0

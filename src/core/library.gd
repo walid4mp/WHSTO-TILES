@@ -25,6 +25,22 @@ func find(list: Array, id: String) -> Dictionary:
 func song(id: String) -> Dictionary: return find(songs, id)
 func level(id: String) -> Dictionary: return find(levels, id)
 func item(id: String) -> Dictionary: return find(shop, id)
+## Folds case, accents and the Arabic letters people type interchangeably.
+static func fold(s: String) -> String:
+	s = s.to_lower().strip_edges()
+	for x in ["أا", "إا", "آا", "ةه", "ىي", "ée", "èe", "êe", "àa", "âa", "çc", "ôo", "îi", "ûu", "ùu"]: s = s.replace(x[0], x[1])
+	for x in ["ً", "ٌ", "ٍ", "َ", "ُ", "ِ", "ّ", "ْ", "ـ", "'", "’", "-"]: s = s.replace(x, "")
+	return s
+## Songs whose title (in any language), id or artist holds every word. order: "" as in the gallery, "newest" or "new_to_me".
+func search(words: String, genre := "all", order := "") -> Array:
+	var w := fold(words).split(" ", false)
+	var out := songs.filter(func(s):
+		if genre != "all" and s.genre != genre and not (genre == "favorites" and Game.is_favorite(s.id)): return false
+		if order == "new_to_me" and Rules.DIFFICULTIES.any(func(d): return not Game.best(s.id, d).is_empty()): return false
+		var hay := fold(" ".join([s.id.replace("_", " "), tr(s.id), tr(s.artist)] + Array(TranslationServer.get_loaded_locales()).map(func(l): return TranslationServer.get_translation_object(l).get_message(s.id))))
+		return Array(w).all(func(x): return x in hay))
+	if order == "newest": out.sort_custom(func(a, b): return a.cover > b.cover)
+	return out
 func in_city(city: String) -> Array: return levels.filter(func(x): return x.city == city)
 func level_after(id: String) -> Dictionary:
 	for i in levels.size() - 1:

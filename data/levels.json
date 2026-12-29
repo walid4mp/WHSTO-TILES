@@ -114,6 +114,26 @@
    "id": "las_vegas",
    "stars": 1300,
    "difficulty": "expert"
+  },
+  {
+   "id": "batna",
+   "stars": 1360,
+   "difficulty": "expert"
+  },
+  {
+   "id": "new_orleans",
+   "stars": 1420,
+   "difficulty": "expert"
+  },
+  {
+   "id": "venice",
+   "stars": 1480,
+   "difficulty": "expert"
+  },
+  {
+   "id": "berlin",
+   "stars": 1540,
+   "difficulty": "expert"
   }
  ],
  "levels": [
@@ -4716,6 +4736,806 @@
    "speed": 1.285,
    "mirror": true,
    "coins": 430
+  },
+  {
+   "id": "batna_01",
+   "number": 461,
+   "city": "batna",
+   "song": "aures_fire",
+   "difficulty": "advanced",
+   "speed": 1.14,
+   "mirror": false,
+   "coins": 385
+  },
+  {
+   "id": "batna_02",
+   "number": 462,
+   "city": "batna",
+   "song": "algiers_sun",
+   "difficulty": "advanced",
+   "speed": 1.14,
+   "mirror": false,
+   "coins": 385
+  },
+  {
+   "id": "batna_03",
+   "number": 463,
+   "city": "batna",
+   "song": "desert_train",
+   "difficulty": "advanced",
+   "speed": 1.14,
+   "mirror": false,
+   "coins": 385
+  },
+  {
+   "id": "batna_04",
+   "number": 464,
+   "city": "batna",
+   "song": "wahran_nights",
+   "difficulty": "advanced",
+   "speed": 1.14,
+   "mirror": false,
+   "coins": 385
+  },
+  {
+   "id": "batna_05",
+   "number": 465,
+   "city": "batna",
+   "song": "dust_devil",
+   "difficulty": "advanced",
+   "speed": 1.14,
+   "mirror": false,
+   "coins": 385
+  },
+  {
+   "id": "batna_06",
+   "number": 466,
+   "city": "batna",
+   "song": "desert_train",
+   "difficulty": "advanced",
+   "speed": 1.175,
+   "mirror": true,
+   "coins": 385
+  },
+  {
+   "id": "batna_07",
+   "number": 467,
+   "city": "batna",
+   "song": "wahran_nights",
+   "difficulty": "advanced",
+   "speed": 1.175,
+   "mirror": true,
+   "coins": 385
+  },
+  {
+   "id": "batna_08",
+   "number": 468,
+   "city": "batna",
+   "song": "dust_devil",
+   "difficulty": "advanced",
+   "speed": 1.175,
+   "mirror": true,
+   "coins": 385
+  },
+  {
+   "id": "batna_09",
+   "number": 469,
+   "city": "batna",
+   "song": "aures_fire",
+   "difficulty": "advanced",
+   "speed": 1.175,
+   "mirror": true,
+   "coins": 385
+  },
+  {
+   "id": "batna_10",
+   "number": 470,
+   "city": "batna",
+   "song": "algiers_sun",
+   "difficulty": "advanced",
+   "speed": 1.175,
+   "mirror": true,
+   "coins": 385
+  },
+  {
+   "id": "batna_11",
+   "number": 471,
+   "city": "batna",
+   "song": "dust_devil",
+   "difficulty": "expert",
+   "speed": 1.21,
+   "mirror": false,
+   "coins": 385
+  },
+  {
+   "id": "batna_12",
+   "number": 472,
+   "city": "batna",
+   "song": "aures_fire",
+   "difficulty": "expert",
+   "speed": 1.21,
+   "mirror": false,
+   "coins": 385
+  },
+  {
+   "id": "batna_13",
+   "number": 473,
+   "city": "batna",
+   "song": "algiers_sun",
+   "difficulty": "expert",
+   "speed": 1.21,
+   "mirror": false,
+   "coins": 385
+  },
+  {
+   "id": "batna_14",
+   "number": 474,
+   "city": "batna",
+   "song": "desert_train",
+   "difficulty": "expert",
+   "speed": 1.21,
+   "mirror": false,
+   "coins": 385
+  },
+  {
+   "id": "batna_15",
+   "number": 475,
+   "city": "batna",
+   "song": "wahran_nights",
+   "difficulty": "expert",
+   "speed": 1.21,
+   "mirror": false,
+   "coins": 385
+  },
+  {
+   "id": "batna_16",
+   "number": 476,
+   "city": "batna",
+   "song": "algiers_sun",
+   "difficulty": "expert",
+   "speed": 1.245,
+   "mirror": true,
+   "coins": 385
+  },
+  {
+   "id": "batna_17",
+   "number": 477,
+   "city": "batna",
+   "song": "desert_train",
+   "difficulty": "expert",
+   "speed": 1.245,
+   "mirror": true,
+   "coins": 385
+  },
+  {
+   "id": "batna_18",
+   "number": 478,
+   "city": "batna",
+   "song": "wahran_nights",
+   "difficulty": "expert",
+   "speed": 1.245,
+   "mirror": true,
+   "coins": 385
+  },
+  {
+   "id": "batna_19",
+   "number": 479,
+   "city": "batna",
+   "song": "dust_devil",
+   "difficulty": "expert",
+   "speed": 1.245,
+   "mirror": true,
+   "coins": 385
+  },
+  {
+   "id": "batna_20",
+   "number": 480,
+   "city": "batna",
+   "song": "aures_fire",
+   "difficulty": "expert",
+   "speed": 1.245,
+   "mirror": true,
+   "coins": 445
+  },
+  {
+   "id": "new_orleans_01",
+   "number": 481,
+   "city": "new_orleans",
+   "song": "when_saints",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 400
+  },
+  {
+   "id": "new_orleans_02",
+   "number": 482,
+   "city": "new_orleans",
+   "song": "entertainer",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 400
+  },
+  {
+   "id": "new_orleans_03",
+   "number": 483,
+   "city": "new_orleans",
+   "song": "sax_nights",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 400
+  },
+  {
+   "id": "new_orleans_04",
+   "number": 484,
+   "city": "new_orleans",
+   "song": "pop_star",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 400
+  },
+  {
+   "id": "new_orleans_05",
+   "number": 485,
+   "city": "new_orleans",
+   "song": "la_cucaracha",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 400
+  },
+  {
+   "id": "new_orleans_06",
+   "number": 486,
+   "city": "new_orleans",
+   "song": "sax_nights",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 400
+  },
+  {
+   "id": "new_orleans_07",
+   "number": 487,
+   "city": "new_orleans",
+   "song": "pop_star",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 400
+  },
+  {
+   "id": "new_orleans_08",
+   "number": 488,
+   "city": "new_orleans",
+   "song": "la_cucaracha",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 400
+  },
+  {
+   "id": "new_orleans_09",
+   "number": 489,
+   "city": "new_orleans",
+   "song": "when_saints",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 400
+  },
+  {
+   "id": "new_orleans_10",
+   "number": 490,
+   "city": "new_orleans",
+   "song": "entertainer",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 400
+  },
+  {
+   "id": "new_orleans_11",
+   "number": 491,
+   "city": "new_orleans",
+   "song": "la_cucaracha",
+   "difficulty": "expert",
+   "speed": 1.22,
+   "mirror": false,
+   "coins": 400
+  },
+  {
+   "id": "new_orleans_12",
+   "number": 492,
+   "city": "new_orleans",
+   "song": "when_saints",
+   "difficulty": "expert",
+   "speed": 1.22,
+   "mirror": false,
+   "coins": 400
+  },
+  {
+   "id": "new_orleans_13",
+   "number": 493,
+   "city": "new_orleans",
+   "song": "entertainer",
+   "difficulty": "expert",
+   "speed": 1.22,
+   "mirror": false,
+   "coins": 400
+  },
+  {
+   "id": "new_orleans_14",
+   "number": 494,
+   "city": "new_orleans",
+   "song": "sax_nights",
+   "difficulty": "expert",
+   "speed": 1.22,
+   "mirror": false,
+   "coins": 400
+  },
+  {
+   "id": "new_orleans_15",
+   "number": 495,
+   "city": "new_orleans",
+   "song": "pop_star",
+   "difficulty": "expert",
+   "speed": 1.22,
+   "mirror": false,
+   "coins": 400
+  },
+  {
+   "id": "new_orleans_16",
+   "number": 496,
+   "city": "new_orleans",
+   "song": "entertainer",
+   "difficulty": "expert",
+   "speed": 1.255,
+   "mirror": true,
+   "coins": 400
+  },
+  {
+   "id": "new_orleans_17",
+   "number": 497,
+   "city": "new_orleans",
+   "song": "sax_nights",
+   "difficulty": "expert",
+   "speed": 1.255,
+   "mirror": true,
+   "coins": 400
+  },
+  {
+   "id": "new_orleans_18",
+   "number": 498,
+   "city": "new_orleans",
+   "song": "pop_star",
+   "difficulty": "expert",
+   "speed": 1.255,
+   "mirror": true,
+   "coins": 400
+  },
+  {
+   "id": "new_orleans_19",
+   "number": 499,
+   "city": "new_orleans",
+   "song": "la_cucaracha",
+   "difficulty": "expert",
+   "speed": 1.255,
+   "mirror": true,
+   "coins": 400
+  },
+  {
+   "id": "new_orleans_20",
+   "number": 500,
+   "city": "new_orleans",
+   "song": "when_saints",
+   "difficulty": "expert",
+   "speed": 1.255,
+   "mirror": true,
+   "coins": 460
+  },
+  {
+   "id": "venice_01",
+   "number": 501,
+   "city": "venice",
+   "song": "toccata",
+   "difficulty": "advanced",
+   "speed": 1.16,
+   "mirror": false,
+   "coins": 415
+  },
+  {
+   "id": "venice_02",
+   "number": 502,
+   "city": "venice",
+   "song": "spring",
+   "difficulty": "advanced",
+   "speed": 1.16,
+   "mirror": false,
+   "coins": 415
+  },
+  {
+   "id": "venice_03",
+   "number": 503,
+   "city": "venice",
+   "song": "scarborough",
+   "difficulty": "advanced",
+   "speed": 1.16,
+   "mirror": false,
+   "coins": 415
+  },
+  {
+   "id": "venice_04",
+   "number": 504,
+   "city": "venice",
+   "song": "carol_bells",
+   "difficulty": "advanced",
+   "speed": 1.16,
+   "mirror": false,
+   "coins": 415
+  },
+  {
+   "id": "venice_05",
+   "number": 505,
+   "city": "venice",
+   "song": "william_tell",
+   "difficulty": "advanced",
+   "speed": 1.16,
+   "mirror": false,
+   "coins": 415
+  },
+  {
+   "id": "venice_06",
+   "number": 506,
+   "city": "venice",
+   "song": "scarborough",
+   "difficulty": "advanced",
+   "speed": 1.195,
+   "mirror": true,
+   "coins": 415
+  },
+  {
+   "id": "venice_07",
+   "number": 507,
+   "city": "venice",
+   "song": "carol_bells",
+   "difficulty": "advanced",
+   "speed": 1.195,
+   "mirror": true,
+   "coins": 415
+  },
+  {
+   "id": "venice_08",
+   "number": 508,
+   "city": "venice",
+   "song": "william_tell",
+   "difficulty": "advanced",
+   "speed": 1.195,
+   "mirror": true,
+   "coins": 415
+  },
+  {
+   "id": "venice_09",
+   "number": 509,
+   "city": "venice",
+   "song": "toccata",
+   "difficulty": "advanced",
+   "speed": 1.195,
+   "mirror": true,
+   "coins": 415
+  },
+  {
+   "id": "venice_10",
+   "number": 510,
+   "city": "venice",
+   "song": "spring",
+   "difficulty": "advanced",
+   "speed": 1.195,
+   "mirror": true,
+   "coins": 415
+  },
+  {
+   "id": "venice_11",
+   "number": 511,
+   "city": "venice",
+   "song": "william_tell",
+   "difficulty": "expert",
+   "speed": 1.23,
+   "mirror": false,
+   "coins": 415
+  },
+  {
+   "id": "venice_12",
+   "number": 512,
+   "city": "venice",
+   "song": "toccata",
+   "difficulty": "expert",
+   "speed": 1.23,
+   "mirror": false,
+   "coins": 415
+  },
+  {
+   "id": "venice_13",
+   "number": 513,
+   "city": "venice",
+   "song": "spring",
+   "difficulty": "expert",
+   "speed": 1.23,
+   "mirror": false,
+   "coins": 415
+  },
+  {
+   "id": "venice_14",
+   "number": 514,
+   "city": "venice",
+   "song": "scarborough",
+   "difficulty": "expert",
+   "speed": 1.23,
+   "mirror": false,
+   "coins": 415
+  },
+  {
+   "id": "venice_15",
+   "number": 515,
+   "city": "venice",
+   "song": "carol_bells",
+   "difficulty": "expert",
+   "speed": 1.23,
+   "mirror": false,
+   "coins": 415
+  },
+  {
+   "id": "venice_16",
+   "number": 516,
+   "city": "venice",
+   "song": "spring",
+   "difficulty": "expert",
+   "speed": 1.265,
+   "mirror": true,
+   "coins": 415
+  },
+  {
+   "id": "venice_17",
+   "number": 517,
+   "city": "venice",
+   "song": "scarborough",
+   "difficulty": "expert",
+   "speed": 1.265,
+   "mirror": true,
+   "coins": 415
+  },
+  {
+   "id": "venice_18",
+   "number": 518,
+   "city": "venice",
+   "song": "carol_bells",
+   "difficulty": "expert",
+   "speed": 1.265,
+   "mirror": true,
+   "coins": 415
+  },
+  {
+   "id": "venice_19",
+   "number": 519,
+   "city": "venice",
+   "song": "william_tell",
+   "difficulty": "expert",
+   "speed": 1.265,
+   "mirror": true,
+   "coins": 415
+  },
+  {
+   "id": "venice_20",
+   "number": 520,
+   "city": "venice",
+   "song": "toccata",
+   "difficulty": "expert",
+   "speed": 1.265,
+   "mirror": true,
+   "coins": 475
+  },
+  {
+   "id": "berlin_01",
+   "number": 521,
+   "city": "berlin",
+   "song": "first_light",
+   "difficulty": "expert",
+   "speed": 1.2,
+   "mirror": false,
+   "coins": 430
+  },
+  {
+   "id": "berlin_02",
+   "number": 522,
+   "city": "berlin",
+   "song": "robot_dance",
+   "difficulty": "expert",
+   "speed": 1.2,
+   "mirror": false,
+   "coins": 430
+  },
+  {
+   "id": "berlin_03",
+   "number": 523,
+   "city": "berlin",
+   "song": "disco_light",
+   "difficulty": "expert",
+   "speed": 1.2,
+   "mirror": false,
+   "coins": 430
+  },
+  {
+   "id": "berlin_04",
+   "number": 524,
+   "city": "berlin",
+   "song": "hyper_rush",
+   "difficulty": "expert",
+   "speed": 1.2,
+   "mirror": false,
+   "coins": 430
+  },
+  {
+   "id": "berlin_05",
+   "number": 525,
+   "city": "berlin",
+   "song": "titan_march",
+   "difficulty": "expert",
+   "speed": 1.2,
+   "mirror": false,
+   "coins": 430
+  },
+  {
+   "id": "berlin_06",
+   "number": 526,
+   "city": "berlin",
+   "song": "disco_light",
+   "difficulty": "expert",
+   "speed": 1.235,
+   "mirror": true,
+   "coins": 430
+  },
+  {
+   "id": "berlin_07",
+   "number": 527,
+   "city": "berlin",
+   "song": "hyper_rush",
+   "difficulty": "expert",
+   "speed": 1.235,
+   "mirror": true,
+   "coins": 430
+  },
+  {
+   "id": "berlin_08",
+   "number": 528,
+   "city": "berlin",
+   "song": "titan_march",
+   "difficulty": "expert",
+   "speed": 1.235,
+   "mirror": true,
+   "coins": 430
+  },
+  {
+   "id": "berlin_09",
+   "number": 529,
+   "city": "berlin",
+   "song": "first_light",
+   "difficulty": "expert",
+   "speed": 1.235,
+   "mirror": true,
+   "coins": 430
+  },
+  {
+   "id": "berlin_10",
+   "number": 530,
+   "city": "berlin",
+   "song": "robot_dance",
+   "difficulty": "expert",
+   "speed": 1.235,
+   "mirror": true,
+   "coins": 430
+  },
+  {
+   "id": "berlin_11",
+   "number": 531,
+   "city": "berlin",
+   "song": "titan_march",
+   "difficulty": "expert",
+   "speed": 1.27,
+   "mirror": false,
+   "coins": 430
+  },
+  {
+   "id": "berlin_12",
+   "number": 532,
+   "city": "berlin",
+   "song": "first_light",
+   "difficulty": "expert",
+   "speed": 1.27,
+   "mirror": false,
+   "coins": 430
+  },
+  {
+   "id": "berlin_13",
+   "number": 533,
+   "city": "berlin",
+   "song": "robot_dance",
+   "difficulty": "expert",
+   "speed": 1.27,
+   "mirror": false,
+   "coins": 430
+  },
+  {
+   "id": "berlin_14",
+   "number": 534,
+   "city": "berlin",
+   "song": "disco_light",
+   "difficulty": "expert",
+   "speed": 1.27,
+   "mirror": false,
+   "coins": 430
+  },
+  {
+   "id": "berlin_15",
+   "number": 535,
+   "city": "berlin",
+   "song": "hyper_rush",
+   "difficulty": "expert",
+   "speed": 1.27,
+   "mirror": false,
+   "coins": 430
+  },
+  {
+   "id": "berlin_16",
+   "number": 536,
+   "city": "berlin",
+   "song": "robot_dance",
+   "difficulty": "expert",
+   "speed": 1.305,
+   "mirror": true,
+   "coins": 430
+  },
+  {
+   "id": "berlin_17",
+   "number": 537,
+   "city": "berlin",
+   "song": "disco_light",
+   "difficulty": "expert",
+   "speed": 1.305,
+   "mirror": true,
+   "coins": 430
+  },
+  {
+   "id": "berlin_18",
+   "number": 538,
+   "city": "berlin",
+   "song": "hyper_rush",
+   "difficulty": "expert",
+   "speed": 1.305,
+   "mirror": true,
+   "coins": 430
+  },
+  {
+   "id": "berlin_19",
+   "number": 539,
+   "city": "berlin",
+   "song": "titan_march",
+   "difficulty": "expert",
+   "speed": 1.305,
+   "mirror": true,
+   "coins": 430
+  },
+  {
+   "id": "berlin_20",
+   "number": 540,
+   "city": "berlin",
+   "song": "first_light",
+   "difficulty": "expert",
+   "speed": 1.305,
+   "mirror": true,
+   "coins": 490
   }
  ]
 }

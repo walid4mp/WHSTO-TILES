@@ -16,6 +16,7 @@ func _ready() -> void:
 	v.add_child(UI.strip(tabs, tabs.get_children().filter(func(b): return b.get_meta("on"))[0]))
 	if tab == "help": _helpers(v)
 	else:
+		if tab == "stage": v.add_child(_shuffle())
 		var g := GridContainer.new(); g.columns = 3 if tab != "stage" else 2; g.add_theme_constant_override("h_separation", 12); g.add_theme_constant_override("v_separation", 12); v.add_child(g)
 		for it in Library.shop: if it.kind == tab: g.add_child(_item(it))
 	v.add_child(UI.gap(10))
@@ -61,8 +62,12 @@ func _free() -> Control:
 	if left > 0: r.add_child(UI.ad_button(tr("watch"), func(): Game.take_ad_coins(); Sound.play("win"); main.reload(), {"h": 46, "w": 110, "size": 14, "r": 15}))
 	c.add_child(r); return c
 
+func _shuffle() -> Control:
+	var on: bool = Save.data.settings.shuffle; var c := UI.card(Color("2c2380") if on else UI.CARD, 20, Vector2(16, 12))
+	c.add_child(UI.add(UI.row(12), [UI.icon("shuffle", 34, UI.SKY), UI.add(UI.grow(UI.col(0)), [UI.wrap(UI.label(tr("shuffle"), 16, 700)), UI.wrap(UI.label(tr("shuffle_help"), 13, 500, UI.MUTE))]), UI.button(tr("in_use") if on else tr("use"), func(): Save.data.settings.shuffle = not on; Save.touch(); main.reload(), {"h": 46, "w": 100, "size": 14, "r": 15, "style": "main" if on else "soft"})])); return c
+
 func _item(it: Dictionary) -> Control:
-	var own := Game.owns(it.id); var on: bool = Game.equipped(it.kind).id == it.id; var art: Control
+	var own := Game.owns(it.id); var on: bool = Game.equipped(it.kind).id == it.id and not (it.kind == "stage" and Save.data.settings.shuffle); var art: Control
 	if it.kind == "stage": art = UI.fill(Color.WHITE, Color.WHITE, 14, {"tex": load("res://art/%s_thumb.webp" % it.get("art", "backdrop")), "hue": it.hue}); art.custom_minimum_size = Vector2(0, 104)
 	else: art = UI.pic(load("res://art/%s.png" % it.icon), 46 if it.kind == "fx" else 78, 78); art.modulate = UI.SKY if it.kind == "fx" else Color.WHITE
 	var foot: Control

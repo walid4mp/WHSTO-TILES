@@ -16,6 +16,8 @@ SONGS += [('kalinka', 'Folk', 'hype', 24, 0, 15), ('pixel_quest', O, 'electro', 
  ('gnawa_night', O, 'rhythm', 34, 64, 27), ('swan_lake', 'Tchaikovsky', 'classical', 35, 75, 23), ('ama_sunset', O, 'rhythm', 36, 90, 19), ('thunder_drop', O, 'hype', 37, 105, 15), ('symphony_40', 'Mozart', 'classical', 38, 140, 17)]
 SONGS += [('auld_lang_syne', 'Folk_sc', 'hype', 39, 0, 16), ('night_drift', O, 'hype', 40, 0, 16), ('sky_high', O, 'electro', 41 + 5, 5, 15), ('la_cucaracha', 'Folk_mx', 'rhythm', 51, 12, 13), ('wahran_nights', O, 'oriental', 42, 18, 19), ('pop_star', O, 'hype', 50, 26, 17),
  ('spring', 'Vivaldi', 'classical', 45, 32, 12), ('island_steel', O, 'rhythm', 44, 40, 17), ('iron_strings', O, 'hype', 41, 46, 14), ('sakura', 'Folk_jp', 'oriental', 47, 56, 24), ('sugar_plum', 'Tchaikovsky', 'classical', 43, 70, 9), ('hyper_rush', O, 'electro', 48, 85, 18), ('greensleeves', 'Folk_en', 'classical', 49, 110, 18), ('dune_drums', O, 'rhythm', 52, 130, 17)]
+SONGS += [('twinkle', 'Folk_fr', 'piano', 60, 0, 14), ('drunken_sailor', 'Folk_sea', 'hype', 57, 0, 12), ('disco_light', O, 'rhythm', 56, 0, 18), ('entertainer', 'Joplin', 'piano', 53, 7, 15), ('sax_nights', O, 'hype', 54, 14, 17), ('algiers_sun', O, 'oriental', 61, 22, 18), ('when_saints', 'Folk_us', 'rhythm', 65, 29, 25), ('robot_dance', O, 'electro', 66, 36, 17),
+ ('kalimba_rain', O, 'piano', 59, 44, 14), ('carol_bells', 'Leontovych', 'hype', 55, 52, 13), ('titan_march', O, 'hype', 58, 64, 15), ('scarborough', 'Folk_en', 'classical', 67, 78, 24), ('aures_fire', O, 'oriental', 63, 95, 17), ('toccata', 'Bach', 'classical', 62, 120, 11), ('first_light', O, 'electro', 64, 140, 24), ('dust_devil', O, 'hype', 68, 160, 14)]
 SONGS.sort(key=lambda s: s[4])
 # city, stars to open, (difficulty for first / second half), base speed, songs in rotation
 CITIES = [('algiers', 0, ('beginner', 'beginner'), .92, ['night_pulse', 'fur_elise', 'rain_strings', 'moon_letters', 'atlas_winds']),
@@ -40,7 +42,11 @@ CITIES = [('algiers', 0, ('beginner', 'beginner'), .92, ['night_pulse', 'fur_eli
  ('constantine', 1120, ('advanced', 'expert'), 1.12, ['wahran_nights', 'dabke_fire', 'dune_drums', 'fire_rai', 'night_drift']),
  ('kyoto', 1180, ('advanced', 'expert'), 1.13, ['sakura', 'spring', 'pop_star', 'sugar_plum', 'sky_high']),
  ('kingston', 1240, ('advanced', 'expert'), 1.15, ['island_steel', 'la_cucaracha', 'ama_sunset', 'beach_party', 'greensleeves']),
- ('las_vegas', 1300, ('expert', 'expert'), 1.18, ['iron_strings', 'hyper_rush', 'auld_lang_syne', 'thunder_drop', 'laser_show'])]
+ ('las_vegas', 1300, ('expert', 'expert'), 1.18, ['iron_strings', 'hyper_rush', 'auld_lang_syne', 'thunder_drop', 'laser_show']),
+ ('batna', 1360, ('advanced', 'expert'), 1.14, ['aures_fire', 'algiers_sun', 'desert_train', 'wahran_nights', 'dust_devil']),
+ ('new_orleans', 1420, ('advanced', 'expert'), 1.15, ['when_saints', 'entertainer', 'sax_nights', 'pop_star', 'la_cucaracha']),
+ ('venice', 1480, ('advanced', 'expert'), 1.16, ['toccata', 'spring', 'scarborough', 'carol_bells', 'william_tell']),
+ ('berlin', 1540, ('expert', 'expert'), 1.2, ['first_light', 'robot_dance', 'disco_light', 'hyper_rush', 'titan_march'])]
 PER_CITY = 20
 levels, n = [], 0
 for ci, (city, need, diffs, speed, rot) in enumerate(CITIES):

@@ -122,6 +122,10 @@ func take_ad_coins(day := today()) -> int:
 	add_coins(AD_COINS); return AD_COINS
 
 func owns(id: String) -> bool: return id in Save.data.owned or Library.item(id).get("price", 1) == 0
+## What the next song is played on: the chosen stage, or any owned one when shuffling.
+func stage_now() -> Dictionary:
+	if not Save.data.settings.shuffle: return equipped("stage")
+	return Library.shop.filter(func(x): return x.kind == "stage" and owns(x.id)).pick_random()
 func equipped(kind: String) -> Dictionary: return Library.item(Save.data.equipped[kind])
 
 ## Helpers: [id, minutes of wide touch, shields, price]
@@ -147,7 +151,9 @@ func buy(id: String) -> bool:
 	if owns(id) or it.is_empty() or it.has("season") or Save.data.coins < it.price: return false
 	Save.data.coins -= it.price; Save.data.owned.append(id); equip(id); return true
 func equip(id: String) -> void:
-	if owns(id): Save.data.equipped[Library.item(id).kind] = id; Save.touch(); changed.emit()
+	if owns(id):
+		if Library.item(id).kind == "stage": Save.data.settings.shuffle = false
+		Save.data.equipped[Library.item(id).kind] = id; Save.touch(); changed.emit()
 
 func today() -> int:  # local calendar day, so the gift renews at the player's midnight
 	return int(Time.get_unix_time_from_datetime_dict(Time.get_date_dict_from_system())) / 86400

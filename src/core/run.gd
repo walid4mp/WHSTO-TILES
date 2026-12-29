@@ -19,13 +19,16 @@ func marathon() -> bool: return job.mode == "marathon"
 func song() -> String: return job.playlist[lap % job.playlist.size()] if marathon() else job.song
 func step() -> int: return lap / 2 if marathon() else lap
 func difficulty() -> String: return difficulty_at(job.difficulty, step())
-func rate() -> float: return rate_at(step())
+func rate() -> float: return float(job.rate) if practice() else rate_at(step())
+## Slow, without failing, rewards or records.
+func practice() -> bool: return job.mode == "practice"
+const PRACTICE := [0.6, 0.8, 1.0]
 func songs_done() -> int: return floori(progress() + 0.0001)
 func now() -> Round: return laps[lap]
 
 func next_lap() -> Round:
 	lap += 1; var combo := laps[-1].combo if lap > 0 else 0
-	laps.append(Round.new(Library.chart(song(), difficulty()), bool(job.mirror) != (lap % 2 == 1), rate(), combo)); laps[-1].mark_gold(Rules.GOLD_TILES); laps[-1].mark_swipes(Rules.SWIPES[difficulty()])
+	laps.append(Round.new(Library.chart(song(), difficulty()), bool(job.mirror) != (lap % 2 == 1), rate(), combo)); laps[-1].mark_gold(0 if practice() else Rules.GOLD_TILES); laps[-1].mark_swipes(Rules.SWIPES[difficulty()])
 	if job.mode == "party": Party.rain(laps[-1], int(job.seed), lap)
 	return laps[-1]
 
