@@ -19,7 +19,9 @@ jobs:
       - name: Import
         run: godot --headless --import
       - name: Game tests
-        run: godot --headless res://tests/run.tscn
+        run: |
+          set -o pipefail; godot --headless res://tests/run.tscn 2>&1 | tee run.log
+          ! grep -q "SCRIPT ERROR" run.log
       - name: Songs match their tiles
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-numpy >/dev/null
@@ -36,6 +38,8 @@ jobs:
         with:
           path: ~/.local/share/godot/export_templates
           key: templates-${{ env.GODOT }}
+      - uses: actions/cache@v4
+        with: { path: ~/.gradle/caches, key: "gradle-${{ env.GODOT }}-1" }
       # Same debug key every time, so a new test build installs over the old one and keeps progress.
       - uses: actions/cache@v4
         with: { path: ~/.android/debug.keystore, key: debug-keystore-v1 }

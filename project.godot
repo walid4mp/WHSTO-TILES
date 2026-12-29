@@ -16,6 +16,7 @@ Library="*res://src/core/library.gd"
 Save="*res://src/core/save.gd"
 Game="*res://src/core/game.gd"
 Sound="*res://src/core/sound.gd"
+Ads="*res://src/core/ads.gd"
 
 [audio]
 driver/output_latency.android=15
@@ -43,3 +44,7 @@ renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 textures/canvas_textures/default_texture_filter=2
 environment/defaults/default_clear_color=Color(0.031, 0.027, 0.094, 1)
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/whsto_ads/plugin.cfg")

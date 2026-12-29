@@ -16,6 +16,15 @@ export/android/debug_keystore = "$KEY"
 export/android/debug_keystore_user = "androiddebugkey"
 export/android/debug_keystore_pass = "android"
 CFGEOF
+# Gradle project from Godot's own template, plus our Java ad bridge.
+VER=$(godot --version | cut -d. -f1-3); case "$VER" in *.stable) ;; *) VER="$V.stable";; esac
+T="$HOME/.local/share/godot/export_templates/$VER"
+if [ "$(cat android/.build_version 2>/dev/null)" != "$VER" ]; then
+  rm -rf android/build; mkdir -p android/build; unzip -qo "$T/android_source.zip" -d android/build
+  touch android/build/.gdignore; chmod +x android/build/gradlew; printf '%s' "$VER" > android/.build_version
+fi
+rm -rf android/build/src/main/java/com/whsto; cp -r addons/whsto_ads/java/com android/build/src/main/java/
+export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$KEY" GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
 godot --headless --import >/dev/null 2>&1 || true
 godot --headless --export-debug Android build/whsto-tiles-debug.apk
 BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
