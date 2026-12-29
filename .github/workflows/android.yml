@@ -26,8 +26,15 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-numpy >/dev/null
           /usr/bin/python3 tests/test_sync.py
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: ls -d /usr/lib/postgresql/*/bin || sudo apt-get install -y -qq postgresql
+      - run: supabase/tests/run.sh
   apk:
-    needs: test
+    needs: [test, database]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
