@@ -1,0 +1,15 @@
+[
+ {"id":"electric","kind":"tile","price":0,"icon":"tiles/0","a":["1477ff","7fd4ff"],"b":["6a22e6","c79bff"]},
+ {"id":"violet","kind":"tile","price":300,"icon":"tiles/1","a":["6a22e6","c79bff"],"b":["a01fd6","f0b0ff"]},
+ {"id":"neon_rose","kind":"tile","price":800,"icon":"tiles/2","a":["e01f63","ffa3c4"],"b":["7a1fe0","d3a8ff"]},
+ {"id":"gold","kind":"tile","price":2400,"icon":"tiles/3","a":["c98a1a","ffe39a"],"b":["a85a10","ffd07a"]},
+ {"id":"aurora","kind":"tile","price":1200,"icon":"tiles/4","a":["0a9e8f","9dfff0"],"b":["1477ff","7fd4ff"]},
+ {"id":"midnight","kind":"tile","price":3000,"icon":"tiles/5","a":["262a5a","aab4ff"],"b":["3a3f8a","d6dbff"]},
+ {"id":"stage_blue","kind":"stage","price":0,"hue":0.0},
+ {"id":"stage_rose","kind":"stage","price":900,"hue":0.17},
+ {"id":"stage_teal","kind":"stage","price":900,"hue":-0.2},
+ {"id":"stage_ember","kind":"stage","price":1800,"hue":0.33},
+ {"id":"fx_shards","kind":"fx","price":0,"icon":"icons/play"},
+ {"id":"fx_stars","kind":"fx","price":600,"icon":"icons/star"},
+ {"id":"fx_notes","kind":"fx","price":600,"icon":"icons/music"}
+]

@@ -1,0 +1,1031 @@
+{
+ "cities": [
+  {
+   "id": "algiers",
+   "stars": 0,
+   "difficulty": "beginner"
+  },
+  {
+   "id": "oran",
+   "stars": 24,
+   "difficulty": "medium"
+  },
+  {
+   "id": "tunis",
+   "stars": 60,
+   "difficulty": "advanced"
+  },
+  {
+   "id": "cairo",
+   "stars": 110,
+   "difficulty": "advanced"
+  },
+  {
+   "id": "paris",
+   "stars": 170,
+   "difficulty": "expert"
+  }
+ ],
+ "levels": [
+  {
+   "id": "algiers_01",
+   "number": 1,
+   "city": "algiers",
+   "song": "night_pulse",
+   "difficulty": "beginner",
+   "speed": 0.92,
+   "mirror": false,
+   "coins": 40
+  },
+  {
+   "id": "algiers_02",
+   "number": 2,
+   "city": "algiers",
+   "song": "fur_elise",
+   "difficulty": "beginner",
+   "speed": 0.92,
+   "mirror": false,
+   "coins": 40
+  },
+  {
+   "id": "algiers_03",
+   "number": 3,
+   "city": "algiers",
+   "song": "rain_strings",
+   "difficulty": "beginner",
+   "speed": 0.92,
+   "mirror": false,
+   "coins": 40
+  },
+  {
+   "id": "algiers_04",
+   "number": 4,
+   "city": "algiers",
+   "song": "moon_letters",
+   "difficulty": "beginner",
+   "speed": 0.92,
+   "mirror": false,
+   "coins": 40
+  },
+  {
+   "id": "algiers_05",
+   "number": 5,
+   "city": "algiers",
+   "song": "atlas_winds",
+   "difficulty": "beginner",
+   "speed": 0.92,
+   "mirror": false,
+   "coins": 40
+  },
+  {
+   "id": "algiers_06",
+   "number": 6,
+   "city": "algiers",
+   "song": "rain_strings",
+   "difficulty": "beginner",
+   "speed": 0.955,
+   "mirror": true,
+   "coins": 40
+  },
+  {
+   "id": "algiers_07",
+   "number": 7,
+   "city": "algiers",
+   "song": "moon_letters",
+   "difficulty": "beginner",
+   "speed": 0.955,
+   "mirror": true,
+   "coins": 40
+  },
+  {
+   "id": "algiers_08",
+   "number": 8,
+   "city": "algiers",
+   "song": "atlas_winds",
+   "difficulty": "beginner",
+   "speed": 0.955,
+   "mirror": true,
+   "coins": 40
+  },
+  {
+   "id": "algiers_09",
+   "number": 9,
+   "city": "algiers",
+   "song": "night_pulse",
+   "difficulty": "beginner",
+   "speed": 0.955,
+   "mirror": true,
+   "coins": 40
+  },
+  {
+   "id": "algiers_10",
+   "number": 10,
+   "city": "algiers",
+   "song": "fur_elise",
+   "difficulty": "beginner",
+   "speed": 0.955,
+   "mirror": true,
+   "coins": 40
+  },
+  {
+   "id": "algiers_11",
+   "number": 11,
+   "city": "algiers",
+   "song": "atlas_winds",
+   "difficulty": "beginner",
+   "speed": 0.99,
+   "mirror": false,
+   "coins": 40
+  },
+  {
+   "id": "algiers_12",
+   "number": 12,
+   "city": "algiers",
+   "song": "night_pulse",
+   "difficulty": "beginner",
+   "speed": 0.99,
+   "mirror": false,
+   "coins": 40
+  },
+  {
+   "id": "algiers_13",
+   "number": 13,
+   "city": "algiers",
+   "song": "fur_elise",
+   "difficulty": "beginner",
+   "speed": 0.99,
+   "mirror": false,
+   "coins": 40
+  },
+  {
+   "id": "algiers_14",
+   "number": 14,
+   "city": "algiers",
+   "song": "rain_strings",
+   "difficulty": "beginner",
+   "speed": 0.99,
+   "mirror": false,
+   "coins": 40
+  },
+  {
+   "id": "algiers_15",
+   "number": 15,
+   "city": "algiers",
+   "song": "moon_letters",
+   "difficulty": "beginner",
+   "speed": 0.99,
+   "mirror": false,
+   "coins": 40
+  },
+  {
+   "id": "algiers_16",
+   "number": 16,
+   "city": "algiers",
+   "song": "fur_elise",
+   "difficulty": "beginner",
+   "speed": 1.025,
+   "mirror": true,
+   "coins": 40
+  },
+  {
+   "id": "algiers_17",
+   "number": 17,
+   "city": "algiers",
+   "song": "rain_strings",
+   "difficulty": "beginner",
+   "speed": 1.025,
+   "mirror": true,
+   "coins": 40
+  },
+  {
+   "id": "algiers_18",
+   "number": 18,
+   "city": "algiers",
+   "song": "moon_letters",
+   "difficulty": "beginner",
+   "speed": 1.025,
+   "mirror": true,
+   "coins": 40
+  },
+  {
+   "id": "algiers_19",
+   "number": 19,
+   "city": "algiers",
+   "song": "atlas_winds",
+   "difficulty": "beginner",
+   "speed": 1.025,
+   "mirror": true,
+   "coins": 40
+  },
+  {
+   "id": "algiers_20",
+   "number": 20,
+   "city": "algiers",
+   "song": "night_pulse",
+   "difficulty": "beginner",
+   "speed": 1.025,
+   "mirror": true,
+   "coins": 100
+  },
+  {
+   "id": "oran_01",
+   "number": 21,
+   "city": "oran",
+   "song": "atlas_winds",
+   "difficulty": "beginner",
+   "speed": 1.0,
+   "mirror": false,
+   "coins": 55
+  },
+  {
+   "id": "oran_02",
+   "number": 22,
+   "city": "oran",
+   "song": "night_pulse",
+   "difficulty": "beginner",
+   "speed": 1.0,
+   "mirror": false,
+   "coins": 55
+  },
+  {
+   "id": "oran_03",
+   "number": 23,
+   "city": "oran",
+   "song": "moon_letters",
+   "difficulty": "beginner",
+   "speed": 1.0,
+   "mirror": false,
+   "coins": 55
+  },
+  {
+   "id": "oran_04",
+   "number": 24,
+   "city": "oran",
+   "song": "fur_elise",
+   "difficulty": "beginner",
+   "speed": 1.0,
+   "mirror": false,
+   "coins": 55
+  },
+  {
+   "id": "oran_05",
+   "number": 25,
+   "city": "oran",
+   "song": "neon_casbah",
+   "difficulty": "beginner",
+   "speed": 1.0,
+   "mirror": false,
+   "coins": 55
+  },
+  {
+   "id": "oran_06",
+   "number": 26,
+   "city": "oran",
+   "song": "moon_letters",
+   "difficulty": "beginner",
+   "speed": 1.035,
+   "mirror": true,
+   "coins": 55
+  },
+  {
+   "id": "oran_07",
+   "number": 27,
+   "city": "oran",
+   "song": "fur_elise",
+   "difficulty": "beginner",
+   "speed": 1.035,
+   "mirror": true,
+   "coins": 55
+  },
+  {
+   "id": "oran_08",
+   "number": 28,
+   "city": "oran",
+   "song": "neon_casbah",
+   "difficulty": "beginner",
+   "speed": 1.035,
+   "mirror": true,
+   "coins": 55
+  },
+  {
+   "id": "oran_09",
+   "number": 29,
+   "city": "oran",
+   "song": "atlas_winds",
+   "difficulty": "beginner",
+   "speed": 1.035,
+   "mirror": true,
+   "coins": 55
+  },
+  {
+   "id": "oran_10",
+   "number": 30,
+   "city": "oran",
+   "song": "night_pulse",
+   "difficulty": "beginner",
+   "speed": 1.035,
+   "mirror": true,
+   "coins": 55
+  },
+  {
+   "id": "oran_11",
+   "number": 31,
+   "city": "oran",
+   "song": "neon_casbah",
+   "difficulty": "medium",
+   "speed": 1.07,
+   "mirror": false,
+   "coins": 55
+  },
+  {
+   "id": "oran_12",
+   "number": 32,
+   "city": "oran",
+   "song": "atlas_winds",
+   "difficulty": "medium",
+   "speed": 1.07,
+   "mirror": false,
+   "coins": 55
+  },
+  {
+   "id": "oran_13",
+   "number": 33,
+   "city": "oran",
+   "song": "night_pulse",
+   "difficulty": "medium",
+   "speed": 1.07,
+   "mirror": false,
+   "coins": 55
+  },
+  {
+   "id": "oran_14",
+   "number": 34,
+   "city": "oran",
+   "song": "moon_letters",
+   "difficulty": "medium",
+   "speed": 1.07,
+   "mirror": false,
+   "coins": 55
+  },
+  {
+   "id": "oran_15",
+   "number": 35,
+   "city": "oran",
+   "song": "fur_elise",
+   "difficulty": "medium",
+   "speed": 1.07,
+   "mirror": false,
+   "coins": 55
+  },
+  {
+   "id": "oran_16",
+   "number": 36,
+   "city": "oran",
+   "song": "night_pulse",
+   "difficulty": "medium",
+   "speed": 1.105,
+   "mirror": true,
+   "coins": 55
+  },
+  {
+   "id": "oran_17",
+   "number": 37,
+   "city": "oran",
+   "song": "moon_letters",
+   "difficulty": "medium",
+   "speed": 1.105,
+   "mirror": true,
+   "coins": 55
+  },
+  {
+   "id": "oran_18",
+   "number": 38,
+   "city": "oran",
+   "song": "fur_elise",
+   "difficulty": "medium",
+   "speed": 1.105,
+   "mirror": true,
+   "coins": 55
+  },
+  {
+   "id": "oran_19",
+   "number": 39,
+   "city": "oran",
+   "song": "neon_casbah",
+   "difficulty": "medium",
+   "speed": 1.105,
+   "mirror": true,
+   "coins": 55
+  },
+  {
+   "id": "oran_20",
+   "number": 40,
+   "city": "oran",
+   "song": "atlas_winds",
+   "difficulty": "medium",
+   "speed": 1.105,
+   "mirror": true,
+   "coins": 115
+  },
+  {
+   "id": "tunis_01",
+   "number": 41,
+   "city": "tunis",
+   "song": "neon_casbah",
+   "difficulty": "medium",
+   "speed": 1.0,
+   "mirror": false,
+   "coins": 70
+  },
+  {
+   "id": "tunis_02",
+   "number": 42,
+   "city": "tunis",
+   "song": "rain_strings",
+   "difficulty": "medium",
+   "speed": 1.0,
+   "mirror": false,
+   "coins": 70
+  },
+  {
+   "id": "tunis_03",
+   "number": 43,
+   "city": "tunis",
+   "song": "desert_train",
+   "difficulty": "medium",
+   "speed": 1.0,
+   "mirror": false,
+   "coins": 70
+  },
+  {
+   "id": "tunis_04",
+   "number": 44,
+   "city": "tunis",
+   "song": "night_pulse",
+   "difficulty": "medium",
+   "speed": 1.0,
+   "mirror": false,
+   "coins": 70
+  },
+  {
+   "id": "tunis_05",
+   "number": 45,
+   "city": "tunis",
+   "song": "atlas_winds",
+   "difficulty": "medium",
+   "speed": 1.0,
+   "mirror": false,
+   "coins": 70
+  },
+  {
+   "id": "tunis_06",
+   "number": 46,
+   "city": "tunis",
+   "song": "desert_train",
+   "difficulty": "medium",
+   "speed": 1.035,
+   "mirror": true,
+   "coins": 70
+  },
+  {
+   "id": "tunis_07",
+   "number": 47,
+   "city": "tunis",
+   "song": "night_pulse",
+   "difficulty": "medium",
+   "speed": 1.035,
+   "mirror": true,
+   "coins": 70
+  },
+  {
+   "id": "tunis_08",
+   "number": 48,
+   "city": "tunis",
+   "song": "atlas_winds",
+   "difficulty": "medium",
+   "speed": 1.035,
+   "mirror": true,
+   "coins": 70
+  },
+  {
+   "id": "tunis_09",
+   "number": 49,
+   "city": "tunis",
+   "song": "neon_casbah",
+   "difficulty": "medium",
+   "speed": 1.035,
+   "mirror": true,
+   "coins": 70
+  },
+  {
+   "id": "tunis_10",
+   "number": 50,
+   "city": "tunis",
+   "song": "rain_strings",
+   "difficulty": "medium",
+   "speed": 1.035,
+   "mirror": true,
+   "coins": 70
+  },
+  {
+   "id": "tunis_11",
+   "number": 51,
+   "city": "tunis",
+   "song": "atlas_winds",
+   "difficulty": "advanced",
+   "speed": 1.07,
+   "mirror": false,
+   "coins": 70
+  },
+  {
+   "id": "tunis_12",
+   "number": 52,
+   "city": "tunis",
+   "song": "neon_casbah",
+   "difficulty": "advanced",
+   "speed": 1.07,
+   "mirror": false,
+   "coins": 70
+  },
+  {
+   "id": "tunis_13",
+   "number": 53,
+   "city": "tunis",
+   "song": "rain_strings",
+   "difficulty": "advanced",
+   "speed": 1.07,
+   "mirror": false,
+   "coins": 70
+  },
+  {
+   "id": "tunis_14",
+   "number": 54,
+   "city": "tunis",
+   "song": "desert_train",
+   "difficulty": "advanced",
+   "speed": 1.07,
+   "mirror": false,
+   "coins": 70
+  },
+  {
+   "id": "tunis_15",
+   "number": 55,
+   "city": "tunis",
+   "song": "night_pulse",
+   "difficulty": "advanced",
+   "speed": 1.07,
+   "mirror": false,
+   "coins": 70
+  },
+  {
+   "id": "tunis_16",
+   "number": 56,
+   "city": "tunis",
+   "song": "rain_strings",
+   "difficulty": "advanced",
+   "speed": 1.105,
+   "mirror": true,
+   "coins": 70
+  },
+  {
+   "id": "tunis_17",
+   "number": 57,
+   "city": "tunis",
+   "song": "desert_train",
+   "difficulty": "advanced",
+   "speed": 1.105,
+   "mirror": true,
+   "coins": 70
+  },
+  {
+   "id": "tunis_18",
+   "number": 58,
+   "city": "tunis",
+   "song": "night_pulse",
+   "difficulty": "advanced",
+   "speed": 1.105,
+   "mirror": true,
+   "coins": 70
+  },
+  {
+   "id": "tunis_19",
+   "number": 59,
+   "city": "tunis",
+   "song": "atlas_winds",
+   "difficulty": "advanced",
+   "speed": 1.105,
+   "mirror": true,
+   "coins": 70
+  },
+  {
+   "id": "tunis_20",
+   "number": 60,
+   "city": "tunis",
+   "song": "neon_casbah",
+   "difficulty": "advanced",
+   "speed": 1.105,
+   "mirror": true,
+   "coins": 130
+  },
+  {
+   "id": "cairo_01",
+   "number": 61,
+   "city": "cairo",
+   "song": "desert_train",
+   "difficulty": "advanced",
+   "speed": 1.04,
+   "mirror": false,
+   "coins": 85
+  },
+  {
+   "id": "cairo_02",
+   "number": 62,
+   "city": "cairo",
+   "song": "turkish_march",
+   "difficulty": "advanced",
+   "speed": 1.04,
+   "mirror": false,
+   "coins": 85
+  },
+  {
+   "id": "cairo_03",
+   "number": 63,
+   "city": "cairo",
+   "song": "neon_casbah",
+   "difficulty": "advanced",
+   "speed": 1.04,
+   "mirror": false,
+   "coins": 85
+  },
+  {
+   "id": "cairo_04",
+   "number": 64,
+   "city": "cairo",
+   "song": "moon_letters",
+   "difficulty": "advanced",
+   "speed": 1.04,
+   "mirror": false,
+   "coins": 85
+  },
+  {
+   "id": "cairo_05",
+   "number": 65,
+   "city": "cairo",
+   "song": "night_pulse",
+   "difficulty": "advanced",
+   "speed": 1.04,
+   "mirror": false,
+   "coins": 85
+  },
+  {
+   "id": "cairo_06",
+   "number": 66,
+   "city": "cairo",
+   "song": "neon_casbah",
+   "difficulty": "advanced",
+   "speed": 1.075,
+   "mirror": true,
+   "coins": 85
+  },
+  {
+   "id": "cairo_07",
+   "number": 67,
+   "city": "cairo",
+   "song": "moon_letters",
+   "difficulty": "advanced",
+   "speed": 1.075,
+   "mirror": true,
+   "coins": 85
+  },
+  {
+   "id": "cairo_08",
+   "number": 68,
+   "city": "cairo",
+   "song": "night_pulse",
+   "difficulty": "advanced",
+   "speed": 1.075,
+   "mirror": true,
+   "coins": 85
+  },
+  {
+   "id": "cairo_09",
+   "number": 69,
+   "city": "cairo",
+   "song": "desert_train",
+   "difficulty": "advanced",
+   "speed": 1.075,
+   "mirror": true,
+   "coins": 85
+  },
+  {
+   "id": "cairo_10",
+   "number": 70,
+   "city": "cairo",
+   "song": "turkish_march",
+   "difficulty": "advanced",
+   "speed": 1.075,
+   "mirror": true,
+   "coins": 85
+  },
+  {
+   "id": "cairo_11",
+   "number": 71,
+   "city": "cairo",
+   "song": "night_pulse",
+   "difficulty": "advanced",
+   "speed": 1.11,
+   "mirror": false,
+   "coins": 85
+  },
+  {
+   "id": "cairo_12",
+   "number": 72,
+   "city": "cairo",
+   "song": "desert_train",
+   "difficulty": "advanced",
+   "speed": 1.11,
+   "mirror": false,
+   "coins": 85
+  },
+  {
+   "id": "cairo_13",
+   "number": 73,
+   "city": "cairo",
+   "song": "turkish_march",
+   "difficulty": "advanced",
+   "speed": 1.11,
+   "mirror": false,
+   "coins": 85
+  },
+  {
+   "id": "cairo_14",
+   "number": 74,
+   "city": "cairo",
+   "song": "neon_casbah",
+   "difficulty": "advanced",
+   "speed": 1.11,
+   "mirror": false,
+   "coins": 85
+  },
+  {
+   "id": "cairo_15",
+   "number": 75,
+   "city": "cairo",
+   "song": "moon_letters",
+   "difficulty": "advanced",
+   "speed": 1.11,
+   "mirror": false,
+   "coins": 85
+  },
+  {
+   "id": "cairo_16",
+   "number": 76,
+   "city": "cairo",
+   "song": "turkish_march",
+   "difficulty": "advanced",
+   "speed": 1.145,
+   "mirror": true,
+   "coins": 85
+  },
+  {
+   "id": "cairo_17",
+   "number": 77,
+   "city": "cairo",
+   "song": "neon_casbah",
+   "difficulty": "advanced",
+   "speed": 1.145,
+   "mirror": true,
+   "coins": 85
+  },
+  {
+   "id": "cairo_18",
+   "number": 78,
+   "city": "cairo",
+   "song": "moon_letters",
+   "difficulty": "advanced",
+   "speed": 1.145,
+   "mirror": true,
+   "coins": 85
+  },
+  {
+   "id": "cairo_19",
+   "number": 79,
+   "city": "cairo",
+   "song": "night_pulse",
+   "difficulty": "advanced",
+   "speed": 1.145,
+   "mirror": true,
+   "coins": 85
+  },
+  {
+   "id": "cairo_20",
+   "number": 80,
+   "city": "cairo",
+   "song": "desert_train",
+   "difficulty": "advanced",
+   "speed": 1.145,
+   "mirror": true,
+   "coins": 145
+  },
+  {
+   "id": "paris_01",
+   "number": 81,
+   "city": "paris",
+   "song": "turkish_march",
+   "difficulty": "advanced",
+   "speed": 1.06,
+   "mirror": false,
+   "coins": 100
+  },
+  {
+   "id": "paris_02",
+   "number": 82,
+   "city": "paris",
+   "song": "desert_train",
+   "difficulty": "advanced",
+   "speed": 1.06,
+   "mirror": false,
+   "coins": 100
+  },
+  {
+   "id": "paris_03",
+   "number": 83,
+   "city": "paris",
+   "song": "fur_elise",
+   "difficulty": "advanced",
+   "speed": 1.06,
+   "mirror": false,
+   "coins": 100
+  },
+  {
+   "id": "paris_04",
+   "number": 84,
+   "city": "paris",
+   "song": "night_pulse",
+   "difficulty": "advanced",
+   "speed": 1.06,
+   "mirror": false,
+   "coins": 100
+  },
+  {
+   "id": "paris_05",
+   "number": 85,
+   "city": "paris",
+   "song": "neon_casbah",
+   "difficulty": "advanced",
+   "speed": 1.06,
+   "mirror": false,
+   "coins": 100
+  },
+  {
+   "id": "paris_06",
+   "number": 86,
+   "city": "paris",
+   "song": "fur_elise",
+   "difficulty": "advanced",
+   "speed": 1.095,
+   "mirror": true,
+   "coins": 100
+  },
+  {
+   "id": "paris_07",
+   "number": 87,
+   "city": "paris",
+   "song": "night_pulse",
+   "difficulty": "advanced",
+   "speed": 1.095,
+   "mirror": true,
+   "coins": 100
+  },
+  {
+   "id": "paris_08",
+   "number": 88,
+   "city": "paris",
+   "song": "neon_casbah",
+   "difficulty": "advanced",
+   "speed": 1.095,
+   "mirror": true,
+   "coins": 100
+  },
+  {
+   "id": "paris_09",
+   "number": 89,
+   "city": "paris",
+   "song": "turkish_march",
+   "difficulty": "advanced",
+   "speed": 1.095,
+   "mirror": true,
+   "coins": 100
+  },
+  {
+   "id": "paris_10",
+   "number": 90,
+   "city": "paris",
+   "song": "desert_train",
+   "difficulty": "advanced",
+   "speed": 1.095,
+   "mirror": true,
+   "coins": 100
+  },
+  {
+   "id": "paris_11",
+   "number": 91,
+   "city": "paris",
+   "song": "neon_casbah",
+   "difficulty": "expert",
+   "speed": 1.13,
+   "mirror": false,
+   "coins": 100
+  },
+  {
+   "id": "paris_12",
+   "number": 92,
+   "city": "paris",
+   "song": "turkish_march",
+   "difficulty": "expert",
+   "speed": 1.13,
+   "mirror": false,
+   "coins": 100
+  },
+  {
+   "id": "paris_13",
+   "number": 93,
+   "city": "paris",
+   "song": "desert_train",
+   "difficulty": "expert",
+   "speed": 1.13,
+   "mirror": false,
+   "coins": 100
+  },
+  {
+   "id": "paris_14",
+   "number": 94,
+   "city": "paris",
+   "song": "fur_elise",
+   "difficulty": "expert",
+   "speed": 1.13,
+   "mirror": false,
+   "coins": 100
+  },
+  {
+   "id": "paris_15",
+   "number": 95,
+   "city": "paris",
+   "song": "night_pulse",
+   "difficulty": "expert",
+   "speed": 1.13,
+   "mirror": false,
+   "coins": 100
+  },
+  {
+   "id": "paris_16",
+   "number": 96,
+   "city": "paris",
+   "song": "desert_train",
+   "difficulty": "expert",
+   "speed": 1.165,
+   "mirror": true,
+   "coins": 100
+  },
+  {
+   "id": "paris_17",
+   "number": 97,
+   "city": "paris",
+   "song": "fur_elise",
+   "difficulty": "expert",
+   "speed": 1.165,
+   "mirror": true,
+   "coins": 100
+  },
+  {
+   "id": "paris_18",
+   "number": 98,
+   "city": "paris",
+   "song": "night_pulse",
+   "difficulty": "expert",
+   "speed": 1.165,
+   "mirror": true,
+   "coins": 100
+  },
+  {
+   "id": "paris_19",
+   "number": 99,
+   "city": "paris",
+   "song": "neon_casbah",
+   "difficulty": "expert",
+   "speed": 1.165,
+   "mirror": true,
+   "coins": 100
+  },
+  {
+   "id": "paris_20",
+   "number": 100,
+   "city": "paris",
+   "song": "turkish_march",
+   "difficulty": "expert",
+   "speed": 1.165,
+   "mirror": true,
+   "coins": 160
+  }
+ ]
+}

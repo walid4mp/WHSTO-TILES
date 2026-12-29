@@ -1,0 +1,82 @@
+[
+ {
+  "id": "night_pulse",
+  "artist": "WHSTO Originals",
+  "genre": "electro",
+  "cover": 0,
+  "stars": 0,
+  "preview": 31,
+  "bpm": 128,
+  "length": 72.875
+ },
+ {
+  "id": "fur_elise",
+  "artist": "Beethoven",
+  "genre": "classical",
+  "cover": 2,
+  "stars": 0,
+  "preview": 2,
+  "bpm": 146,
+  "length": 69.37
+ },
+ {
+  "id": "rain_strings",
+  "artist": "WHSTO Originals",
+  "genre": "piano",
+  "cover": 3,
+  "stars": 0,
+  "preview": 36,
+  "bpm": 84,
+  "length": 74.929
+ },
+ {
+  "id": "atlas_winds",
+  "artist": "WHSTO Originals",
+  "genre": "oriental",
+  "cover": 1,
+  "stars": 8,
+  "preview": 47,
+  "bpm": 96,
+  "length": 71.0
+ },
+ {
+  "id": "moon_letters",
+  "artist": "WHSTO Originals",
+  "genre": "electro",
+  "cover": 7,
+  "stars": 20,
+  "preview": 39,
+  "bpm": 104,
+  "length": 70.423
+ },
+ {
+  "id": "neon_casbah",
+  "artist": "WHSTO Originals",
+  "genre": "oriental",
+  "cover": 6,
+  "stars": 36,
+  "preview": 27,
+  "bpm": 112,
+  "length": 74.214
+ },
+ {
+  "id": "desert_train",
+  "artist": "WHSTO Originals",
+  "genre": "rhythm",
+  "cover": 4,
+  "stars": 56,
+  "preview": 29,
+  "bpm": 140,
+  "length": 73.786
+ },
+ {
+  "id": "turkish_march",
+  "artist": "Mozart",
+  "genre": "classical",
+  "cover": 5,
+  "stars": 80,
+  "preview": 18,
+  "bpm": 127,
+  "length": 95.624
+ }
+]

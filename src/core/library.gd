@@ -1,0 +1,48 @@
+extends Node
+## Read-only catalogue: songs, charts, cities, levels and shop items, all from data files.
+
+var songs: Array = []
+var cities: Array = []
+var levels: Array = []
+var shop: Array = []
+var _charts := {}
+
+func _enter_tree() -> void:
+	songs = read("res://data/songs.json")
+	var l: Dictionary = read("res://data/levels.json")
+	cities = l.cities; levels = l.levels
+	shop = read("res://data/shop.json")
+
+static func read(path: String) -> Variant:
+	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if v == null: push_error("Bad data file: " + path)
+	return v
+
+func find(list: Array, id: String) -> Dictionary:
+	for x in list:
+		if x.id == id: return x
+	return {}
+func song(id: String) -> Dictionary: return find(songs, id)
+func level(id: String) -> Dictionary: return find(levels, id)
+func item(id: String) -> Dictionary: return find(shop, id)
+func in_city(city: String) -> Array: return levels.filter(func(x): return x.city == city)
+func level_after(id: String) -> Dictionary:
+	for i in levels.size() - 1:
+		if levels[i].id == id: return levels[i + 1]
+	return {}
+func chart(song_id: String, difficulty: String) -> Array:
+	if not _charts.has(song_id): _charts[song_id] = read("res://data/charts/%s.json" % song_id)
+	return _charts[song_id].charts[difficulty]
+func audio(song_id: String) -> AudioStream: return load("res://audio/songs/%s.ogg" % song_id)
+func cover(i: int) -> Texture2D: return load("res://art/covers/%d.webp" % i)
+
+## The same daily and weekly challenge for everyone, derived from the UTC date.
+func challenge(kind: String, unix := Time.get_unix_time_from_system()) -> Dictionary:
+	var weekly := kind == "weekly"
+	var span := 604800 if weekly else 86400
+	var shift := 259200 if weekly else 0  # weeks start on Monday
+	var n := int(unix + shift) / span
+	var h := hash("%s:%d" % [kind, n])
+	var s: Dictionary = songs[h % songs.size()]
+	return {"id": "%s_%d" % [kind, n], "kind": kind, "song": s.id, "difficulty": ["advanced", "expert"][(h / 97) % 2] if weekly else ["beginner", "medium", "medium"][(h / 97) % 3],
+		"speed": 1.1 if weekly else 1.0, "mirror": (h / 7) % 2 == 1, "coins": 600 if weekly else 150, "ends": (n + 1) * span - shift}
