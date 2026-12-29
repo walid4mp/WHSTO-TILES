@@ -160,3 +160,59 @@ dubai,دبي,Dubai,Dubaï
 london,لندن,London,Londres
 tokyo,طوكيو,Tokyo,Tokyo
 new_york,نيويورك,New York,New York
+hype,حماسي,Hype,Énergie
+fever,حماس!,Fever!,Fièvre !
+slip,مكان فارغ,Empty spot,Vide
+slip_warn,ضغطة أخرى وتخسر,One more ends the show,Encore une et c'est fini
+slip_title,ضغطت مرتين على مكان فارغ,Two taps on empty spots,Deux touches dans le vide
+shield_used,أنقذك الدرع,Shield saved you,Bouclier utilisé
+shields_left,بقي لك: %d,Left: %d,Restant : %d
+missions,المهام,Missions,Missions
+missions_bonus,أكمل المهام الثلاث واحصل على درع إضافي,Finish all three for an extra shield,Termine les trois pour un bouclier en plus
+m_plays,قدّم %s عروض,Play %s shows,Joue %s shows
+m_perfects,اضغط %s مربع بتوقيت مثالي,Hit %s perfect tiles,Réussis %s tuiles parfaites
+m_stars,اجمع %s نجوم في عروضك,Earn %s stars in your shows,Gagne %s étoiles en jouant
+m_combo,اصنع كومبو %s,Reach a combo of %s,Atteins un combo de %s
+m_laps,صِل إلى الجولة الثانية,Reach round 2,Atteins le tour 2
+m_score,اجمع %s نقطة,Score %s points,Marque %s points
+m_holds,اعزف %s مربعاً طويلاً,Play %s long tiles,Joue %s tuiles longues
+helpers,المساعدات,Helpers,Aides
+avatars,الصور,Avatars,Avatars
+wide_name,لمس أوسع,Wide touch,Touche large
+wide_help,مربعات أعرض، واللمسة القريبة من المربع تُحتسب,"Wider tiles, and touches close to a tile count","Tuiles plus larges, une touche proche compte"
+shield_name,درع,Shield,Bouclier
+shield_help,ينقذك تلقائياً من خطأ واحد دون أن تتوقف الأغنية,Saves you from one mistake without stopping the song,Te sauve d'une erreur sans arrêter la musique
+active_for,يعمل لمدة %d دقيقة,Active for %d min,Actif pour %d min
+you_have,لديك: %d,You have: %d,Tu en as : %d
+minutes,%d دقيقة,%d minutes,%d minutes
+n_shields,العدد: %d,Pack of %d,Lot de %d
+ad_wide,شاهد إعلاناً وجرّبه %d دقائق,"Watch an ad, try it for %d min",Une pub : %d min d'essai
+lava,حمم,Lava,Lave
+emerald,زمرد,Emerald,Émeraude
+ice,جليد,Ice,Glace
+candy,حلوى,Candy,Bonbon
+stage_sunset,غروب النيون,Neon sunset,Coucher néon
+stage_sahara,ليل الصحراء,Sahara night,Nuit du Sahara
+stage_space,الفضاء,Space,Espace
+fx_hearts,قلوب,Hearts,Cœurs
+fx_bolts,برق,Bolts,Éclairs
+av_star,النجم,The star,La star
+av_rose,وردي,Rose,Rose
+av_mint,نعناع,Mint,Menthe
+av_sun,شمس,Sun,Soleil
+av_silver,فضي,Silver,Argent
+av_fire,ناري,Fire,Feu
+stadium,الملعب يهتف,Stadium,Stade
+fire_rai,نار الراي,Fire Rai,Raï de feu
+can_can,كان كان,Can-Can,Can-can
+turbo,توربو,Turbo,Turbo
+sahara_rave,صخب الصحراء,Sahara Rave,Rave du Sahara
+mountain_king,ملك الجبل,Mountain King,Le roi de la montagne
+night_race,سباق الليل,Night Race,Course de nuit
+bass_storm,عاصفة الباص,Bass Storm,Tempête de basse
+Offenbach,أوفنباخ,Offenbach,Offenbach
+Grieg,غريغ,Grieg,Grieg
+marrakesh,مراكش,Marrakesh,Marrakech
+rio,ريو,Rio,Rio
+seoul,سيول,Seoul,Séoul
+los_angeles,لوس أنجلوس,Los Angeles,Los Angeles

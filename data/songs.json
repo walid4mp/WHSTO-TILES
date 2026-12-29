@@ -30,6 +30,26 @@
   "length": 74.929
  },
  {
+  "id": "stadium",
+  "artist": "WHSTO Originals",
+  "genre": "hype",
+  "cover": 16,
+  "stars": 0,
+  "preview": 17,
+  "bpm": 128,
+  "length": 80.375
+ },
+ {
+  "id": "fire_rai",
+  "artist": "WHSTO Originals",
+  "genre": "hype",
+  "cover": 17,
+  "stars": 5,
+  "preview": 17,
+  "bpm": 126,
+  "length": 81.595
+ },
+ {
   "id": "atlas_winds",
   "artist": "WHSTO Originals",
   "genre": "oriental",
@@ -38,6 +58,16 @@
   "preview": 47,
   "bpm": 96,
   "length": 71.0
+ },
+ {
+  "id": "can_can",
+  "artist": "Offenbach",
+  "genre": "hype",
+  "cover": 18,
+  "stars": 12,
+  "preview": 13,
+  "bpm": 176,
+  "length": 81.16
  },
  {
   "id": "oran_dance",
@@ -60,6 +90,16 @@
   "length": 70.423
  },
  {
+  "id": "turbo",
+  "artist": "WHSTO Originals",
+  "genre": "hype",
+  "cover": 19,
+  "stars": 25,
+  "preview": 15,
+  "bpm": 150,
+  "length": 75.5
+ },
+ {
   "id": "ode_to_joy",
   "artist": "Beethoven",
   "genre": "classical",
@@ -78,6 +118,16 @@
   "preview": 27,
   "bpm": 112,
   "length": 74.214
+ },
+ {
+  "id": "sahara_rave",
+  "artist": "WHSTO Originals",
+  "genre": "hype",
+  "cover": 20,
+  "stars": 40,
+  "preview": 16,
+  "bpm": 138,
+  "length": 74.804
  },
  {
   "id": "music_box",
@@ -100,6 +150,16 @@
   "length": 73.786
  },
  {
+  "id": "mountain_king",
+  "artist": "Grieg",
+  "genre": "hype",
+  "cover": 21,
+  "stars": 60,
+  "preview": 26,
+  "bpm": 158,
+  "length": 84.04
+ },
+ {
   "id": "ney_dawn",
   "artist": "WHSTO Originals",
   "genre": "oriental",
@@ -120,6 +180,16 @@
   "length": 95.624
  },
  {
+  "id": "night_race",
+  "artist": "WHSTO Originals",
+  "genre": "hype",
+  "cover": 22,
+  "stars": 85,
+  "preview": 15,
+  "bpm": 142,
+  "length": 72.796
+ },
+ {
   "id": "minuet",
   "artist": "Petzold",
   "genre": "classical",
@@ -128,6 +198,16 @@
   "preview": 2,
   "bpm": 142,
   "length": 86.408
+ },
+ {
+  "id": "bass_storm",
+  "artist": "WHSTO Originals",
+  "genre": "hype",
+  "cover": 23,
+  "stars": 120,
+  "preview": 13,
+  "bpm": 172,
+  "length": 71.872
  },
  {
   "id": "skyline",

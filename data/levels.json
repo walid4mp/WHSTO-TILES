@@ -49,6 +49,26 @@
    "id": "new_york",
    "stars": 500,
    "difficulty": "expert"
+  },
+  {
+   "id": "marrakesh",
+   "stars": 560,
+   "difficulty": "advanced"
+  },
+  {
+   "id": "rio",
+   "stars": 620,
+   "difficulty": "advanced"
+  },
+  {
+   "id": "seoul",
+   "stars": 690,
+   "difficulty": "expert"
+  },
+  {
+   "id": "los_angeles",
+   "stars": 760,
+   "difficulty": "expert"
   }
  ],
  "levels": [
@@ -2051,6 +2071,806 @@
    "speed": 1.245,
    "mirror": true,
    "coins": 235
+  },
+  {
+   "id": "marrakesh_01",
+   "number": 201,
+   "city": "marrakesh",
+   "song": "fire_rai",
+   "difficulty": "medium",
+   "speed": 1.08,
+   "mirror": false,
+   "coins": 190
+  },
+  {
+   "id": "marrakesh_02",
+   "number": 202,
+   "city": "marrakesh",
+   "song": "can_can",
+   "difficulty": "medium",
+   "speed": 1.08,
+   "mirror": false,
+   "coins": 190
+  },
+  {
+   "id": "marrakesh_03",
+   "number": 203,
+   "city": "marrakesh",
+   "song": "stadium",
+   "difficulty": "medium",
+   "speed": 1.08,
+   "mirror": false,
+   "coins": 190
+  },
+  {
+   "id": "marrakesh_04",
+   "number": 204,
+   "city": "marrakesh",
+   "song": "sahara_rave",
+   "difficulty": "medium",
+   "speed": 1.08,
+   "mirror": false,
+   "coins": 190
+  },
+  {
+   "id": "marrakesh_05",
+   "number": 205,
+   "city": "marrakesh",
+   "song": "mountain_king",
+   "difficulty": "medium",
+   "speed": 1.08,
+   "mirror": false,
+   "coins": 190
+  },
+  {
+   "id": "marrakesh_06",
+   "number": 206,
+   "city": "marrakesh",
+   "song": "stadium",
+   "difficulty": "medium",
+   "speed": 1.115,
+   "mirror": true,
+   "coins": 190
+  },
+  {
+   "id": "marrakesh_07",
+   "number": 207,
+   "city": "marrakesh",
+   "song": "sahara_rave",
+   "difficulty": "medium",
+   "speed": 1.115,
+   "mirror": true,
+   "coins": 190
+  },
+  {
+   "id": "marrakesh_08",
+   "number": 208,
+   "city": "marrakesh",
+   "song": "mountain_king",
+   "difficulty": "medium",
+   "speed": 1.115,
+   "mirror": true,
+   "coins": 190
+  },
+  {
+   "id": "marrakesh_09",
+   "number": 209,
+   "city": "marrakesh",
+   "song": "fire_rai",
+   "difficulty": "medium",
+   "speed": 1.115,
+   "mirror": true,
+   "coins": 190
+  },
+  {
+   "id": "marrakesh_10",
+   "number": 210,
+   "city": "marrakesh",
+   "song": "can_can",
+   "difficulty": "medium",
+   "speed": 1.115,
+   "mirror": true,
+   "coins": 190
+  },
+  {
+   "id": "marrakesh_11",
+   "number": 211,
+   "city": "marrakesh",
+   "song": "mountain_king",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 190
+  },
+  {
+   "id": "marrakesh_12",
+   "number": 212,
+   "city": "marrakesh",
+   "song": "fire_rai",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 190
+  },
+  {
+   "id": "marrakesh_13",
+   "number": 213,
+   "city": "marrakesh",
+   "song": "can_can",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 190
+  },
+  {
+   "id": "marrakesh_14",
+   "number": 214,
+   "city": "marrakesh",
+   "song": "stadium",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 190
+  },
+  {
+   "id": "marrakesh_15",
+   "number": 215,
+   "city": "marrakesh",
+   "song": "sahara_rave",
+   "difficulty": "advanced",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 190
+  },
+  {
+   "id": "marrakesh_16",
+   "number": 216,
+   "city": "marrakesh",
+   "song": "can_can",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 190
+  },
+  {
+   "id": "marrakesh_17",
+   "number": 217,
+   "city": "marrakesh",
+   "song": "stadium",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 190
+  },
+  {
+   "id": "marrakesh_18",
+   "number": 218,
+   "city": "marrakesh",
+   "song": "sahara_rave",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 190
+  },
+  {
+   "id": "marrakesh_19",
+   "number": 219,
+   "city": "marrakesh",
+   "song": "mountain_king",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 190
+  },
+  {
+   "id": "marrakesh_20",
+   "number": 220,
+   "city": "marrakesh",
+   "song": "fire_rai",
+   "difficulty": "advanced",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 250
+  },
+  {
+   "id": "rio_01",
+   "number": 221,
+   "city": "rio",
+   "song": "stadium",
+   "difficulty": "advanced",
+   "speed": 1.1,
+   "mirror": false,
+   "coins": 205
+  },
+  {
+   "id": "rio_02",
+   "number": 222,
+   "city": "rio",
+   "song": "fire_rai",
+   "difficulty": "advanced",
+   "speed": 1.1,
+   "mirror": false,
+   "coins": 205
+  },
+  {
+   "id": "rio_03",
+   "number": 223,
+   "city": "rio",
+   "song": "turbo",
+   "difficulty": "advanced",
+   "speed": 1.1,
+   "mirror": false,
+   "coins": 205
+  },
+  {
+   "id": "rio_04",
+   "number": 224,
+   "city": "rio",
+   "song": "can_can",
+   "difficulty": "advanced",
+   "speed": 1.1,
+   "mirror": false,
+   "coins": 205
+  },
+  {
+   "id": "rio_05",
+   "number": 225,
+   "city": "rio",
+   "song": "drum_market",
+   "difficulty": "advanced",
+   "speed": 1.1,
+   "mirror": false,
+   "coins": 205
+  },
+  {
+   "id": "rio_06",
+   "number": 226,
+   "city": "rio",
+   "song": "turbo",
+   "difficulty": "advanced",
+   "speed": 1.135,
+   "mirror": true,
+   "coins": 205
+  },
+  {
+   "id": "rio_07",
+   "number": 227,
+   "city": "rio",
+   "song": "can_can",
+   "difficulty": "advanced",
+   "speed": 1.135,
+   "mirror": true,
+   "coins": 205
+  },
+  {
+   "id": "rio_08",
+   "number": 228,
+   "city": "rio",
+   "song": "drum_market",
+   "difficulty": "advanced",
+   "speed": 1.135,
+   "mirror": true,
+   "coins": 205
+  },
+  {
+   "id": "rio_09",
+   "number": 229,
+   "city": "rio",
+   "song": "stadium",
+   "difficulty": "advanced",
+   "speed": 1.135,
+   "mirror": true,
+   "coins": 205
+  },
+  {
+   "id": "rio_10",
+   "number": 230,
+   "city": "rio",
+   "song": "fire_rai",
+   "difficulty": "advanced",
+   "speed": 1.135,
+   "mirror": true,
+   "coins": 205
+  },
+  {
+   "id": "rio_11",
+   "number": 231,
+   "city": "rio",
+   "song": "drum_market",
+   "difficulty": "advanced",
+   "speed": 1.17,
+   "mirror": false,
+   "coins": 205
+  },
+  {
+   "id": "rio_12",
+   "number": 232,
+   "city": "rio",
+   "song": "stadium",
+   "difficulty": "advanced",
+   "speed": 1.17,
+   "mirror": false,
+   "coins": 205
+  },
+  {
+   "id": "rio_13",
+   "number": 233,
+   "city": "rio",
+   "song": "fire_rai",
+   "difficulty": "advanced",
+   "speed": 1.17,
+   "mirror": false,
+   "coins": 205
+  },
+  {
+   "id": "rio_14",
+   "number": 234,
+   "city": "rio",
+   "song": "turbo",
+   "difficulty": "advanced",
+   "speed": 1.17,
+   "mirror": false,
+   "coins": 205
+  },
+  {
+   "id": "rio_15",
+   "number": 235,
+   "city": "rio",
+   "song": "can_can",
+   "difficulty": "advanced",
+   "speed": 1.17,
+   "mirror": false,
+   "coins": 205
+  },
+  {
+   "id": "rio_16",
+   "number": 236,
+   "city": "rio",
+   "song": "fire_rai",
+   "difficulty": "advanced",
+   "speed": 1.205,
+   "mirror": true,
+   "coins": 205
+  },
+  {
+   "id": "rio_17",
+   "number": 237,
+   "city": "rio",
+   "song": "turbo",
+   "difficulty": "advanced",
+   "speed": 1.205,
+   "mirror": true,
+   "coins": 205
+  },
+  {
+   "id": "rio_18",
+   "number": 238,
+   "city": "rio",
+   "song": "can_can",
+   "difficulty": "advanced",
+   "speed": 1.205,
+   "mirror": true,
+   "coins": 205
+  },
+  {
+   "id": "rio_19",
+   "number": 239,
+   "city": "rio",
+   "song": "drum_market",
+   "difficulty": "advanced",
+   "speed": 1.205,
+   "mirror": true,
+   "coins": 205
+  },
+  {
+   "id": "rio_20",
+   "number": 240,
+   "city": "rio",
+   "song": "stadium",
+   "difficulty": "advanced",
+   "speed": 1.205,
+   "mirror": true,
+   "coins": 265
+  },
+  {
+   "id": "seoul_01",
+   "number": 241,
+   "city": "seoul",
+   "song": "night_race",
+   "difficulty": "advanced",
+   "speed": 1.12,
+   "mirror": false,
+   "coins": 220
+  },
+  {
+   "id": "seoul_02",
+   "number": 242,
+   "city": "seoul",
+   "song": "turbo",
+   "difficulty": "advanced",
+   "speed": 1.12,
+   "mirror": false,
+   "coins": 220
+  },
+  {
+   "id": "seoul_03",
+   "number": 243,
+   "city": "seoul",
+   "song": "mountain_king",
+   "difficulty": "advanced",
+   "speed": 1.12,
+   "mirror": false,
+   "coins": 220
+  },
+  {
+   "id": "seoul_04",
+   "number": 244,
+   "city": "seoul",
+   "song": "bass_storm",
+   "difficulty": "advanced",
+   "speed": 1.12,
+   "mirror": false,
+   "coins": 220
+  },
+  {
+   "id": "seoul_05",
+   "number": 245,
+   "city": "seoul",
+   "song": "stadium",
+   "difficulty": "advanced",
+   "speed": 1.12,
+   "mirror": false,
+   "coins": 220
+  },
+  {
+   "id": "seoul_06",
+   "number": 246,
+   "city": "seoul",
+   "song": "mountain_king",
+   "difficulty": "advanced",
+   "speed": 1.155,
+   "mirror": true,
+   "coins": 220
+  },
+  {
+   "id": "seoul_07",
+   "number": 247,
+   "city": "seoul",
+   "song": "bass_storm",
+   "difficulty": "advanced",
+   "speed": 1.155,
+   "mirror": true,
+   "coins": 220
+  },
+  {
+   "id": "seoul_08",
+   "number": 248,
+   "city": "seoul",
+   "song": "stadium",
+   "difficulty": "advanced",
+   "speed": 1.155,
+   "mirror": true,
+   "coins": 220
+  },
+  {
+   "id": "seoul_09",
+   "number": 249,
+   "city": "seoul",
+   "song": "night_race",
+   "difficulty": "advanced",
+   "speed": 1.155,
+   "mirror": true,
+   "coins": 220
+  },
+  {
+   "id": "seoul_10",
+   "number": 250,
+   "city": "seoul",
+   "song": "turbo",
+   "difficulty": "advanced",
+   "speed": 1.155,
+   "mirror": true,
+   "coins": 220
+  },
+  {
+   "id": "seoul_11",
+   "number": 251,
+   "city": "seoul",
+   "song": "stadium",
+   "difficulty": "expert",
+   "speed": 1.19,
+   "mirror": false,
+   "coins": 220
+  },
+  {
+   "id": "seoul_12",
+   "number": 252,
+   "city": "seoul",
+   "song": "night_race",
+   "difficulty": "expert",
+   "speed": 1.19,
+   "mirror": false,
+   "coins": 220
+  },
+  {
+   "id": "seoul_13",
+   "number": 253,
+   "city": "seoul",
+   "song": "turbo",
+   "difficulty": "expert",
+   "speed": 1.19,
+   "mirror": false,
+   "coins": 220
+  },
+  {
+   "id": "seoul_14",
+   "number": 254,
+   "city": "seoul",
+   "song": "mountain_king",
+   "difficulty": "expert",
+   "speed": 1.19,
+   "mirror": false,
+   "coins": 220
+  },
+  {
+   "id": "seoul_15",
+   "number": 255,
+   "city": "seoul",
+   "song": "bass_storm",
+   "difficulty": "expert",
+   "speed": 1.19,
+   "mirror": false,
+   "coins": 220
+  },
+  {
+   "id": "seoul_16",
+   "number": 256,
+   "city": "seoul",
+   "song": "turbo",
+   "difficulty": "expert",
+   "speed": 1.225,
+   "mirror": true,
+   "coins": 220
+  },
+  {
+   "id": "seoul_17",
+   "number": 257,
+   "city": "seoul",
+   "song": "mountain_king",
+   "difficulty": "expert",
+   "speed": 1.225,
+   "mirror": true,
+   "coins": 220
+  },
+  {
+   "id": "seoul_18",
+   "number": 258,
+   "city": "seoul",
+   "song": "bass_storm",
+   "difficulty": "expert",
+   "speed": 1.225,
+   "mirror": true,
+   "coins": 220
+  },
+  {
+   "id": "seoul_19",
+   "number": 259,
+   "city": "seoul",
+   "song": "stadium",
+   "difficulty": "expert",
+   "speed": 1.225,
+   "mirror": true,
+   "coins": 220
+  },
+  {
+   "id": "seoul_20",
+   "number": 260,
+   "city": "seoul",
+   "song": "night_race",
+   "difficulty": "expert",
+   "speed": 1.225,
+   "mirror": true,
+   "coins": 280
+  },
+  {
+   "id": "los_angeles_01",
+   "number": 261,
+   "city": "los_angeles",
+   "song": "bass_storm",
+   "difficulty": "expert",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 235
+  },
+  {
+   "id": "los_angeles_02",
+   "number": 262,
+   "city": "los_angeles",
+   "song": "sahara_rave",
+   "difficulty": "expert",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 235
+  },
+  {
+   "id": "los_angeles_03",
+   "number": 263,
+   "city": "los_angeles",
+   "song": "night_race",
+   "difficulty": "expert",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 235
+  },
+  {
+   "id": "los_angeles_04",
+   "number": 264,
+   "city": "los_angeles",
+   "song": "turbo",
+   "difficulty": "expert",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 235
+  },
+  {
+   "id": "los_angeles_05",
+   "number": 265,
+   "city": "los_angeles",
+   "song": "can_can",
+   "difficulty": "expert",
+   "speed": 1.15,
+   "mirror": false,
+   "coins": 235
+  },
+  {
+   "id": "los_angeles_06",
+   "number": 266,
+   "city": "los_angeles",
+   "song": "night_race",
+   "difficulty": "expert",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 235
+  },
+  {
+   "id": "los_angeles_07",
+   "number": 267,
+   "city": "los_angeles",
+   "song": "turbo",
+   "difficulty": "expert",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 235
+  },
+  {
+   "id": "los_angeles_08",
+   "number": 268,
+   "city": "los_angeles",
+   "song": "can_can",
+   "difficulty": "expert",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 235
+  },
+  {
+   "id": "los_angeles_09",
+   "number": 269,
+   "city": "los_angeles",
+   "song": "bass_storm",
+   "difficulty": "expert",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 235
+  },
+  {
+   "id": "los_angeles_10",
+   "number": 270,
+   "city": "los_angeles",
+   "song": "sahara_rave",
+   "difficulty": "expert",
+   "speed": 1.185,
+   "mirror": true,
+   "coins": 235
+  },
+  {
+   "id": "los_angeles_11",
+   "number": 271,
+   "city": "los_angeles",
+   "song": "can_can",
+   "difficulty": "expert",
+   "speed": 1.22,
+   "mirror": false,
+   "coins": 235
+  },
+  {
+   "id": "los_angeles_12",
+   "number": 272,
+   "city": "los_angeles",
+   "song": "bass_storm",
+   "difficulty": "expert",
+   "speed": 1.22,
+   "mirror": false,
+   "coins": 235
+  },
+  {
+   "id": "los_angeles_13",
+   "number": 273,
+   "city": "los_angeles",
+   "song": "sahara_rave",
+   "difficulty": "expert",
+   "speed": 1.22,
+   "mirror": false,
+   "coins": 235
+  },
+  {
+   "id": "los_angeles_14",
+   "number": 274,
+   "city": "los_angeles",
+   "song": "night_race",
+   "difficulty": "expert",
+   "speed": 1.22,
+   "mirror": false,
+   "coins": 235
+  },
+  {
+   "id": "los_angeles_15",
+   "number": 275,
+   "city": "los_angeles",
+   "song": "turbo",
+   "difficulty": "expert",
+   "speed": 1.22,
+   "mirror": false,
+   "coins": 235
+  },
+  {
+   "id": "los_angeles_16",
+   "number": 276,
+   "city": "los_angeles",
+   "song": "sahara_rave",
+   "difficulty": "expert",
+   "speed": 1.255,
+   "mirror": true,
+   "coins": 235
+  },
+  {
+   "id": "los_angeles_17",
+   "number": 277,
+   "city": "los_angeles",
+   "song": "night_race",
+   "difficulty": "expert",
+   "speed": 1.255,
+   "mirror": true,
+   "coins": 235
+  },
+  {
+   "id": "los_angeles_18",
+   "number": 278,
+   "city": "los_angeles",
+   "song": "turbo",
+   "difficulty": "expert",
+   "speed": 1.255,
+   "mirror": true,
+   "coins": 235
+  },
+  {
+   "id": "los_angeles_19",
+   "number": 279,
+   "city": "los_angeles",
+   "song": "can_can",
+   "difficulty": "expert",
+   "speed": 1.255,
+   "mirror": true,
+   "coins": 235
+  },
+  {
+   "id": "los_angeles_20",
+   "number": 280,
+   "city": "los_angeles",
+   "song": "bass_storm",
+   "difficulty": "expert",
+   "speed": 1.255,
+   "mirror": true,
+   "coins": 295
   }
  ]
 }

@@ -2,7 +2,7 @@ extends VBoxContainer
 var main: Control
 var args := {}
 static var genre := "all"
-static var picked := "night_pulse"
+static var picked := "stadium"
 static var difficulty := "medium"
 var _list: Array = []
 var _car := Carousel.new()
@@ -11,11 +11,12 @@ var _info := UI.col(10)
 func _ready() -> void:
 	add_theme_constant_override("separation", 14)
 	add_child(UI.pad(UI.add(UI.row(), [UI.fit(UI.label(tr("pick_song"), 26, 800)), UI.icon("star", 20, UI.GOLD), UI.number(str(Game.total_stars()), 16)])))
-	var g := UI.row(8)
-	for k in ["all", "electro", "oriental", "classical", "piano", "rhythm"]:
+	var g := UI.row(8); var chosen: Button
+	for k in ["all", "hype", "electro", "oriental", "classical", "piano", "rhythm"]:
 		var on: bool = k == genre
-		g.add_child(UI.button("  %s  " % tr(k), func(): genre = k; main.reload(), {"style": Color.WHITE if on else Color("1b1550"), "fg": Color("1a0f66") if on else Color.WHITE, "h": 44, "size": 14, "r": 13, "weight": 600}))
-	var s := ScrollContainer.new(); s.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER; s.add_child(UI.pad(g)); s.custom_minimum_size.y = 44; add_child(s)
+		var b := UI.button("  %s  " % tr(k), func(): genre = k; main.reload(), {"style": Color.WHITE if on else Color("1b1550"), "fg": Color("1a0f66") if on else Color.WHITE, "h": 44, "size": 14, "r": 13, "weight": 600}); g.add_child(b)
+		if on: chosen = b
+	add_child(UI.strip(UI.pad(g), chosen))
 	_list = Library.songs.filter(func(x): return genre == "all" or x.genre == genre)
 	var at := 0
 	for i in _list.size(): if _list[i].id == picked: at = i

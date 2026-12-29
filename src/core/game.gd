@@ -54,6 +54,7 @@ func finish(job: Dictionary, r: Run) -> Dictionary:
 		if first_lap.counts[0] == first_lap.size(): s.perfect_runs += 1
 	d.history.push_front({"song": job.song, "difficulty": job.difficulty, "score": score, "stars": stars, "crowns": crowns, "at": int(Time.get_unix_time_from_system())})
 	if d.history.size() > 30: d.history.resize(30)
+	Missions.record(r, today())
 	Save.touch(); changed.emit()
 	return {"score": score, "stars": stars, "crowns": crowns, "won": won, "record": won and score > before, "gap": score - before, "had": before, "xp": gain.xp, "coins": gain.coins, "level_up": int(player().level) > lv, "challenge_done": first}
 
@@ -69,8 +70,27 @@ func take_ad_coins(day := today()) -> int:
 	var a: Dictionary = Save.data.ad_coins; Save.data.ad_coins = {"day": day, "taken": int(a.taken) + 1 if int(a.day) == day else 1}
 	add_coins(AD_COINS); return AD_COINS
 
-func owns(id: String) -> bool: return id in Save.data.owned
+func owns(id: String) -> bool: return id in Save.data.owned or Library.item(id).get("price", 1) == 0
 func equipped(kind: String) -> Dictionary: return Library.item(Save.data.equipped[kind])
+
+## Helpers: [id, minutes of wide touch, shields, price]
+const HELPERS := [["wide_15", 15, 0, 200], ["wide_60", 60, 0, 600], ["shield_1", 0, 1, 150], ["shield_3", 0, 3, 400]]
+const AD_WIDE_MINUTES := 5
+func wide_left() -> int: return maxi(0, int(Save.data.boost.wide_until) - int(Time.get_unix_time_from_system()))
+func add_wide(minutes: int) -> void:
+	Save.data.boost.wide_until = int(Time.get_unix_time_from_system()) + wide_left() + minutes * 60; Save.touch(); changed.emit()
+func shields() -> int: return int(Save.data.boost.shields)
+func use_shield() -> bool:
+	if shields() <= 0: return false
+	Save.data.boost.shields = shields() - 1; Save.touch(); changed.emit(); return true
+func buy_helper(id: String) -> bool:
+	for h in HELPERS:
+		if h[0] != id: continue
+		if Save.data.coins < h[3]: return false
+		Save.data.coins -= h[3]; Save.data.boost.shields = shields() + h[2]
+		if h[1] > 0: add_wide(h[1])
+		Save.touch(); changed.emit(); return true
+	return false
 func buy(id: String) -> bool:
 	var it := Library.item(id)
 	if owns(id) or it.is_empty() or Save.data.coins < it.price: return false

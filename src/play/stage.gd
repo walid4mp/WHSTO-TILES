@@ -8,6 +8,13 @@ const ASPECT := 390.0 / 844.0
 const FAR := 62.0
 const POOL := 48
 var speed := 12.0
+var wide := false   ## helper: tiles are drawn wider and take touches past their edge
+var fever := 0.0
+var hue := 0.0      ## each lap has its own light
+var _hue := 0.0
+var _fever := 0.0
+var _flash := 0.0
+var _base_hue := 0.0
 var hold_on := [false, false, false, false]
 var _cam := Camera3D.new()
 var _back := MeshInstance3D.new()
@@ -30,7 +37,7 @@ func _ready() -> void:
 	add_child(_cam); _cam.position = Vector3(0, 5.7, 6.3); _cam.look_at(Vector3(0, 0, -6.3)); _cam.far = 200
 	var skin := Game.equipped("tile"); _colors = [skin.a, skin.b]
 	var bm := ShaderMaterial.new(); bm.shader = preload("res://src/shaders/backdrop.gdshader"); bm.render_priority = -10
-	bm.set_shader_parameter("tex", preload("res://art/backdrop.webp")); bm.set_shader_parameter("hue", Game.equipped("stage").hue)
+	bm.set_shader_parameter("tex", load("res://art/%s.webp" % Game.equipped("stage").get("art", "backdrop"))); _base_hue = Game.equipped("stage").hue
 	var qm := QuadMesh.new(); var d := 120.0; var s := 2.0 * d * tan(deg_to_rad(31.5)) * 1000.0 / 844.0; qm.size = Vector2(s, s)
 	_back.mesh = qm; _back.material_override = bm; _back.position.z = -d; _cam.add_child(_back)
 	var tm := ShaderMaterial.new(); tm.shader = preload("res://src/shaders/track.gdshader"); tm.render_priority = -5
@@ -52,7 +59,7 @@ func _build_fx() -> void:
 		var p := CPUParticles3D.new(); var q := QuadMesh.new(); q.size = Vector2.ONE * (0.2 if kind == "fx_shards" else 0.36)
 		var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 		m.vertex_color_use_as_albedo = true; m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES; m.billboard_keep_scale = true; m.no_depth_test = true
-		m.albedo_texture = load({"fx_shards": "res://art/icons/play.png", "fx_stars": "res://art/icons/star.png", "fx_notes": "res://art/icons/music.png"}[kind])
+		m.albedo_texture = load("res://art/%s.png" % Game.equipped("fx").icon)
 		q.material = m; p.mesh = q; p.emitting = false; p.one_shot = true; p.explosiveness = 0.95; p.amount = 14; p.lifetime = 0.55; p.direction = Vector3.UP; p.spread = 70; p.gravity = Vector3(0, -9, 0)
 		p.initial_velocity_min = 2.5; p.initial_velocity_max = 6.5; p.angle_max = 360; p.angular_velocity_max = 400; p.angular_velocity_min = -400; p.scale_amount_min = 0.5; p.scale_amount_max = 1.2
 		var g := Gradient.new(); g.set_color(0, Color.WHITE); g.set_color(1, Color(Color(_colors[0][1]), 0)); p.color_ramp = g; add_child(p); _fx.append(p)
@@ -61,7 +68,13 @@ func _build_fx() -> void:
 		var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; m.albedo_texture = preload("res://art/glow.png"); m.no_depth_test = true
 		b.material_override = m; b.visible = false; add_child(b); _beams.append(b)
 
-func lane_at(screen: Vector2) -> int:
+func lane_at(screen: Vector2) -> int: return clampi(floori(lane_pos(screen)), 0, 3)
+## The neighbour lane when the finger is close to it, else -1.
+func lane_near(screen: Vector2) -> int:
+	var x := lane_pos(screen); var f := x - floorf(x); var l := lane_at(screen) + (-1 if f < 0.35 else 1 if f > 0.65 else 9)
+	return l if l >= 0 and l < 4 else -1
+func flash() -> void: _flash = 1.0
+func lane_pos(screen: Vector2) -> float:
 	## Reads the lane where the finger is on the runway; below the hit line it follows the line itself.
 	var o := _cam.project_ray_origin(screen); var d := _cam.project_ray_normal(screen); var x := INF
 	if d.y < -0.01:
@@ -70,7 +83,7 @@ func lane_at(screen: Vector2) -> int:
 	if x == INF:
 		var a := _cam.unproject_position(Vector3(-2 * LANE, 0, 0)).x; var b := _cam.unproject_position(Vector3(2 * LANE, 0, 0)).x
 		x = remap(screen.x, a, b, -2 * LANE, 2 * LANE)
-	return clampi(floori(x / LANE + 2.0), 0, 3)
+	return x / LANE + 2.0
 
 func press(l: int) -> void: _press[l] = 1.0
 func hit(l: int, r: int) -> void:
@@ -84,7 +97,9 @@ func render(r: Round, now: float, beat: float, dt: float) -> void:
 		_beams[l].material_override.albedo_color = Color(Color(_colors[l % 2][1]), maxf(_burst[l], 0.5 if hold_on[l] else 0.0) * 0.6)
 	var tm: ShaderMaterial = _track.material_override
 	tm.set_shader_parameter("press", _press); tm.set_shader_parameter("burst", _burst); tm.set_shader_parameter("scroll", fmod(now * speed, 4.0)); tm.set_shader_parameter("beat", beat); tm.set_shader_parameter("danger", 1.0 if r.failed else 0.0)
-	_back.material_override.set_shader_parameter("beat", beat)
+	_fever = move_toward(_fever, fever, dt * 1.5); _hue = move_toward(_hue, hue, dt * 0.15); _flash = move_toward(_flash, 0.0, dt * 2.5); tm.set_shader_parameter("fever", _fever); tm.set_shader_parameter("hue", _hue)
+	var bm: ShaderMaterial = _back.material_override; bm.set_shader_parameter("beat", beat); bm.set_shader_parameter("hue", _base_hue + _hue); bm.set_shader_parameter("fever", _fever); bm.set_shader_parameter("flash", _flash)
+	_cam.position.y = 5.7 - beat * 0.07 * _fever
 	for i in _of.keys():
 		if r.state[i] == Round.DONE and (r.results[i] != Rules.MISS or z_of(r, i, now) > 6.0): _drop(i)
 	while _first < r.size() and (r.state[_first] == Round.DONE and not _of.has(_first)) and r.t[_first] < now: _first += 1
@@ -116,7 +131,7 @@ func _place(r: Round, i: int, now: float) -> void:
 		mat.set_shader_parameter("lit", 0.0 if r.results[i] != Rules.MISS else 0.9)
 	if r.results[i] == Rules.MISS: mat.set_shader_parameter("fade", 1.0)
 	else: mat.set_shader_parameter("fade", smoothstep(FAR, FAR - 10.0, -z))
-	m.position = Vector3((r.lane[i] - 1.5) * LANE, 0.0, z + HALF - half); m.visible = true
+	m.position = Vector3((r.lane[i] - 1.5) * LANE, 0.0, z + HALF - half); m.scale.x = 1.1 if wide else 1.0; m.visible = true
 
 func _drop(i: int) -> void:
 	_tiles[_of[i]].visible = false; _free.append(_of[i]); _of.erase(i); _halves.erase(i)

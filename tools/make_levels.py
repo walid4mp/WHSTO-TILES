@@ -8,6 +8,8 @@ SONGS = [  # id, artist, genre, cover, stars needed, preview start (s)
  ('desert_train', 'WHSTO Originals', 'rhythm', 4, 56, 29), ('turkish_march', 'Mozart', 'classical', 5, 80, 18),
  ('oran_dance', 'WHSTO Originals', 'oriental', 8, 14, 26), ('ode_to_joy', 'Beethoven', 'classical', 14, 28, 28), ('music_box', 'WHSTO Originals', 'piano', 12, 45, 28), ('ney_dawn', 'WHSTO Originals', 'oriental', 9, 68, 34),
  ('minuet', 'Petzold', 'classical', 15, 95, 2), ('skyline', 'WHSTO Originals', 'electro', 11, 125, 31), ('drum_market', 'WHSTO Originals', 'rhythm', 10, 160, 33), ('storm_keys', 'WHSTO Originals', 'piano', 13, 200, 28)]
+SONGS += [('stadium', 'WHSTO Originals', 'hype', 16, 0, 17), ('fire_rai', 'WHSTO Originals', 'hype', 17, 5, 17), ('can_can', 'Offenbach', 'hype', 18, 12, 13), ('turbo', 'WHSTO Originals', 'hype', 19, 25, 15),
+ ('sahara_rave', 'WHSTO Originals', 'hype', 20, 40, 16), ('mountain_king', 'Grieg', 'hype', 21, 60, 26), ('night_race', 'WHSTO Originals', 'hype', 22, 85, 15), ('bass_storm', 'WHSTO Originals', 'hype', 23, 120, 13)]
 SONGS.sort(key=lambda s: s[4])
 # city, stars to open, (difficulty for first / second half), base speed, songs in rotation
 CITIES = [('algiers', 0, ('beginner', 'beginner'), .92, ['night_pulse', 'fur_elise', 'rain_strings', 'moon_letters', 'atlas_winds']),
@@ -19,7 +21,11 @@ CITIES = [('algiers', 0, ('beginner', 'beginner'), .92, ['night_pulse', 'fur_eli
  ('dubai', 300, ('advanced', 'advanced'), 1.08, ['skyline', 'oran_dance', 'drum_market', 'ney_dawn', 'ode_to_joy']),
  ('london', 365, ('advanced', 'expert'), 1.08, ['minuet', 'storm_keys', 'skyline', 'music_box', 'turkish_march']),
  ('tokyo', 430, ('expert', 'expert'), 1.1, ['drum_market', 'skyline', 'desert_train', 'storm_keys', 'oran_dance']),
- ('new_york', 500, ('expert', 'expert'), 1.14, ['storm_keys', 'night_pulse', 'drum_market', 'ode_to_joy', 'skyline'])]
+ ('new_york', 500, ('expert', 'expert'), 1.14, ['storm_keys', 'night_pulse', 'drum_market', 'ode_to_joy', 'skyline']),
+ ('marrakesh', 560, ('medium', 'advanced'), 1.08, ['fire_rai', 'can_can', 'stadium', 'sahara_rave', 'mountain_king']),
+ ('rio', 620, ('advanced', 'advanced'), 1.1, ['stadium', 'fire_rai', 'turbo', 'can_can', 'drum_market']),
+ ('seoul', 690, ('advanced', 'expert'), 1.12, ['night_race', 'turbo', 'mountain_king', 'bass_storm', 'stadium']),
+ ('los_angeles', 760, ('expert', 'expert'), 1.15, ['bass_storm', 'sahara_rave', 'night_race', 'turbo', 'can_can'])]
 PER_CITY = 20
 levels, n = [], 0
 for ci, (city, need, diffs, speed, rot) in enumerate(CITIES):

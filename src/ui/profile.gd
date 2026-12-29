@@ -6,7 +6,7 @@ func _ready() -> void:
 	add_theme_constant_override("separation", 14); var d: Dictionary = Save.data; var p := Game.player()
 	add_child(UI.pad(UI.add(UI.row(), [UI.fit(UI.label(tr("me"), 28, 800)), UI.button("", func(): Settings.open(main), {"style": Color("1b1550"), "r": 14, "h": 46, "w": 46, "icon": "gear"})])))
 	var v := UI.col(16); add_child(UI.scroll(UI.pad(v)))
-	var av := UI.fill(Color.WHITE, Color.WHITE, 26, {"tex": preload("res://art/avatar.png")}); av.custom_minimum_size = Vector2(96, 96)
+	var av := UI.fill(Color.WHITE, Color.WHITE, 26, {"tex": load("res://art/%s.png" % Game.equipped("avatar").icon)}); av.custom_minimum_size = Vector2(96, 96)
 	var frame := UI.card(Color("4a2fd0"), 30, Vector2(4, 4)); frame.add_child(av)
 	var name_box := LineEdit.new(); name_box.text = d.name; name_box.placeholder_text = tr("your_name"); name_box.max_length = 16; name_box.custom_minimum_size.y = 46; name_box.add_theme_font_override("font", UI.font(800)); name_box.add_theme_font_size_override("font_size", 21)
 	for s in ["normal", "focus"]: name_box.add_theme_stylebox_override(s, UI.box(Color(1, 1, 1, 0.10 if s == "normal" else 0.2), 14, Vector2(12, 6)))

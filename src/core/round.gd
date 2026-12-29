@@ -3,6 +3,7 @@ extends RefCounted
 ## One lap of one chart; the first missed tile ends it. Fed with taps, releases and the clock; knows nothing about drawing.
 
 signal judged(index: int, result: int, dt: float)
+signal slipped(count: int)
 signal hold_ended(index: int, complete: bool)
 
 enum { WAITING, HOLDING, DONE }
@@ -20,7 +21,12 @@ var revived := 0
 var rate := 1.0  ## playback speed; timing windows stay the same in real seconds
 var raw := 0.0
 var raw_max := 0.0
+var reach := 0.0  ## extra seconds of leeway from the wide-touch helper
+var slips := 0
+var failed_at := 0.0
 var _next := 0
+var _last_hit := [-9.0, -9.0, -9.0, -9.0]
+var _last_slip := -9.0
 var _holding := [-1, -1, -1, -1]
 
 func _init(notes: Array, mirror := false, speed := 1.0, start_combo := 0) -> void:
@@ -45,13 +51,27 @@ func accuracy() -> float:
 func tap(l: int, now: float) -> int:
 	if failed: return -1
 	var i := _next
-	while i < size() and t[i] - now <= Rules.WINDOW[2] * rate:
-		if lane[i] == l and state[i] == WAITING and now - t[i] <= Rules.WINDOW[2] * rate:  # a tap is never itself a miss
+	while i < size() and t[i] - now <= _window():
+		if lane[i] == l and state[i] == WAITING and now - t[i] <= _window():  # a tap is never itself a miss
 			var dt := now - t[i]
-			_judge(i, Rules.judge(dt / rate), dt / rate)
+			_judge(i, mini(Rules.GOOD, Rules.judge(dt / rate)), dt / rate); _last_hit[l] = now
 			return i
 		i += 1
 	return -1
+
+func _window() -> float: return (Rules.WINDOW[2] + reach) * rate
+
+## A tap that hit nothing. Only a clear mistake counts: not a tile about to arrive, a bounce of the
+## finger after a hit, a lane being held, two fingers at once, or the quiet before the first tile.
+func slip(l: int, now: float) -> bool:
+	if failed or finished() or now < t[0] - rate or _holding[l] >= 0 or now - _last_hit[l] < 0.3 * rate or now - _last_slip < 0.3 * rate: return false
+	var i := _next
+	while i < size() and t[i] - now <= 0.6 * rate:
+		if lane[i] == l and state[i] == WAITING: return false
+		i += 1
+	slips += 1; _last_slip = now
+	if slips >= Rules.SLIPS: failed = true; missed = -1; failed_at = now
+	slipped.emit(slips); return true
 
 func release(l: int, now: float) -> void:
 	var i: int = _holding[l]
@@ -63,7 +83,7 @@ func advance(now: float) -> void:
 		var i: int = _holding[l]
 		if i >= 0 and now >= t[i] + hold[i]: _end_hold(i, now)
 	var j := _next
-	while j < size() and now - t[j] > Rules.WINDOW[2] * rate:
+	while j < size() and now - t[j] > _window():
 		if state[j] == WAITING: _judge(j, Rules.MISS, (now - t[j]) / rate); return
 		j += 1
 	while _next < size() and state[_next] != WAITING: _next += 1
@@ -71,7 +91,7 @@ func advance(now: float) -> void:
 func _judge(i: int, r: int, dt: float) -> void:
 	counts[r] += 1; results[i] = r
 	if r == Rules.MISS:
-		combo = 0; state[i] = DONE; failed = true; missed = i
+		combo = 0; state[i] = DONE; failed = true; missed = i; failed_at = t[i]
 	else:
 		combo += 1; best_combo = maxi(best_combo, combo)
 		raw += 100.0 * Rules.WEIGHT[r] * Rules.multiplier(combo)
@@ -83,11 +103,16 @@ func _end_hold(i: int, now: float) -> void:
 	var done := clampf((now - t[i]) / hold[i], 0.0, 1.0) if now < INF else 1.0
 	var complete := now >= t[i] + hold[i] - 0.18 * rate  # letting go slightly early still counts
 	raw += Rules.hold_points(hold[i]) * (1.0 if complete else done) * Rules.multiplier(combo)
-	state[i] = DONE; _holding[lane[i]] = -1
+	state[i] = DONE; _holding[lane[i]] = -1; _last_hit[lane[i]] = now if now < INF else t[i] + hold[i]
 	hold_ended.emit(i, complete)
 
 ## Undoes the miss so the player can go on. Returns the song time of the tile to come back to.
 func revive() -> float:
 	for l in 4: if _holding[l] >= 0: _end_hold(_holding[l], INF)
-	counts[Rules.MISS] -= 1; results[missed] = 255; state[missed] = WAITING; _next = mini(_next, missed); failed = false; revived += 1
-	var at := t[missed]; missed = -1; return at
+	if missed >= 0: counts[Rules.MISS] -= 1; results[missed] = 255; state[missed] = WAITING; _next = mini(_next, missed)
+	failed = false; revived += 1; missed = -1; slips = 0; _last_slip = -9.0; return failed_at
+
+## A shield takes the hit: the tile counts as played, without points, and the music never stops.
+func forgive() -> void:
+	if missed >= 0: counts[Rules.MISS] -= 1; counts[Rules.GOOD] += 1; results[missed] = Rules.GOOD
+	failed = false; revived += 1; missed = -1; slips = 0

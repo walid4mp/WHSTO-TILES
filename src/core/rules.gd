@@ -3,6 +3,7 @@ class_name Rules
 
 enum { PERFECT, GREAT, GOOD, MISS }
 const WINDOW := [0.055, 0.100, 0.165]
+const SLIPS := 2  ## taps on an empty spot that end the show; the one before is a warning
 const WEIGHT := [1.0, 0.75, 0.4, 0.0]
 ## Where the stars sit, in laps of the song: three in the first lap, two in the second.
 const STAR_AT := [1.0 / 3.0, 2.0 / 3.0, 1.0, 1.5, 2.0]

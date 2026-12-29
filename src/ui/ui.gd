@@ -112,6 +112,15 @@ static func ad_button(text: String, on: Callable, opts := {}) -> Button:
 	b.pressed.connect(func(): if await Ads.watch(): on.call())
 	return b
 
+## A sideways strip of chips that opens with the chosen one in view (Godot starts at the left edge, which is the end in Arabic).
+static func strip(chips: Control, chosen: Control) -> ScrollContainer:
+	var s := ScrollContainer.new(); s.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER; s.custom_minimum_size.y = 44; s.add_child(chips)
+	s.ready.connect(_open_strip.bind(s, chosen)); return s
+static func _open_strip(s: ScrollContainer, chosen: Control) -> void:
+	await s.get_tree().process_frame
+	if not is_instance_valid(s) or not is_instance_valid(chosen): return
+	if s.is_layout_rtl(): s.scroll_horizontal = 1 << 20; await s.get_tree().process_frame
+	if is_instance_valid(s) and is_instance_valid(chosen): s.ensure_control_visible(chosen)
 static func scroll(c: Control) -> ScrollContainer:
 	var s := ScrollContainer.new(); s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; s.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	s.size_flags_vertical = Control.SIZE_EXPAND_FILL; s.size_flags_horizontal = Control.SIZE_EXPAND_FILL; c.size_flags_horizontal = Control.SIZE_EXPAND_FILL; s.add_child(c); return s

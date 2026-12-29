@@ -11,7 +11,7 @@ func _ready() -> void:
 	Save.path = "user://test_save_%d.json" % OS.get_process_id()  # parallel runs must not share a file
 	for p in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(Save.path + p)
 	Save.data = Save.fresh()
-	for t in ["judge", "scoring", "holds", "failing", "laps", "progress", "economy", "saving", "content", "text", "calibration", "challenges", "clock"]:
+	for t in ["judge", "scoring", "holds", "failing", "slips", "helpers", "missions", "laps", "progress", "economy", "saving", "content", "text", "calibration", "challenges", "clock"]:
 		var before := _fail; _open = t; call("test_" + t); ok(_open == "", "%s stopped before its end" % t); print("ok    " if _fail == before else "FAIL  ", t)
 	_open = "real_play"; await test_real_play()
 	ok(_open == "", "%s stopped before its end" % _open)
@@ -58,6 +58,36 @@ func test_failing() -> void:
 func play_from(r: Round, i: int) -> void:
 	for k in range(i, r.size()): r.advance(r.t[k] - 0.001); r.tap(r.lane[k], r.t[k])
 	r.advance(1e6)
+func test_slips() -> void:
+	var r := Round.new([[1.0, 0, 0], [3.0, 1, 0], [5.0, 2, 1.0], [8.0, 3, 0]]); r.tap(0, 1.0)
+	ok(not r.slip(0, 1.1), "a bouncing finger is not a mistake"); ok(not r.slip(1, 2.6), "a tile about to arrive is not empty"); ok(r.slip(2, 2.0) and r.slips == 1 and not r.failed, "the first empty tap only warns")
+	ok(not r.slip(3, 2.1), "two fingers at once count once"); ok(r.slip(3, 2.5) and r.failed and r.missed == -1 and r.failed_at == 2.5, "the second ends the show")
+	ok(r.revive() == 2.5 and not r.failed and r.slips == 0 and r.counts[3] == 0, "continue starts from there with a clean slate"); r.tap(1, 3.0); r.tap(2, 5.0); ok(not r.slip(2, 5.5), "a held lane is not empty"); r.release(2, 6.0); r.tap(3, 8.0); ok(r.finished() and r.score() == 1000000, "and the lap can still be perfect")
+	var e := Round.new([[4.0, 0, 0]]); ok(not e.slip(2, 1.0), "taps before the song starts are free"); ok(e.slip(2, 3.2), "but not once it is near")
+	var f := Round.new([[4.0, 0, 0]], false, 1.5); ok(not f.slip(0, 3.2), "tiles in the lane are never empty")
+	for s in Library.songs: for d in Rules.DIFFICULTIES:
+		var c := Round.new(Library.chart(s.id, d)); for i in c.size(): c.advance(c.t[i] - 0.001); if c.tap(c.lane[i], c.t[i]) < 0: c.slip(c.lane[i], c.t[i])
+		ok(c.slips == 0 and not c.failed, "%s %s: clean play is never warned" % [s.id, d])
+	_open = ""
+func test_helpers() -> void:
+	var r := Round.new(line(10)); r.reach = 0.035; ok(r.tap(0, 1.19) == 0 and r.counts[2] == 1, "wide touch gives leeway, worth a Good"); r.advance(1.69); ok(not r.failed, "a late tile waits longer"); r.advance(1.71); ok(r.failed, "but not forever")
+	r.forgive(); ok(not r.failed and r.counts[3] == 0 and r.results[1] == Rules.GOOD, "a shield covers a missed tile"); for i in range(2, 10): r.advance(r.t[i] - 0.001); r.tap(r.lane[i], r.t[i])
+	ok(r.finished() and r.counts[0] + r.counts[1] + r.counts[2] == 10, "and the lap goes on"); ok(r.score() < 1000000, "without the points")
+	Save.data = Save.fresh(); Save.data.coins = 0; ok(Game.use_shield() and not Game.use_shield(), "one shield to start with"); ok(not Game.buy_helper("shield_1") and Game.shields() == 0, "helpers cost coins")
+	Save.data.coins = 1000; ok(Game.buy_helper("shield_3") and Game.shields() == 3 and Save.data.coins == 600, "shields add up"); ok(Game.wide_left() == 0 and Game.buy_helper("wide_15") and absi(Game.wide_left() - 900) <= 1, "wide touch runs for 15 minutes"); Game.add_wide(5); ok(absi(Game.wide_left() - 1200) <= 1, "more time adds on")
+	Save.data.boost.wide_until = 5; ok(Game.wide_left() == 0, "and it ends"); ok(not Game.buy_helper("nothing"), "unknown helper")
+	_open = ""
+func test_missions() -> void:
+	Save.data = Save.fresh(); ok(Missions.of_day(20000) == Missions.of_day(20000), "same missions all day"); var seen := {}
+	for d in range(20000, 20060):
+		var m := Missions.of_day(d); ok(m.size() == 3 and m[0][0] != m[1][0] and m[1][0] != m[2][0] and m[0][0] != m[2][0], "three different missions"); for x in m: seen[x[0]] = 1
+	ok(seen.size() == Missions.POOL.size(), "every mission turns up"); var day := 20000; var three := Missions.of_day(day); ok(Missions.claim(three[0], day).is_empty(), "nothing to claim yet")
+	var j := {"mode": "free", "id": "", "song": "night_pulse", "difficulty": "beginner", "speed": 1.0, "mirror": false, "coins": 0}
+	for i in 5: Missions.record(visit(j, 2, 0.1), day)
+	ok(Missions.done_count(day) == 3 and Missions.waiting(day), "playing completes them"); var c0: int = Save.data.coins; var s0 := Game.shields(); var sum := 0
+	for m in three: sum += m[2]; ok(Missions.claim(m, day).coins == m[2] and Missions.claim(m, day).is_empty(), "a mission pays once")
+	ok(Save.data.coins == c0 + sum and Game.shields() == s0 + 1, "all three give a shield"); ok(Missions.done_count(day + 1) == 0, "new day, new missions"); Missions.state(day); ok(int(Save.data.missions.day) == day + 1, "turning the clock back does not renew them")
+	_open = ""
 func test_laps() -> void:
 	ok(Run.difficulty_at("beginner", 0) == "beginner" and Run.difficulty_at("beginner", 1) == "medium" and Run.difficulty_at("beginner", 9) == "expert", "laps get denser"); ok(Run.rate_at(0) == 1.0 and Run.rate_at(1) > 1.05 and Run.rate_at(5) > Run.rate_at(4) and Run.rate_at(50) < 1.6, "laps get faster, within reason")
 	var j := {"mode": "free", "id": "", "song": "night_pulse", "difficulty": "beginner", "speed": 1.0, "mirror": false, "coins": 0}
@@ -107,7 +137,7 @@ func test_content() -> void:
 				good = good and n[0] >= pt and n[0] >= 1.5 and n[0] + n[2] < s.length and n[0] >= free[n[1]] - 0.001; pt = n[0]; free[n[1]] = n[0] + n[2] + 0.1
 			ok(good, "%s %s chart is playable" % [s.id, d]); ok(c.size() >= last, "%s %s is not easier than the one before" % [s.id, d]); last = c.size()
 			ok(perfect(c).score() == 1000000, "%s %s can be cleared perfectly" % [s.id, d])
-	for it in Library.shop: ok(it.kind in ["tile", "stage", "fx"], "shop " + it.id)
+	for it in Library.shop: ok(it.kind in ["tile", "stage", "fx", "avatar"] and (it.kind == "stage" or ResourceLoader.exists("res://art/%s.png" % it.icon)) and (it.kind != "stage" or ResourceLoader.exists("res://art/%s_thumb.webp" % it.get("art", "backdrop"))), "shop " + it.id)
 	_open = ""
 func test_text() -> void:
 	var f := FileAccess.open("res://i18n/text.csv", FileAccess.READ); var head := f.get_csv_line(); ok(Array(head) == ["keys", "ar", "en", "fr"], "languages"); var keys := {}
@@ -161,6 +191,7 @@ func test_real_play() -> void:
 		var on: Vector2 = p.stage._cam.unproject_position(Vector3((l - 1.5) * Stage.LANE, 0, -3)); ok(p.stage.lane_at(on) == l, "touch on the runway, lane %d" % l); ok(p.stage.lane_at(Vector2(p.stage._cam.unproject_position(Vector3((l - 1.5) * Stage.LANE, 0, 0)).x, vp.y * 0.95)) == l, "touch at the bottom, lane %d" % l)
 	p.bot = false; p.round_.tap(0, 0); var nx: int = p.round_._next; while p.clock.now() < p.round_.t[nx] - 0.25: await get_tree().process_frame
 	OS.delay_msec(450); await get_tree().process_frame; await get_tree().process_frame; p.bot = true; await get_tree().create_timer(0.3).timeout; ok(p._state == "playing" and p.round_.counts[3] == 0, "a frozen frame does not cost the run"); p.bot = false
+	Save.data.boost.shields = 0
 	# miss -> ad skipped -> ad watched -> back at the same tile -> next lap -> results
 	var ads := FakeAds.new(); Ads.attach(ads); await get_tree().process_frame; ads.earn = false
 	var limit := Time.get_ticks_msec() + 9000
@@ -171,7 +202,16 @@ func test_real_play() -> void:
 	await get_tree().create_timer(4.2).timeout; ok(p._state == "playing" and p.round_.results[tile] == 0, "the missed tile comes back and can be hit"); ok(not AudioServer.is_bus_mute(0), "sound is back after the ad")
 	for i in p.round_.size(): if p.round_.state[i] == Round.WAITING: p.round_.advance(p.round_.t[i] - 0.01); p.round_.tap(p.round_.lane[i], p.round_.t[i])
 	p.round_.advance(1e6); p._end = 0.0; await get_tree().create_timer(3.5).timeout; ok(p.run.lap == 1 and p._state == "playing" and absf(p._music.pitch_scale - Run.rate_at(1)) < 0.001, "the next lap starts, faster"); ok(p.run.stars() == 3 and p.round_.counts[0] > 0 and p.round_.counts[3] == 0, "bot keeps time at the higher speed")
-	n_drift(p); p.pause(); p._leave(); await get_tree().create_timer(0.6).timeout; ok(main.current == "results" and Game.best("night_pulse", "medium").stars == 3, "quitting keeps earned stars")
+	n_drift(p); Save.data.boost.shields = 1; var warned := false; var stop := Time.get_ticks_msec() + 8000
+	while Game.shields() > 0 and Time.get_ticks_msec() < stop:
+		for l in 4: if not p.round_.failed: p.touch(l, -1, p.clock.now())
+		warned = warned or p.round_.slips == 1; await get_tree().process_frame
+	ok(warned and Game.shields() == 0 and p._state == "playing" and not p._music.stream_paused, "two empty taps use up the shield and the song goes on"); stop = Time.get_ticks_msec() + 8000
+	while p._state == "playing" and Time.get_ticks_msec() < stop:
+		for l in 4: if not p.round_.failed: p.touch(l, -1, p.clock.now())
+		await get_tree().process_frame
+	ok(p._state == "missed" and p._why == "slip_title", "without a shield two empty taps end the show"); await get_tree().create_timer(1.0).timeout; main.close_dialog()
+	p.pause(); p._leave(); await get_tree().create_timer(0.6).timeout; ok(main.current == "results" and Game.best("night_pulse", "medium").stars == 3, "quitting keeps earned stars")
 	var c0: int = Save.data.coins; var dbl := find_text(main.screen, tr("double_coins") % main.screen.args.out.coins); ok(dbl != null, "double coins is offered")
 	if dbl: dbl.pressed.emit(); await get_tree().create_timer(0.2).timeout; ok(Save.data.coins == c0 + main.screen.args.out.coins and not dbl.is_visible_in_tree(), "doubling pays once")
 	Ads._plugin = null; Ads.ready_now = false
