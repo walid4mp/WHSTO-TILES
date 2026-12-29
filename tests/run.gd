@@ -2,6 +2,7 @@ extends Node
 ## godot --headless res://tests/run.tscn   -> exit code 0 when everything passes
 var _fail := 0
 var _n := 0
+var _open := ""  # a script error aborts a test silently; each test clears this on its last line
 func ok(c: bool, what: String) -> void:
 	_n += 1
 	if not c: _fail += 1; printerr("FAIL  ", what)
@@ -10,54 +11,90 @@ func _ready() -> void:
 	Save.path = "user://test_save_%d.json" % OS.get_process_id()  # parallel runs must not share a file
 	for p in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(Save.path + p)
 	Save.data = Save.fresh()
-	for t in ["judge", "scoring", "holds", "failing", "progress", "economy", "saving", "content", "text", "calibration", "challenges", "clock"]:
-		var before := _fail; call("test_" + t); print("ok    " if _fail == before else "FAIL  ", t)
-	await test_real_play()
+	for t in ["judge", "scoring", "holds", "failing", "laps", "progress", "economy", "saving", "content", "text", "calibration", "challenges", "clock"]:
+		var before := _fail; _open = t; call("test_" + t); ok(_open == "", "%s stopped before its end" % t); print("ok    " if _fail == before else "FAIL  ", t)
+	_open = "real_play"; await test_real_play()
+	ok(_open == "", "%s stopped before its end" % _open)
 	for p in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(Save.path + p)
 	print("%d checks, %d failed" % [_n, _fail]); get_tree().quit(1 if _fail else 0)
 
 func perfect(notes: Array, dt := 0.0) -> Round:
-	var r := Round.new(notes)
-	for i in r.size(): r.advance(r.t[i] + dt - 0.001); r.tap(r.lane[i], r.t[i] + dt)
-	r.advance(1e6); return r
+	var r := Round.new(notes); play(r, dt); return r
+func play(r: Round, dt := 0.0, until := 1 << 30) -> void:
+	for i in mini(until, r.size()): r.advance(r.t[i] + dt - 0.001); r.tap(r.lane[i], r.t[i] + dt)
+	if until >= r.size(): r.advance(1e6)
+func line(n: int) -> Array: return range(n).map(func(i): return [1.0 + i * 0.5, i % 4, 0])
+## A visit that clears `full` laps, then plays `part` of the next one and misses.
+func visit(job: Dictionary, full: int, part := 0.0) -> Run:
+	var run := Run.new(job)
+	for i in full: play(run.next_lap())
+	var r := run.next_lap(); play(r, 0.0, ceili(r.size() * part)); r.advance(1e6); return run
+func level_job(l: Dictionary) -> Dictionary: return l.merged({"mode": "level"})
 
 func test_judge() -> void:
 	for x in [[0.0, 0], [0.05, 0], [-0.05, 0], [0.09, 1], [-0.15, 2], [0.2, 3]]: ok(Rules.judge(x[0]) == x[1], "judge %s" % x[0])
 	var r := Round.new([[1.0, 2, 0]])
 	ok(r.tap(1, 1.0) == -1, "wrong lane is ignored"); ok(r.tap(2, 0.7) == -1, "far too early is ignored"); ok(r.tap(2, 1.01) == 0, "right lane hits"); ok(r.tap(2, 1.02) == -1, "a note is hit once")
-	var m := Round.new([[1.0, 0, 0]], "advanced", true); ok(m.lane[0] == 3, "mirror flips lanes")
+	var late := Round.new([[1.0, 2, 0]]); ok(late.tap(2, 1.2) == -1 and not late.failed, "a tap never counts as a miss")
+	var m := Round.new([[1.0, 0, 0]], true); ok(m.lane[0] == 3, "mirror flips lanes")
+	var fast := Round.new([[1.0, 0, 0]], false, 1.5); fast.tap(0, 1.08); ok(fast.counts[0] == 1, "timing windows are real seconds at any speed")
+	_open = ""
 func test_scoring() -> void:
-	var notes := []; for i in 80: notes.append([1.0 + i * 0.5, i % 4, 0])
-	var p := perfect(notes); ok(p.score() == 1000000 and p.best_combo == 80 and p.accuracy() == 1.0, "all perfect is one million")
-	var g := perfect(notes, 0.08); ok(g.counts[1] == 80 and g.score() == 750000, "all great is 750,000"); ok(Rules.stars(g.score()) == 2, "all great is two stars")
-	var idle := Round.new(notes, "beginner"); idle.advance(1e6); ok(idle.counts[3] == 80 and idle.score() == 0 and idle.finished(), "no input scores zero")
+	var p := perfect(line(80)); ok(p.score() == 1000000 and p.best_combo == 80 and p.accuracy() == 1.0, "all perfect is one million")
+	var g := perfect(line(80), 0.08); ok(g.counts[1] == 80 and g.score() == 750000, "all great is 750,000")
+	for x in [[0.33, 0], [0.34, 1], [0.67, 2], [1.0, 3], [1.49, 3], [1.5, 4], [2.0, 5], [7.0, 5]]: ok(Rules.stars(x[0]) == x[1], "stars at %s laps" % x[0])
+	_open = ""
 func test_holds() -> void:
 	var r := Round.new([[1.0, 0, 2.0]]); r.tap(0, 1.0); ok(r.state[0] == Round.HOLDING, "hold starts"); r.release(0, 2.0); var half := r.score(); ok(half > 500000 and half < 800000, "half a hold is partial")
 	var f := Round.new([[1.0, 0, 2.0]]); f.tap(0, 1.0); f.advance(3.01); ok(f.score() == 1000000 and f.finished(), "full hold")
 	var e := Round.new([[1.0, 0, 2.0]]); e.tap(0, 1.0); e.release(0, 2.9); ok(e.score() == 1000000, "a slightly early release is forgiven")
+	_open = ""
 func test_failing() -> void:
-	var notes := []; for i in 40: notes.append([1.0 + i, i % 4, 0])
-	var r := Round.new(notes, "expert"); r.advance(9.0); ok(not r.failed, "seven misses survive"); r.advance(16.0); ok(r.failed, "a dozen misses end the show")
+	var r := Round.new(line(40)); play(r, 0.0, 10); ok(not r.failed, "no miss, no end"); r.advance(r.t[10] + 0.1); ok(not r.failed, "a late tile still counts"); r.advance(r.t[10] + 0.2)
+	ok(r.failed and r.missed == 10 and r.counts[3] == 1, "one missed tile ends it"); ok(r.tap(r.lane[11], r.t[11]) == -1, "nothing can be hit afterwards"); r.advance(1e6); ok(r.counts[3] == 1, "later tiles are not counted as missed")
+	var at := r.revive(); ok(at == r.t[10] and not r.failed and r.counts[3] == 0, "continue returns to the missed tile"); play_from(r, 10); ok(r.finished() and r.progress() == 1.0, "and the lap can be finished")
+	var h := Round.new([[1.0, 0, 4.0], [2.0, 1, 0]]); h.tap(0, 1.0); h.advance(2.3); h.revive(); ok(h.tap(1, 2.0) == 1 and h.finished(), "a held tile is settled by a continue")
+	_open = ""
+func play_from(r: Round, i: int) -> void:
+	for k in range(i, r.size()): r.advance(r.t[k] - 0.001); r.tap(r.lane[k], r.t[k])
+	r.advance(1e6)
+func test_laps() -> void:
+	ok(Run.difficulty_at("beginner", 0) == "beginner" and Run.difficulty_at("beginner", 1) == "medium" and Run.difficulty_at("beginner", 9) == "expert", "laps get denser"); ok(Run.rate_at(0) == 1.0 and Run.rate_at(1) > 1.05 and Run.rate_at(5) > Run.rate_at(4) and Run.rate_at(50) < 1.6, "laps get faster, within reason")
+	var j := {"mode": "free", "id": "", "song": "night_pulse", "difficulty": "beginner", "speed": 1.0, "mirror": false, "coins": 0}
+	for x in [[0, 0.1, 0, 0], [0, 0.4, 1, 0], [0, 0.7, 2, 0], [1, 0.1, 3, 0], [1, 0.6, 4, 0], [2, 0.1, 5, 0], [3, 0.5, 5, 1], [4, 0.0, 5, 2]]: var v := visit(j, x[0], x[1]); ok(v.stars() == x[2] and v.crowns() == x[3], "%d laps and %s: %d stars, %d crowns" % x); ok(v.now().failed, "the visit ends on a miss")
+	var c := visit(j, 0, 0.2); for i in Run.CONTINUES: ok(c.can_continue(), "continue %d" % i); c.revive(); c.now().advance(1e6)
+	ok(not c.can_continue(), "continues run out"); ok(visit(j, 2, 0.1).best_combo() > visit(j, 1, 0.0).best_combo(), "combo carries over laps")
+	_open = ""
 func test_progress() -> void:
 	ok(Rules.level_of(0).level == 1 and Rules.level_of(200).level == 2 and Rules.level_of(199).level == 1, "level thresholds")
 	Save.data = Save.fresh(); var a: Dictionary = Library.levels[0]; var b: Dictionary = Library.levels[1]
 	ok(Game.level_open(a) and not Game.level_open(b), "only the first level is open"); ok(not Game.city_open(Library.cities[1]), "second city is closed")
-	var job := a.duplicate(); job.mode = "level"; var r := perfect(Library.chart(a.song, a.difficulty)); var c0: int = Save.data.coins; var o := Game.finish(job, r)
-	ok(o.stars == 3 and o.record and Game.level_open(b) and Game.total_stars() == 3, "clearing opens the next level"); ok(Save.data.coins == c0 + o.coins and o.coins == 50 + 60 + int(a.coins), "first clear pays stars and level reward")
-	var again := Game.finish(job, r); ok(again.coins == 50 and not again.record, "replay pays only for the score")
-	var bad := Round.new(Library.chart(a.song, a.difficulty)); bad.advance(1e6); var x := Game.finish(job, bad); ok(not x.won and x.stars == 0 and x.coins == 0 and Game.level_stars(a.id) == 3, "a bad run never lowers the best")
+	var job := level_job(a); var lost := Game.finish(job, visit(job, 0, 0.2)); ok(not lost.won and lost.coins == 0 and not Game.level_open(b), "no star, no progress")
+	var c0: int = Save.data.coins; var o := Game.finish(job, visit(job, 1, 0.1))
+	ok(o.stars == 3 and o.record and Game.level_open(b) and Game.total_stars() == 3, "stars open the next level"); ok(Save.data.coins == c0 + o.coins and o.coins == o.score / 20000 + 60 + int(a.coins), "first clear pays stars and level reward")
+	var again := Game.finish(job, visit(job, 1, 0.1)); ok(again.coins == again.score / 20000 and not again.record, "replay pays only for the score")
+	var top := Game.finish(job, visit(job, 4, 0.1)); ok(top.stars == 5 and top.crowns == 2 and top.coins == top.score / 20000 + 40 + 100, "new stars and crowns pay once"); ok(int(Game.best(a.song, a.difficulty).crowns) == 2, "crowns are kept")
+	Game.finish(job, visit(job, 0, 0.4)); ok(Game.level_stars(a.id) == 5 and int(Game.best(a.song, a.difficulty).crowns) == 2, "a shorter run never lowers the best")
+	Save.data.levels = {}
 	for l in Library.in_city("algiers"): Save.data.levels[l.id] = {"stars": 2, "score": 700000}
 	ok(Game.city_open(Library.cities[1]) and Game.current_level().number == 21, "stars open the next city")
-	for n in range(1, Library.cities.size()): ok(int(Library.cities[n].stars) <= 60 * n, "city %d is reachable" % n)
+	for n in range(1, Library.cities.size()): ok(int(Library.cities[n].stars) <= 60 * n, "city %d is reachable with three stars a level" % n)
+	Save.data = Save.fresh(); Save.data.songs["night_pulse/medium"] = {"score": 900000, "stars": 3, "accuracy": 0.9, "combo": 50}; var up := {"mode": "free", "id": "", "song": "night_pulse", "difficulty": "medium", "speed": 1.0, "mirror": false, "coins": 0}
+	Game.finish(up, visit(up, 1, 0.6)); ok(Game.best("night_pulse", "medium").stars == 4, "records from 0.1 saves upgrade")
+	_open = ""
 func test_economy() -> void:
 	Save.data = Save.fresh(); Save.data.coins = 500; ok(not Game.buy("gold") and Save.data.coins == 500, "cannot overspend"); ok(Game.buy("violet") and Save.data.coins == 200 and Game.equipped("tile").id == "violet", "buy equips"); ok(not Game.buy("violet"), "cannot buy twice")
 	Game.equip("gold"); ok(Game.equipped("tile").id == "violet", "cannot use what you do not own")
 	ok(Game.claim_gift(100) == 50 and Game.claim_gift(100) == 0, "one gift a day"); ok(Game.claim_gift(101) == 80, "streak grows"); ok(Game.claim_gift(103) == 50, "a missed day resets"); ok(Game.claim_gift(90) == 0, "turning the clock back gives nothing")
+	for i in 9: Game.take_ad_coins(200)
+	ok(Game.ad_coins_left(200) == 0 and int(Save.data.ad_coins.taken) == 5, "ad coins have a daily limit"); ok(Game.ad_coins_left(201) == 5 and Game.ad_coins_left(199) == 0, "limit renews tomorrow, not by turning the clock back")
 	var first: Array = Game.ACHIEVEMENTS[2]; ok(Game.claim(first) == 0, "locked achievement"); Save.data.stats.plays = 25; ok(Game.claim(first) == 200 and Game.claim(first) == 0, "achievement pays once")
+	_open = ""
 func test_saving() -> void:
 	Save.data = Save.fresh(); Save.data.coins = 777; Save._dirty = true; Save.flush(); Save.data.coins = 888; Save._dirty = true; Save.flush(); Save.load_file(); ok(int(Save.data.coins) == 888, "round trip")
 	var f := FileAccess.open(Save.path, FileAccess.WRITE); f.store_string("{\"version\":1,\"coi"); f.close(); Save.load_file(); ok(int(Save.data.coins) == 777, "broken file falls back to the backup")
 	f = FileAccess.open(Save.path, FileAccess.WRITE); f.store_string("{\"version\":1,\"coins\":5}"); f.close(); Save.load_file(); ok(int(Save.data.coins) == 5 and Save.data.settings.has("offset_ms"), "older saves gain new fields")
+	_open = ""
 func test_content() -> void:
 	ok(Library.levels.size() >= 100, "at least 100 levels"); var ids := {}
 	for l in Library.levels: ids[l.id] = 1; ok(not Library.song(l.song).is_empty() and l.difficulty in Rules.DIFFICULTIES, "level " + l.id)
@@ -71,6 +108,7 @@ func test_content() -> void:
 			ok(good, "%s %s chart is playable" % [s.id, d]); ok(c.size() >= last, "%s %s is not easier than the one before" % [s.id, d]); last = c.size()
 			ok(perfect(c).score() == 1000000, "%s %s can be cleared perfectly" % [s.id, d])
 	for it in Library.shop: ok(it.kind in ["tile", "stage", "fx"], "shop " + it.id)
+	_open = ""
 func test_text() -> void:
 	var f := FileAccess.open("res://i18n/text.csv", FileAccess.READ); var head := f.get_csv_line(); ok(Array(head) == ["keys", "ar", "en", "fr"], "languages"); var keys := {}
 	while not f.eof_reached():
@@ -81,14 +119,16 @@ func test_text() -> void:
 	for a in Game.ACHIEVEMENTS: ok(keys.has(a[0]), "name for " + a[0])
 	var re := RegEx.create_from_string("\\btr\\(\"([^\"]+)\"\\)")
 	for d in ["ui", "play"]: for p in DirAccess.get_files_at("res://src/" + d): if p.ends_with(".gd"): for m in re.search_all(FileAccess.get_file_as_string("res://src/%s/%s" % [d, p])): ok(keys.has(m.get_string(1)), "text key " + m.get_string(1))
+	_open = ""
 func test_calibration() -> void:
 	var t := []; for i in 10: t.append(i * 0.6 + 0.08 + (0.01 if i % 2 else -0.01))
 	var r := Settings.median_offset(t, 0.6); ok(r.ok and absi(r.ms - 80) <= 11, "finds an 80 ms delay"); var w := []; for i in 10: w.append(i * 0.43)
 	ok(not Settings.median_offset(w, 0.6).ok, "rejects uneven taps")
+	_open = ""
 func test_challenges() -> void:
 	var a := Library.challenge("daily", 1.8e9); ok(a == Library.challenge("daily", a.ends - 1), "same challenge all day"); ok(a.id != Library.challenge("daily", a.ends).id, "changes at midnight UTC")
 	var w := Library.challenge("weekly", 1.8e9); ok(Time.get_datetime_dict_from_unix_time(w.ends).weekday == Time.WEEKDAY_MONDAY, "week ends on Monday")
-
+	_open = ""
 class FakeClock extends SongClock:
 	var t := 0.0
 	var glitch := 0.0
@@ -102,21 +142,45 @@ func test_clock() -> void:
 	var before := c.now(); var smooth := true
 	for i in 20: c.step(-0.3); smooth = smooth and c.now() >= before; before = c.now()
 	ok(smooth, "a real stall never rewinds"); ok(absf(c.step(-0.3) + 0.28) < 0.001, "after a stall the clock rejoins the audio"); c.player.queue_free()
-
+	_open = ""
 ## The whole game loop with real audio: menu -> play -> pause -> resume -> touch.
 func test_real_play() -> void:
 	var before := _fail; Save.data = Save.fresh(); Save.data.settings.locale = "ar"; var main: Control = load("res://scenes/main.tscn").instantiate(); add_child(main); await get_tree().create_timer(0.4).timeout
 	for s in ["songs", "tour", "shop", "me", "home"]: main.show_screen(s); await get_tree().create_timer(0.3).timeout; ok(main.current == s, "opens " + s)
 	main.play({"mode": "free", "id": "", "song": "night_pulse", "difficulty": "medium", "speed": 1.0, "mirror": false, "coins": 0}); await get_tree().create_timer(0.4).timeout
-	var p: Control = main.screen; p.bot = true; var last := -99.0; var back := 0; var drift := 0.0; var gaps := [1.0, 1.0, 1.0]; await get_tree().create_timer(0.6).timeout; var end := Time.get_ticks_msec() + 5000  # skip device start-up, inside the silent lead-in
+	var p: Control = main.screen; p.bot = true; ok(not Ads.offered(), "no ad offers without an ad service"); var last := -99.0; var back := 0; var drift := 0.0; var gaps := [1.0, 1.0, 1.0]; await get_tree().create_timer(0.6).timeout; var end := Time.get_ticks_msec() + 5000  # skip device start-up, inside the silent lead-in
 	while Time.get_ticks_msec() < end:
 		await get_tree().process_frame; var n: float = p.clock.now(); if n < last: back += 1
 		last = n; gaps.pop_front(); gaps.append(absf(n - p.clock._heard()))
 		if gaps[0] < 1.0: drift = maxf(drift, gaps.min())  # lasting for 3 frames; single raw readings can be torn
 	ok(back == 0, "song time never runs backwards (%d)" % back); ok(drift < 0.045, "clock stays with the audio (%.3f s)" % drift); ok(p.round_.counts[0] > 3 and p.round_.counts[3] == 0, "bot hits every tile in real time")
 	p.pause(); await get_tree().create_timer(0.2).timeout; var at: float = p._music.get_playback_position(); await get_tree().create_timer(0.4).timeout; ok(absf(p._music.get_playback_position() - at) < 0.03, "pause stops the music")
-	p._resume(); await get_tree().create_timer(2.3).timeout; ok(p._state == "playing" and p._music.get_playback_position() > at, "resume continues"); p.bot = false
+	main.close_dialog(); p._count_in(); await get_tree().create_timer(2.3).timeout; ok(p._state == "playing" and p._music.get_playback_position() > at, "resume continues"); p.bot = false
 	var vp := get_viewport().get_visible_rect().size
 	for l in 4:
 		var on: Vector2 = p.stage._cam.unproject_position(Vector3((l - 1.5) * Stage.LANE, 0, -3)); ok(p.stage.lane_at(on) == l, "touch on the runway, lane %d" % l); ok(p.stage.lane_at(Vector2(p.stage._cam.unproject_position(Vector3((l - 1.5) * Stage.LANE, 0, 0)).x, vp.y * 0.95)) == l, "touch at the bottom, lane %d" % l)
+	p.bot = false; p.round_.tap(0, 0); var nx: int = p.round_._next; while p.clock.now() < p.round_.t[nx] - 0.25: await get_tree().process_frame
+	OS.delay_msec(450); await get_tree().process_frame; await get_tree().process_frame; p.bot = true; await get_tree().create_timer(0.3).timeout; ok(p._state == "playing" and p.round_.counts[3] == 0, "a frozen frame does not cost the run"); p.bot = false
+	# miss -> ad skipped -> ad watched -> back at the same tile -> next lap -> results
+	var ads := FakeAds.new(); Ads.attach(ads); await get_tree().process_frame; ads.earn = false
+	var limit := Time.get_ticks_msec() + 9000
+	while p._state != "missed" and Time.get_ticks_msec() < limit: await get_tree().process_frame
+	ok(p._state == "missed", "a missed tile stops the show"); await get_tree().create_timer(0.9).timeout; ok(main._dialog != null and p._music.stream_paused, "continue is offered")
+	var tile: int = p.round_.missed; var b := find_text(main._dialog, tr("continue_ad")); b.pressed.emit(); await get_tree().create_timer(0.1).timeout; ok(ads.shown == 1 and p.round_.failed, "closing the ad early gives nothing")
+	ads.earn = true; b.pressed.emit(); await get_tree().create_timer(0.3).timeout; ok(ads.shown == 2 and not p.round_.failed and main._dialog == null, "watching it continues"); p.bot = true
+	await get_tree().create_timer(4.2).timeout; ok(p._state == "playing" and p.round_.results[tile] == 0, "the missed tile comes back and can be hit"); ok(not AudioServer.is_bus_mute(0), "sound is back after the ad")
+	for i in p.round_.size(): if p.round_.state[i] == Round.WAITING: p.round_.advance(p.round_.t[i] - 0.01); p.round_.tap(p.round_.lane[i], p.round_.t[i])
+	p.round_.advance(1e6); p._end = 0.0; await get_tree().create_timer(3.5).timeout; ok(p.run.lap == 1 and p._state == "playing" and absf(p._music.pitch_scale - Run.rate_at(1)) < 0.001, "the next lap starts, faster"); ok(p.run.stars() == 3 and p.round_.counts[0] > 0 and p.round_.counts[3] == 0, "bot keeps time at the higher speed")
+	n_drift(p); p.pause(); p._leave(); await get_tree().create_timer(0.6).timeout; ok(main.current == "results" and Game.best("night_pulse", "medium").stars == 3, "quitting keeps earned stars")
+	var c0: int = Save.data.coins; var dbl := find_text(main.screen, tr("double_coins") % main.screen.args.out.coins); ok(dbl != null, "double coins is offered")
+	if dbl: dbl.pressed.emit(); await get_tree().create_timer(0.2).timeout; ok(Save.data.coins == c0 + main.screen.args.out.coins and not dbl.is_visible_in_tree(), "doubling pays once")
+	Ads._plugin = null; Ads.ready_now = false
 	print("ok    " if _fail == before else "FAIL  ", "real_play (clock drift %.1f ms)" % (drift * 1000)); main.queue_free()
+	_open = ""
+func n_drift(p: Control) -> void: ok(absf(p.clock.now() - p.clock._heard()) < 0.1, "clock follows the faster song")
+func find_text(n: Node, text: String) -> Button:
+	if n is Label and n.text == text:
+		while n and not n is Button: n = n.get_parent()
+		return n
+	for c in n.get_children(): var b := find_text(c, text); if b: return b
+	return null

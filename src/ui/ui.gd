@@ -35,7 +35,7 @@ static func icon(n: String, size := 24.0, color := Color.WHITE) -> TextureRect:
 	var t := pic(load("res://art/icons/%s.png" % n), size); t.modulate = color; return t
 static func stars(n: int, size := 16.0, off := Color("4a4390"), sep := 2) -> HBoxContainer:
 	var b := row(sep); b.layout_direction = Control.LAYOUT_DIRECTION_LTR; b.alignment = BoxContainer.ALIGNMENT_CENTER
-	for i in 3: b.add_child(icon("star", size, GOLD if i < n else off))
+	for i in 5: b.add_child(icon("star", size, GOLD if i < n else off))
 	return b
 
 static func fill(a: Color, b: Color, radius := 22.0, opts := {}) -> Control:
@@ -103,6 +103,14 @@ static func inside(b: Button, c: Control, x := 0, y := 0) -> Button:
 	var base := b.custom_minimum_size
 	var up := func(): b.custom_minimum_size.y = maxf(base.y, m.get_combined_minimum_size().y); b.custom_minimum_size.x = maxf(base.x, m.get_combined_minimum_size().x)
 	m.minimum_size_changed.connect(up); up.call(); return b
+
+## A button that plays a rewarded ad and calls `on` only if it was watched to the end.
+static func ad_button(text: String, on: Callable, opts := {}) -> Button:
+	var b := button(text, func(): pass, {"icon": "ad"}.merged(opts, true)); var face: Label = b.get_child(0).get_child(1)
+	var show := func(): b.disabled = not Ads.ready_now; b.modulate.a = 1.0 if Ads.ready_now else 0.6; face.text = text if Ads.ready_now else TranslationServer.translate("ad_wait")
+	show.call(); Ads.changed.connect(show); b.tree_exiting.connect(func(): if Ads.changed.is_connected(show): Ads.changed.disconnect(show))
+	b.pressed.connect(func(): if await Ads.watch(): on.call())
+	return b
 
 static func scroll(c: Control) -> ScrollContainer:
 	var s := ScrollContainer.new(); s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; s.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER

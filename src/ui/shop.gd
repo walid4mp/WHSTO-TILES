@@ -8,6 +8,7 @@ func _ready() -> void:
 	var money := UI.card(Color("1b1550"), 14, Vector2(12, 9)); money.add_child(UI.coins(Save.data.coins))
 	add_child(UI.pad(UI.add(UI.row(), [UI.fit(UI.label(tr("shop"), 28, 800)), money])))
 	var v := UI.col(16); add_child(UI.scroll(UI.pad(v))); v.add_child(_gift())
+	if Ads.offered(): v.add_child(_free())
 	var tabs := UI.row(8)
 	for t in [["tile", "tiles"], ["stage", "stages"], ["fx", "effects"]]:
 		var on: bool = t[0] == tab
@@ -23,8 +24,18 @@ func _gift() -> Control:
 		var past: bool = i < g.step; var now: bool = i == g.step and g.ready
 		var d := UI.card(Color.WHITE if now else Color(1, 1, 1, 0.14), 10, Vector2(2, 6)); d.add_child(UI.icon("check", 15) if past else UI.number(str(Game.GIFTS[i]), 12, 700, Color("1a0f66") if now else Color("dcd8ff"))); days.add_child(UI.grow(d))
 	var r := UI.add(UI.row(12), [UI.icon("gift", 36, UI.SKY), UI.add(UI.grow(UI.col(0)), [UI.wrap(UI.label(tr("gift_day") % (g.step + 1), 16, 700)), UI.wrap(UI.label((tr("gift_ready") if g.ready else tr("gift_later")) % g.coins, 13, 500, Color("dcd8ff")))])])
-	if g.ready: r.add_child(UI.button(tr("claim"), func(): Game.claim_gift(); Sound.play("win"); main.reload(), {"h": 48, "w": 92}))
+	if g.ready: r.add_child(UI.button(tr("claim"), _claim, {"h": 48, "w": 92}))
 	c.add_child(UI.add(UI.col(12), [r, days])); return c
+
+func _claim() -> void:
+	var n := Game.claim_gift(); Sound.play("win"); main.reload()
+	if Ads.offered() and n > 0: main.dialog(UI.add(UI.col(14), [UI.icon("gift", 64, UI.SKY), UI.label("+%d" % n, 32, 800, UI.GOLD, true), UI.ad_button(tr("double_it"), func(): Game.add_coins(n); main.close_dialog(); Sound.play("win"); main.reload(), {"h": 60}), UI.button(tr("close"), main.close_dialog, {"style": "soft"})]))
+
+func _free() -> Control:
+	var left := Game.ad_coins_left(); var c := UI.card(UI.CARD, 20, Vector2(16, 12))
+	var r := UI.add(UI.row(12), [UI.icon("coin", 34), UI.add(UI.grow(UI.col(0)), [UI.wrap(UI.label(tr("free_coins") % Game.AD_COINS, 15, 700)), UI.wrap(UI.label(tr("left_today") % left, 12, 500, UI.MUTE))])])
+	if left > 0: r.add_child(UI.ad_button(tr("watch"), func(): Game.take_ad_coins(); Sound.play("win"); main.reload(), {"h": 46, "w": 110, "size": 14, "r": 15}))
+	c.add_child(r); return c
 
 func _item(it: Dictionary) -> Control:
 	var own := Game.owns(it.id); var on: bool = Game.equipped(it.kind).id == it.id; var art: Control

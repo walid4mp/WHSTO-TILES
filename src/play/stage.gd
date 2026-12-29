@@ -22,6 +22,7 @@ var _burst := Vector4.ZERO
 var _colors: Array = []
 var _fi := 0
 var _first := 0
+var _halves := {}  # note index -> drawn half length
 
 static func col(h: String) -> Vector3: var c := Color(h); return Vector3(c.r, c.g, c.b)
 
@@ -82,7 +83,7 @@ func render(r: Round, now: float, beat: float, dt: float) -> void:
 		_beams[l].visible = _burst[l] > 0.01 or hold_on[l]
 		_beams[l].material_override.albedo_color = Color(Color(_colors[l % 2][1]), maxf(_burst[l], 0.5 if hold_on[l] else 0.0) * 0.6)
 	var tm: ShaderMaterial = _track.material_override
-	tm.set_shader_parameter("press", _press); tm.set_shader_parameter("burst", _burst); tm.set_shader_parameter("scroll", fmod(now * speed, 4.0)); tm.set_shader_parameter("beat", beat); tm.set_shader_parameter("danger", smoothstep(40.0, 10.0, r.energy))
+	tm.set_shader_parameter("press", _press); tm.set_shader_parameter("burst", _burst); tm.set_shader_parameter("scroll", fmod(now * speed, 4.0)); tm.set_shader_parameter("beat", beat); tm.set_shader_parameter("danger", 1.0 if r.failed else 0.0)
 	_back.material_override.set_shader_parameter("beat", beat)
 	for i in _of.keys():
 		if r.state[i] == Round.DONE and (r.results[i] != Rules.MISS or z_of(r, i, now) > 6.0): _drop(i)
@@ -92,6 +93,11 @@ func render(r: Round, now: float, beat: float, dt: float) -> void:
 		if r.state[i] != Round.DONE or _of.has(i): _place(r, i, now)
 		i += 1
 
+## Clears the runway for a new lap or a step back in the song.
+func reset() -> void:
+	for i in _of.keys(): _drop(i)
+	_first = 0; hold_on = [false, false, false, false]
+
 func z_of(r: Round, i: int, now: float) -> float: return (now - r.t[i]) * speed
 
 func _place(r: Round, i: int, now: float) -> void:
@@ -100,19 +106,20 @@ func _place(r: Round, i: int, now: float) -> void:
 		_of[i] = _free.pop_back()
 		var c: Array = _colors[(r.lane[i] + int(r.hold[i] > 0)) % 2]; var mt: ShaderMaterial = _tiles[_of[i]].material_override
 		mt.set_shader_parameter("deep", col(c[0])); mt.set_shader_parameter("light", col(c[1])); mt.set_shader_parameter("fade", 1.0)
-		_shape(_tiles[_of[i]], HALF + r.hold[i] * speed * 0.5)
 	var m := _tiles[_of[i]]; var z := z_of(r, i, now); var half: float = HALF + r.hold[i] * speed * 0.5
 	var mat: ShaderMaterial = m.material_override
 	if r.state[i] == Round.HOLDING:  # the played part has gone: keep the front edge on the line
 		half = maxf(HALF * 0.6, HALF + ((r.t[i] + r.hold[i] - now) * speed) * 0.5); _shape(m, half); z = 0.0
 		mat.set_shader_parameter("lit", 0.6)
-	else: mat.set_shader_parameter("lit", 0.0 if r.results[i] != Rules.MISS else -0.2)
-	if r.results[i] == Rules.MISS: mat.set_shader_parameter("fade", 0.35)
+	else:
+		if absf(_halves.get(i, 0.0) - half) > 0.004: _shape(m, half); _halves[i] = half  # also follows speed changes
+		mat.set_shader_parameter("lit", 0.0 if r.results[i] != Rules.MISS else 0.9)
+	if r.results[i] == Rules.MISS: mat.set_shader_parameter("fade", 1.0)
 	else: mat.set_shader_parameter("fade", smoothstep(FAR, FAR - 10.0, -z))
 	m.position = Vector3((r.lane[i] - 1.5) * LANE, 0.0, z + HALF - half); m.visible = true
 
 func _drop(i: int) -> void:
-	_tiles[_of[i]].visible = false; _free.append(_of[i]); _of.erase(i)
+	_tiles[_of[i]].visible = false; _free.append(_of[i]); _of.erase(i); _halves.erase(i)
 
 func _shape(m: MeshInstance3D, half: float) -> void:
 	m.material_override.set_shader_parameter("half_size", Vector2(0.5, half))

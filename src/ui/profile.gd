@@ -33,4 +33,4 @@ func _ready() -> void:
 	if d.history.is_empty(): h.add_child(UI.pad(UI.wrap(UI.label(tr("no_plays"), 14, 500, UI.MUTE, true)), 0, 14))
 	for x in d.history.slice(0, 8):
 		var cov := UI.fill(Color.WHITE, Color.WHITE, 10, {"tex": Library.cover(Library.song(x.song).cover)}); cov.custom_minimum_size = Vector2(40, 40); cov.size_flags_vertical = SIZE_SHRINK_CENTER
-		var line := UI.add(UI.row(12), [cov, UI.add(UI.grow(UI.col(0)), [UI.fit(UI.label(tr(x.song), 15, 600)), UI.label(tr(x.difficulty), 12, 500, UI.MUTE)]), UI.stars(int(x.stars), 14), UI.number(UI.num(int(x.score)), 15)]); line.custom_minimum_size.y = 56; h.add_child(line)
+		var line := UI.add(UI.row(12), [cov, UI.add(UI.grow(UI.col(0)), [UI.fit(UI.label(tr(x.song), 15, 600)), UI.label(tr(x.difficulty), 12, 500, UI.MUTE)]), UI.stars(int(x.stars), 12, Color("4a4390"), 0), UI.number(UI.num(int(x.score)), 15)]); line.custom_minimum_size.y = 56; h.add_child(line)

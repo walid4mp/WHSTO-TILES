@@ -34,7 +34,6 @@ needs_stars,تُفتح عند %d نجمة,Opens at %d stars,Débloqué à %d ét
 perfect,مثالي,Perfect,Parfait
 great,رائع,Great,Super
 good,جيد,Good,Bien
-miss,فائت,Miss,Raté
 combo,كومبو %d,Combo %d,Combo %d
 paused,توقف مؤقت,Paused,Pause
 resume,استئناف,Resume,Reprendre
@@ -43,9 +42,7 @@ quit,خروج,Quit,Quitter
 get_ready,استعد,Get ready,Prépare-toi
 new_best,أفضل نتيجة لك، أعلى بـ %s,"New best, up by %s","Nouveau record, +%s"
 first_best,أول نتيجة لك في هذه الأغنية,Your first score on this song,Ton premier score sur ce titre
-show_over,انتهى العرض قبل نهاية الأغنية,The show ended early,Le show s'est arrêté trop tôt
-one_star_tip,"تحتاج 400,000 نقطة للنجمة الأولى","You need 400,000 points for the first star",Il faut 400 000 points pour la première étoile
-your_run,أداؤك خلال الأغنية,Your run,Ta partie
+one_star_tip,اعزف ثلث الأغنية لتحصل على النجمة الأولى,Play a third of the song for the first star,Joue un tiers du titre pour la première étoile
 xp,خبرة,XP,XP
 coins,عملات,Coins,Pièces
 next_level,المرحلة التالية,Next level,Niveau suivant
@@ -133,3 +130,19 @@ neon_casbah,قصبة النيون,Neon Casbah,Casbah néon
 moon_letters,رسائل القمر,Moon Letters,Lettres de lune
 Beethoven,بيتهوفن,Beethoven,Beethoven
 Mozart,موزارت,Mozart,Mozart
+lap_n,الجولة %d,Round %d,Tour %d
+crown_lap,جولة التاج,Crown round,Tour couronne
+harder,أسرع وأصعب,Faster and harder,"Plus vite, plus dur"
+laps_done,وصلت إلى الجولة %d,You reached round %d,Tu as atteint le tour %d
+missed_title,فاتك مربع,You missed a tile,Tuile ratée
+continue_help,شاهد إعلاناً قصيراً وأكمل من المكان نفسه,Watch a short ad and carry on from the same spot,Regarde une courte pub et reprends au même endroit
+continue_ad,شاهد وأكمل,Watch and continue,Regarder et continuer
+continues_left,بقي لك %d في هذه الجولة,%d left this run,Il t'en reste %d pour cette partie
+end_run,إنهاء,End,Terminer
+ad_wait,لا يوجد إعلان متاح الآن,No ad available right now,Pas de pub disponible
+double_it,شاهد إعلاناً وضاعفها,Watch an ad to double it,Regarde une pub pour doubler
+double_coins,شاهد إعلاناً وخذ %d عملة إضافية,Watch an ad for %d more coins,Regarde une pub : %d pièces de plus
+free_coins,%d عملة مقابل إعلان,%d coins for an ad,%d pièces contre une pub
+left_today,بقي لك اليوم: %d,Left today: %d,Restant aujourd'hui : %d
+watch,شاهد,Watch,Regarder
+play_once,شاهد إعلاناً واعزفها الآن,Watch an ad and play it now,Regarde une pub et joue-la

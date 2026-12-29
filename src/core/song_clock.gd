@@ -5,12 +5,13 @@ extends RefCounted
 
 var player: AudioStreamPlayer
 var offset := 0.0  ## player calibration, seconds; positive = they hear the music late
+var rate := 1.0    ## the song's playback speed
 var _bias := 0.0
 var _live := false
 var _last := -INF
 var _odd := 0  ## readings in a row that disagree strongly with the clock
 
-func _ticks() -> float: return Time.get_ticks_usec() / 1000000.0
+func _ticks() -> float: return Time.get_ticks_usec() / 1000000.0 * rate
 
 func _heard() -> float:
 	# Position and mix age are two reads; if the audio thread mixes in between, they do not belong together.
@@ -18,10 +19,10 @@ func _heard() -> float:
 	for attempt in 3:
 		var before := AudioServer.get_time_since_last_mix(); pos = player.get_playback_position(); age = AudioServer.get_time_since_last_mix()
 		if age >= before: break
-	return pos + age - AudioServer.get_output_latency()
+	return pos + (age - AudioServer.get_output_latency()) * rate
 
 func start(from := 0.0) -> void:
-	player.play(from); _live = false; sync()
+	player.pitch_scale = rate; player.play(from); _live = false; sync()
 
 func sync() -> void:
 	if not player.playing or player.stream_paused: return
@@ -35,7 +36,7 @@ func sync() -> void:
 ## Never goes backwards while the song runs, even when a correction is negative.
 func now() -> float:
 	_last = maxf(_last, _ticks() + _bias)
-	return _last - offset
+	return _last - offset * rate
 func pause(on: bool) -> void:
 	player.stream_paused = on
 	if not on: _live = false; sync()

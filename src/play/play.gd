@@ -1,36 +1,39 @@
 extends Control
-## Runs one round: audio, clock, touch, HUD, pause and the hand-over to results.
+## Runs one visit to the stage: audio, clock, touch, HUD, laps, continues and the hand-over to results.
 
 var main: Control
 var args := {}
 var bot := false  ## tests and demos: plays perfectly
+var run: Run
 var round_: Round
 var clock := SongClock.new()
 var stage := Stage.new()
 var _music := AudioStreamPlayer.new()
 var _fingers := {}
-var _state := "ready"
-var _length := 1.0
+var _state := "ready"  # playing, paused, counting, missed, over
 var _bpm := 120.0
+var _speed := 12.0
 var _score := UI.number("0", 40, 800)
 var _mult := UI.number("x1", 19, 800, UI.GOLD)
 var _word := UI.label("", 44, 900, Color.WHITE, true)
 var _combo := UI.label("", 21, 700, Color.WHITE, true)
+var _lap := UI.label("", 14, 700, UI.SKY, true)
 var _bar := Control.new()
 var _bar_fill: Control
-var _energy_fill: Control
-var _pins := []
+var _pins: Array[TextureRect] = []
 var _shown := 0.0
+var _progress := 0.0
+var _stars := 0
 var _end := 0.0
+var _grace := 0.0  # song seconds of leeway after the device froze: a hitch must never cost the run
+var _tick := 0
+var _hush := 0.0  # judgement words wait while the lap banner shows
 
 func _ready() -> void:
 	set_anchors_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; Input.use_accumulated_input = false
-	var s := Library.song(args.song); _bpm = s.bpm; _length = s.length
-	round_ = Round.new(Library.chart(args.song, args.difficulty), args.difficulty, args.mirror)
-	round_.judged.connect(_on_judged); round_.hold_ended.connect(_on_hold_ended)
-	stage.speed = Rules.APPROACH[args.difficulty] * args.speed * Save.data.settings.speed; add_child(stage)
-	_music.stream = Library.audio(args.song); _music.bus = "Music"; add_child(_music); clock.player = _music; clock.offset = Save.data.settings.offset_ms / 1000.0; _music.finished.connect(func(): _finish())
-	_end = round_.t[-1] + round_.hold[-1] + 1.2; _hud(); DisplayServer.screen_set_keep_on(true); _go()
+	_bpm = Library.song(args.song).bpm; run = Run.new(args); add_child(stage)
+	_music.stream = Library.audio(args.song); _music.bus = "Music"; add_child(_music); clock.player = _music; clock.offset = Save.data.settings.offset_ms / 1000.0
+	_hud(); DisplayServer.screen_set_keep_on(true); _next_lap()
 
 func _exit_tree() -> void: Input.use_accumulated_input = true; DisplayServer.screen_set_keep_on(false)
 
@@ -38,34 +41,54 @@ func _hud() -> void:
 	var v := UI.col(12); v.set_anchors_preset(PRESET_TOP_WIDE); v.offset_top = main.insets().x + 8 if main else 20.0; add_child(v)
 	var r := UI.row(8); r.layout_direction = LAYOUT_DIRECTION_LTR; var pb := UI.button("", pause, {"icon": "pause", "style": Color(0.106, 0.082, 0.314, 0.9), "h": 48, "w": 56, "r": 15}); pb.focus_mode = FOCUS_NONE
 	var mc := UI.card(Color(0.106, 0.082, 0.314, 0.9), 15, Vector2(6, 8)); mc.custom_minimum_size = Vector2(56, 48); mc.size_flags_vertical = SIZE_SHRINK_CENTER; mc.add_child(_mult); UI.add(r, [mc, UI.grow(_score), pb]); v.add_child(UI.pad(r, 16))
-	_bar.custom_minimum_size.y = 16; _bar.layout_direction = LAYOUT_DIRECTION_LTR; _bar.mouse_filter = MOUSE_FILTER_IGNORE; v.add_child(UI.pad(_bar, 70)); var parts := []
-	for x in [[Color(1, 1, 1, 0.25), Color(1, 1, 1, 0.25), 0, 6], [Color("7a3cff"), Color("38a8ff"), 0, 6], [Color("ff4d7f"), Color("ffc933"), 12, 15]]:
-		var f := UI.fill(x[0], x[1], (x[3] - x[2]) / 2.0); f.anchor_right = 1.0; f.offset_top = x[2]; f.offset_bottom = x[3]; _bar.add_child(f); parts.append(f)
-	_bar_fill = parts[1]; _energy_fill = parts[2]
-	for i in 3:
-		var p := UI.icon("star", 19, Color("c9c5ee")); p.anchor_left = Rules.STAR_AT[i] / 1000000.0; p.anchor_right = p.anchor_left; p.offset_left = -9.5; p.offset_right = 9.5; p.offset_top = -7; p.offset_bottom = 12; _bar.add_child(p); _pins.append(p)
+	_bar.custom_minimum_size.y = 14; _bar.layout_direction = LAYOUT_DIRECTION_LTR; _bar.mouse_filter = MOUSE_FILTER_IGNORE; v.add_child(UI.pad(_bar, 70)); v.add_child(_lap)
+	for x in [[Color(1, 1, 1, 0.25), Color(1, 1, 1, 0.25)], [Color("7a3cff"), Color("38a8ff")]]:
+		var f := UI.fill(x[0], x[1], 3); f.anchor_right = 1.0; f.offset_bottom = 6; _bar.add_child(f); _bar_fill = f
 	for l in [_word, _combo]: l.set_anchors_preset(PRESET_CENTER_TOP); l.anchor_top = 0.42 if l == _word else 0.495; l.anchor_bottom = l.anchor_top; l.grow_horizontal = GROW_DIRECTION_BOTH; l.add_theme_constant_override("outline_size", 12); l.add_theme_color_override("font_outline_color", Color(0.06, 0.12, 0.5, 0.8)); add_child(l)
-	_word.custom_minimum_size = Vector2(300, 64); _word.pivot_offset = Vector2(150, 32)
+	_word.custom_minimum_size = Vector2(340, 64); _word.pivot_offset = Vector2(170, 32)
 
-func _go() -> void: _state = "playing"; clock.start()
+func _next_lap() -> void:
+	round_ = run.next_lap(); round_.judged.connect(_on_judged); round_.hold_ended.connect(_on_hold_ended)
+	_end = round_.t[-1] + round_.hold[-1] + 1.0; _speed = Rules.APPROACH[run.difficulty()] * args.speed * Save.data.settings.speed; stage.speed = _speed; stage.reset(); _progress = 0.0
+	for p in _pins: p.queue_free()
+	_pins.clear()
+	for at in Rules.STAR_AT.map(func(s): return s - run.lap).filter(func(s): return s > 0.0 and s <= 1.0) if run.lap < 2 else [1.0]:
+		var p := UI.icon("star" if run.lap < 2 else "crown", 20, Color("c9c5ee")); p.anchor_left = at; p.anchor_right = at; p.offset_left = -10; p.offset_right = 10; p.offset_top = -7; p.offset_bottom = 13; p.set_meta("at", at); _bar.add_child(p); _pins.append(p)
+	_lap.text = "" if run.lap == 0 else tr("lap_n") % (run.lap + 1) + " • x%.2f" % run.rate()
+	if run.lap > 0: _announce(tr("lap_n") % (run.lap + 1) if run.lap == 1 else tr("crown_lap"), tr("harder"), 1.7); Sound.play("win")
+	clock.rate = run.rate(); _state = "playing"; clock.start()
+
+func _announce(big: String, small: String, sec: float) -> void:
+	_hush = sec; _word.text = big; _word.modulate = UI.GOLD; _combo.text = small
+
 func beat_at(now: float) -> float: return exp(-fposmod((now - 2.0) * _bpm / 60.0, 1.0) * 4.5)
 
 func _process(dt: float) -> void:
-	if _state != "playing": return
+	if _state != "playing": _tick = Time.get_ticks_usec(); return
 	clock.sync(); var now := clock.now()
+	var tick := Time.get_ticks_usec(); var gap := (tick - _tick) / 1000000.0; _tick = tick  # `dt` is capped by the engine, so measure freezes ourselves
+	_grace = maxf(0.0, _grace - gap * 0.5)
+	if gap > 0.07: _grace = maxf(_grace, minf(0.6, gap + 0.05) * run.rate())
 	if bot: _bot(now)
-	round_.advance(now); stage.render(round_, now, beat_at(now), dt)
-	_shown = lerpf(_shown, round_.score(), 1.0 - exp(-16.0 * dt)); _score.text = UI.num(roundi(_shown)); _bar_fill.anchor_right = maxf(0.02, _shown / 1000000.0); _energy_fill.anchor_right = maxf(0.02, round_.energy / 100.0)
-	_word.modulate.a = move_toward(_word.modulate.a, 0.0, dt * 1.7)
-	if round_.failed or now >= _end: _finish()
+	round_.advance(now - _grace)
+	stage.speed = move_toward(stage.speed, _speed, dt * _speed * 0.05); stage.render(round_, now, beat_at(now), dt)
+	_shown = lerpf(_shown, run.score(), 1.0 - exp(-16.0 * dt)); _score.text = UI.num(roundi(_shown)); _progress = lerpf(_progress, round_.progress(), 1.0 - exp(-10.0 * dt)); _bar_fill.anchor_right = maxf(0.02, _progress)
+	if _hush > 0.0:
+		_hush -= dt
+		if _hush <= 0.0: _combo.text = ""; _word.modulate.a = 0.0
+	else: _word.modulate.a = move_toward(_word.modulate.a, 0.0, dt * 1.7)
+	if round_.failed: _missed()
+	elif now >= _end or (not _music.playing and round_.finished()): _next_lap()
 
 func _bot(now: float) -> void:
-	for i in round_.size():
+	for i in range(round_._next, round_.size()):
 		if round_.t[i] > now: break
 		if round_.state[i] == Round.WAITING: tap(round_.lane[i], now)
 
 func tap(l: int, now: float) -> void:
 	stage.press(l); var i := round_.tap(l, now)
+	if _grace > 0.0:  # after a freeze, accept a tile from any moment the player could not see
+		for k in [0.33, 0.66, 1.0]: if i < 0: i = round_.tap(l, now - _grace * k)
 	if i >= 0 and round_.state[i] == Round.HOLDING: stage.hold_on[l] = true
 
 func _input(e: InputEvent) -> void:
@@ -78,13 +101,15 @@ func _input(e: InputEvent) -> void:
 		if not l in _fingers.values(): round_.release(l, clock.now())
 
 func _on_judged(i: int, r: int, _dt: float) -> void:
-	_word.text = tr(["perfect", "great", "good", "miss"][r]); _word.modulate = [Color.WHITE, Color("d9c8ff"), Color("cfe9ff"), Color("ff9db8")][r]
-	_word.scale = Vector2.ONE * 1.18; create_tween().tween_property(_word, "scale", Vector2.ONE, 0.13)
-	_combo.text = tr("combo") % round_.combo if round_.combo > 2 else ""; _mult.text = "x%d" % Rules.multiplier(round_.combo)
-	if r == Rules.MISS: Sound.play("miss"); Sound.buzz(45)
-	else: stage.hit(round_.lane[i], r); Sound.play("tap", 1.0 if r == 0 else 0.86); Sound.buzz()
-	var n := Rules.stars(round_.score())
-	for k in 3: _pins[k].modulate = UI.GOLD if k < n else Color("c9c5ee")
+	_mult.text = "x%d" % Rules.multiplier(round_.combo)
+	if r == Rules.MISS: Sound.play("miss"); Sound.buzz(120); return
+	stage.hit(round_.lane[i], r); Sound.play("tap", 1.0 if r == 0 else 0.86); Sound.buzz()
+	if _hush <= 0.0:
+		_word.text = tr(["perfect", "great", "good"][r]); _word.modulate = [Color.WHITE, Color("d9c8ff"), Color("cfe9ff")][r]
+		_word.scale = Vector2.ONE * 1.18; create_tween().tween_property(_word, "scale", Vector2.ONE, 0.13); _combo.text = tr("combo") % round_.combo if round_.combo > 2 else ""
+	for p in _pins: if round_.progress() >= p.get_meta("at") - 0.0001: p.modulate = UI.GOLD
+	if run.stars() > _stars:  # every star makes the tiles come faster
+		_stars = run.stars(); _speed *= 1.06; Sound.play("win")
 
 func _on_hold_ended(i: int, full: bool) -> void:
 	stage.hold_on[round_.lane[i]] = false
@@ -92,26 +117,45 @@ func _on_hold_ended(i: int, full: bool) -> void:
 
 func pause() -> void:
 	if _state != "playing": return
-	_state = "paused"; clock.pause(true)
-	for l in 4: round_.release(l, _paused_at()); stage.hold_on[l] = false
-	_fingers.clear()
-	main.dialog(UI.add(UI.col(12), [UI.label(tr("paused"), 26, 800, Color.WHITE, true), UI.label(tr(args.song), 15, 500, UI.MUTE, true), UI.gap(4), UI.button(tr("resume"), _resume, {"icon": "play", "h": 62, "size": 20}), UI.button(tr("restart"), func(): main.close_dialog(); main.play(args), {"icon": "redo", "style": "soft"}), UI.button(tr("quit"), func(): main.close_dialog(); main.show_screen({"level": "tour", "free": "songs", "challenge": "home"}[args.mode]), {"style": "soft"})]), false)
-func _paused_at() -> float: return clock.now()
+	_state = "paused"; clock.pause(true); _let_go()
+	main.dialog(UI.add(UI.col(12), [UI.label(tr("paused"), 26, 800, Color.WHITE, true), UI.label(tr(args.song), 15, 500, UI.MUTE, true), UI.gap(4), UI.button(tr("resume"), func(): main.close_dialog(); _count_in(), {"icon": "play", "h": 62, "size": 20}), UI.button(tr("restart"), func(): main.close_dialog(); main.play(args), {"icon": "redo", "style": "soft"}), UI.button(tr("quit"), _leave, {"style": "soft"})]), false)
 
-func _resume() -> void:
-	main.close_dialog(); _state = "counting"; _combo.text = tr("get_ready")
+func _let_go() -> void:
+	for l in 4: round_.release(l, clock.now()); stage.hold_on[l] = false
+	_fingers.clear()
+
+## Quitting keeps whatever was earned.
+func _leave() -> void:
+	main.close_dialog()
+	if run.stars() > 0: _finish()
+	else: main.show_screen({"level": "tour", "free": "songs", "challenge": "home"}[args.mode])
+
+func _count_in() -> void:
+	_state = "counting"; _combo.text = tr("get_ready"); _hush = 0.0
 	for k in [3, 2, 1]:
 		_word.text = str(k); _word.modulate = Color.WHITE; Sound.play("click"); await get_tree().create_timer(0.6).timeout
 		if not is_inside_tree(): return
 	_word.modulate.a = 0; _combo.text = ""; _state = "playing"; clock.pause(false)
 
+func _missed() -> void:
+	_state = "missed"; clock.pause(true); _fingers.clear(); _word.modulate.a = 0; _combo.text = ""
+	stage.render(round_, clock.now(), 0.0, 0.0); await get_tree().create_timer(0.7).timeout  # let the missed tile be seen
+	if not is_inside_tree(): return
+	if not Ads.offered() or not run.can_continue(): _finish(); return
+	var v := UI.col(14); UI.add(v, [UI.label(tr("missed_title"), 25, 800, Color.WHITE, true), UI.stars(run.stars(), 34, Color("4a4390"), 4), UI.number(UI.num(run.score()), 32, 800, UI.SKY),
+		UI.wrap(UI.label(tr("continue_help"), 14, 500, UI.MUTE, true)), UI.ad_button(tr("continue_ad"), _revive, {"h": 64, "size": 18}), UI.label(tr("continues_left") % (Run.CONTINUES - run.continues), 13, 500, UI.MUTE, true),
+		UI.button(tr("end_run"), func(): main.close_dialog(); _finish(), {"style": "soft"})]); main.dialog(v, false)
+
+func _revive() -> void:
+	main.close_dialog(); var at := maxf(0.0, run.revive() - 1.6 * run.rate()); stage.reset(); _music.stream_paused = false; clock.start(at); clock.sync(); var now := clock.now(); clock.pause(true)
+	stage.render(round_, now, 0.0, 0.0); _count_in()
+
+func back() -> void:
+	if _state == "playing": pause()
+
 func _finish() -> void:
 	if _state == "over": return
-	_state = "over"
-	if round_.failed: create_tween().tween_property(_music, "pitch_scale", 0.05, 0.7); await get_tree().create_timer(0.75).timeout
-	else: create_tween().tween_property(_music, "volume_db", -40.0, 0.5); await get_tree().create_timer(0.5).timeout
-	if not is_inside_tree(): return
-	main.show_screen("results", {"job": args, "round": round_, "out": Game.finish(args, round_)})
+	_state = "over"; main.show_screen("results", {"job": args, "run": run, "out": Game.finish(args, run)})
 
 func _notification(w: int) -> void:
 	if w in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT] and is_inside_tree() and not bot: pause()

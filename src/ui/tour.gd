@@ -40,6 +40,6 @@ func _cell(l: Dictionary) -> Control:
 	var b := UI.button("", func(): level = l.id; main.reload(), {"style": Color.WHITE if on else Color("4fa8ff") if st > 0 else Color("4a35c0") if open else Color("21156b"), "h": 48, "w": 40, "r": 12}); b.disabled = not open
 	var ink := Color("1a0f66") if on or st > 0 else Color.WHITE if open else Color("a39de6")
 	var v := UI.col(0); v.alignment = ALIGNMENT_CENTER; v.add_child(UI.number(str(int(l.number)), 15, 800, ink))
-	v.add_child(UI.stars(st, 10, Color(ink, 0.3), 0) if open else UI.icon("lock", 11, ink))
+	v.add_child(UI.stars(st, 9, Color(ink, 0.3), -1) if open else UI.icon("lock", 11, ink))
 	if st > 0 or on: for k in st: v.get_child(1).get_child(k).modulate = Color("c96f00") if on else Color("fff27a")
 	return UI.grow(UI.inside(b, v))

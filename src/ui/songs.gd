@@ -34,18 +34,20 @@ func _show(i: int) -> void:
 	if was != picked and Sound.previewing != "": Sound.stop_preview()
 	for c in _info.get_children(): c.queue_free(); _info.remove_child(c)
 	var open := Game.song_open(s)
-	UI.add(_info, [UI.add(UI.col(0), [UI.fit(UI.label(tr(s.id), 30, 800, Color.WHITE, true)), UI.label(tr("by_bpm") % [tr(s.artist), s.bpm], 14, 500, UI.MUTE, true)])])
+	UI.add(_info, [UI.add(UI.col(0), [UI.fit(UI.label(tr(s.id), 30, 800, Color.WHITE, true)), UI.label(tr("by_bpm") % [tr(s.artist), s.bpm] if open else tr("needs_stars") % int(s.stars), 14, 500, UI.MUTE if open else UI.GOLD, true)])])
 	var d := UI.row(0)
 	for k in Rules.DIFFICULTIES:
 		d.add_child(UI.grow(UI.button(tr(k), func(): difficulty = k; _show(i), {"style": "main" if k == difficulty else "plain", "fg": Color.WHITE if k == difficulty else Color("c3bff0"), "h": 44, "size": 13, "r": 13, "weight": 600})))
 	var holder := UI.card(Color(0.07, 0.05, 0.23, 0.9), 16, Vector2(3, 3)); holder.add_child(d); _info.add_child(holder)
-	var b := Game.best(s.id, difficulty); var c := UI.card(UI.CARD, 20, Vector2(14, 12)); c.custom_minimum_size.y = 84
+	var b := Game.best(s.id, difficulty); var c := UI.card(UI.CARD, 20, Vector2(14, 12)); c.custom_minimum_size.y = 96
 	if b.is_empty(): c.add_child(UI.wrap(UI.label(tr("not_played"), 15, 500, UI.MUTE, true))); c.get_child(0).size_flags_vertical = SIZE_SHRINK_CENTER
 	else:
-		var r := UI.row(4); c.add_child(r)
+		var r := UI.row(4); var line := UI.stars(int(b.stars), 16)
+		if int(b.get("crowns", 0)) > 0: UI.add(line, [UI.icon("crown", 18, UI.GOLD), UI.number("x%d" % int(b.crowns), 14, 700, UI.GOLD)])
+		c.add_child(UI.add(UI.col(8), [r, line]))
 		for x in [[UI.num(int(b.score)), "your_best"], ["%.1f%%" % (b.accuracy * 100), "accuracy"], [str(int(b.combo)), "best_combo"]]: r.add_child(UI.grow(UI.add(UI.col(0), [UI.number(x[0], 19, 800, UI.SKY if x[1] == "your_best" else Color.WHITE), UI.label(tr(x[1]), 12, 500, UI.MUTE, true)])))
-		r.add_child(UI.stars(int(b.stars), 18))
 	_info.add_child(c)
 	var hear := UI.button(tr("stop") if Sound.previewing == s.id else tr("preview"), func(): _hear(s), {"style": "soft", "icon": "pause" if Sound.previewing == s.id else "music", "h": 66, "w": 124, "size": 14, "r": 22})
 	var go := UI.button(tr("start") if open else tr("needs_stars") % int(s.stars), func(): main.play({"mode": "free", "id": "", "song": s.id, "difficulty": difficulty, "speed": 1.0, "mirror": false, "coins": 0}), {"icon": "play" if open else "lock", "h": 66, "size": 21 if open else 15, "r": 22, "style": "main" if open else "soft"}); go.disabled = not open
+	if not open and Ads.offered(): go = UI.ad_button(tr("play_once"), func(): main.play({"mode": "free", "id": "", "song": s.id, "difficulty": difficulty, "speed": 1.0, "mirror": false, "coins": 0}), {"h": 66, "size": 14, "r": 22})
 	_info.add_child(UI.add(UI.row(12), [UI.grow(go), hear]))

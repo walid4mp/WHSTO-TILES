@@ -27,35 +27,47 @@ func best(song: String, difficulty: String) -> Dictionary: return Save.data.song
 func player() -> Dictionary: return Rules.level_of(int(Save.data.xp))
 
 ## job: {mode: level|free|challenge, id, song, difficulty, speed, mirror, coins}
-func finish(job: Dictionary, r: Round) -> Dictionary:
+func finish(job: Dictionary, r: Run) -> Dictionary:
 	var d: Dictionary = Save.data
-	var score := r.score(); var won := not r.failed
-	var stars := Rules.stars(score) if won else 0
+	var score := r.score(); var stars := r.stars(); var won := stars > 0; var crowns := r.crowns()
 	var key: String = job.song + "/" + job.difficulty
 	var old := best(job.song, job.difficulty)
 	var before := int(old.get("score", 0)); var had := int(old.get("stars", 0)); var bonus := 0; var first := false
 	if job.mode == "level": had = level_stars(job.id); bonus = int(job.coins)
-	var gain := Rules.rewards(score, stars, had, bonus)
-	if job.mode == "challenge" and stars > 0 and not d.challenges.has(job.id):
-		gain.coins += int(job.coins); first = true
-	if job.mode == "challenge": d.challenges[job.id] = maxi(score, int(d.challenges.get(job.id, 0))) if stars > 0 or d.challenges.has(job.id) else 0
-	if d.challenges.get(job.get("id", ""), 1) == 0: d.challenges.erase(job.id)
-	if job.mode == "level" and stars > 0:
+	var gain := Rules.rewards(score, stars, had, maxi(0, crowns - int(old.get("crowns", 0))), bonus)
+	if job.mode == "challenge" and won:
+		if not d.challenges.has(job.id): gain.coins += int(job.coins); first = true
+		d.challenges[job.id] = maxi(score, int(d.challenges.get(job.id, 0)))
+	if job.mode == "level" and won:
 		var l: Dictionary = d.levels.get(job.id, {"stars": 0, "score": 0})
-		d.levels[job.id] = {"stars": maxi(stars, int(l.stars)), "score": maxi(score, int(l.score))}
-	if won and score > before: d.songs[key] = {"score": score, "stars": stars, "accuracy": r.accuracy(), "combo": r.best_combo}
+		d.levels[job.id] = {"stars": maxi(stars, int(l.stars)), "score": maxi(score, int(l.score)), "crowns": maxi(crowns, int(l.get("crowns", 0)))}
+	var top := {"score": before, "accuracy": old.get("accuracy", 0.0), "combo": old.get("combo", 0)}
+	if score > before: top = {"score": score, "accuracy": r.accuracy(), "combo": r.best_combo()}
+	if won: d.songs[key] = top.merged({"stars": maxi(stars, int(old.get("stars", 0))), "crowns": maxi(crowns, int(old.get("crowns", 0)))})
 	var lv := int(player().level)
 	d.xp += gain.xp; d.coins += gain.coins
-	var s: Dictionary = d.stats; var hits: int = r.counts[0] + r.counts[1] + r.counts[2] + r.counts[3]
-	s.plays += 1; s.notes += hits; s.hit_weight += r.accuracy() * hits; s.best_combo = maxi(int(s.best_combo), r.best_combo)
-	if won:
-		s.clears += 1
-		if r.counts[3] == 0: s.full_combos += 1
-		if r.counts[0] == r.size(): s.perfect_runs += 1
-	d.history.push_front({"song": job.song, "difficulty": job.difficulty, "score": score, "stars": stars, "at": int(Time.get_unix_time_from_system())})
+	var s: Dictionary = d.stats; var first_lap := r.laps[0]
+	s.plays += 1; s.notes += r.hits(); s.hit_weight += r.accuracy() * r.hits(); s.best_combo = maxi(int(s.best_combo), r.best_combo())
+	if won: s.clears += 1
+	if first_lap.progress() >= 1.0 and first_lap.revived == 0:
+		s.full_combos += 1
+		if first_lap.counts[0] == first_lap.size(): s.perfect_runs += 1
+	d.history.push_front({"song": job.song, "difficulty": job.difficulty, "score": score, "stars": stars, "crowns": crowns, "at": int(Time.get_unix_time_from_system())})
 	if d.history.size() > 30: d.history.resize(30)
 	Save.touch(); changed.emit()
-	return {"score": score, "stars": stars, "won": won, "record": won and score > before, "gap": score - before, "had": before, "xp": gain.xp, "coins": gain.coins, "level_up": int(player().level) > lv, "challenge_done": first}
+	return {"score": score, "stars": stars, "crowns": crowns, "won": won, "record": won and score > before, "gap": score - before, "had": before, "xp": gain.xp, "coins": gain.coins, "level_up": int(player().level) > lv, "challenge_done": first}
+
+func add_coins(n: int) -> void: Save.data.coins += n; Save.touch(); changed.emit()
+
+const AD_COINS := 60
+const AD_COINS_A_DAY := 5
+func ad_coins_left(day := today()) -> int:
+	var a: Dictionary = Save.data.ad_coins
+	return AD_COINS_A_DAY if day > int(a.day) else AD_COINS_A_DAY - int(a.taken) if day == int(a.day) else 0
+func take_ad_coins(day := today()) -> int:
+	if ad_coins_left(day) <= 0: return 0
+	var a: Dictionary = Save.data.ad_coins; Save.data.ad_coins = {"day": day, "taken": int(a.taken) + 1 if int(a.day) == day else 1}
+	add_coins(AD_COINS); return AD_COINS
 
 func owns(id: String) -> bool: return id in Save.data.owned
 func equipped(kind: String) -> Dictionary: return Library.item(Save.data.equipped[kind])

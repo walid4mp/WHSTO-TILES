@@ -77,8 +77,8 @@ func ask(text: String, yes: String, on_yes: Callable) -> void:
 	dialog(UI.add(UI.col(18), [UI.wrap(UI.label(text, 18, 600, Color.WHITE, true)), UI.add(UI.row(10), [UI.grow(UI.button(tr("cancel"), close_dialog, {"style": "soft"})), UI.grow(UI.button(yes, func(): close_dialog(); on_yes.call()))])]))
 
 func back() -> void:
-	if _dialog: close_dialog()
-	elif current == "play": screen.pause()
+	if current == "play": screen.back()  # its dialogs need an answer
+	elif _dialog: close_dialog()
 	elif current == "home": ask(tr("exit_q"), tr("quit"), func(): Save.flush(); get_tree().quit())
 	else: show_screen("home")
 func _notification(what: int) -> void:

@@ -1,0 +1,41 @@
+class_name Run
+extends RefCounted
+## One visit to the stage: the song goes round again and again, faster and harder each time,
+## until a tile is missed. Laps 1 and 2 hold the five stars; every full lap after that is a crown.
+
+const CONTINUES := 3
+var job := {}
+var laps: Array[Round] = []
+var lap := -1
+var continues := 0
+
+func _init(j: Dictionary) -> void: job = j
+
+static func difficulty_at(base: String, n: int) -> String: return Rules.DIFFICULTIES[mini(3, Rules.DIFFICULTIES.find(base) + n)]
+## One semitone up per lap, so the music stays in tune while it speeds up.
+static func rate_at(n: int) -> float: return pow(2.0, mini(n, 8) / 12.0)
+func difficulty() -> String: return difficulty_at(job.difficulty, lap)
+func rate() -> float: return rate_at(lap)
+func now() -> Round: return laps[lap]
+
+func next_lap() -> Round:
+	lap += 1; var combo := laps[-1].combo if lap > 0 else 0
+	laps.append(Round.new(Library.chart(job.song, difficulty()), bool(job.mirror) != (lap % 2 == 1), rate(), combo)); return laps[-1]
+
+func progress() -> float: return lap + now().progress()  ## 1.5 = halfway through the second lap
+func stars() -> int: return Rules.stars(progress())
+func crowns() -> int: return maxi(0, floori(progress() + 0.0001) - 2)
+func can_continue() -> bool: return now().failed and continues < CONTINUES
+func revive() -> float: continues += 1; return now().revive()
+
+func score() -> int: return laps.reduce(func(a, r): return a + r.score(), 0)
+func counts() -> Array:
+	var c := [0, 0, 0, 0]
+	for r in laps: for i in 4: c[i] += r.counts[i]
+	return c
+func hits() -> int: var c := counts(); return c[0] + c[1] + c[2] + c[3]
+func accuracy() -> float:
+	var c := counts(); var w := 0.0
+	for i in 4: w += c[i] * Rules.WEIGHT[i]
+	return w / maxf(1, hits())
+func best_combo() -> int: return laps.reduce(func(a, r): return maxi(a, r.best_combo), 0)
