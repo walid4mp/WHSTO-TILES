@@ -33,8 +33,33 @@ jobs:
       - uses: actions/checkout@v4
       - run: ls -d /usr/lib/postgresql/*/bin || sudo apt-get install -y -qq postgresql
       - run: supabase/tests/run.sh
+  # The account client against the real Supabase auth server and PostgREST, on this runner only.
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy: { matrix: { autoconfirm: ["true", "false"] } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: ls -d /usr/lib/postgresql/*/bin || sudo apt-get install -y -qq postgresql
+      - name: Godot
+        run: tools/ci_godot.sh editor
+      - name: Auth server and PostgREST
+        run: |
+          mkdir -p "$RUNNER_TEMP/srv"; cd "$RUNNER_TEMP/srv"
+          A=$(docker create supabase/gotrue:v2.201.0); docker cp "$A:/" - | tar -x --wildcards --no-same-owner '*usr/local/bin/*' '*usr/local/etc/*'
+          R=$(docker create postgrest/postgrest:v16.8); docker cp -L "$R:/bin/postgrest" postgrest
+          find . -type f | grep -v '\.sql$'
+      - name: Import
+        run: godot --headless --import
+      - name: Accounts and rankings
+        env: { AUTOCONFIRM: "${{ matrix.autoconfirm }}" }
+        run: |
+          set -o pipefail; cd "$GITHUB_WORKSPACE"; T="$RUNNER_TEMP/srv"
+          export AUTH_BIN=$(find "$T/usr/local/bin" -type f | head -1) AUTH_MIGRATIONS=$(dirname "$(find "$T" -name '*.sql' | head -1)") POSTGREST_BIN="$T/postgrest"
+          supabase/tests/stack.sh godot --headless res://tests/server.tscn 2>&1 | tee server.log
+          ! grep -q "SCRIPT ERROR" server.log
   apk:
-    needs: [test, database]
+    needs: [test, database, server]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

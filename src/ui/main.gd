@@ -3,7 +3,7 @@ extends Control
 
 const TABS := [["home", "home"], ["songs", "music"], ["tour", "map"], ["shop", "shop"], ["me", "user"]]
 const SCREENS := {"home": preload("res://src/ui/home.gd"), "songs": preload("res://src/ui/songs.gd"), "tour": preload("res://src/ui/tour.gd"), "shop": preload("res://src/ui/shop.gd"),
-	"me": preload("res://src/ui/profile.gd"), "season": preload("res://src/ui/season.gd"), "results": preload("res://src/ui/results.gd"), "play": preload("res://src/play/play.gd")}
+	"me": preload("res://src/ui/profile.gd"), "season": preload("res://src/ui/season.gd"), "account": preload("res://src/ui/account.gd"), "ranking": preload("res://src/ui/ranking.gd"), "results": preload("res://src/ui/results.gd"), "play": preload("res://src/play/play.gd")}
 var current := ""
 var args := {}
 var screen: Control
@@ -82,6 +82,7 @@ func ask(text: String, yes: String, on_yes: Callable) -> void:
 func back() -> void:
 	if current == "play": screen.back()  # its dialogs need an answer
 	elif _dialog: close_dialog()
+	elif screen.has_method("back"): screen.back()
 	elif current == "home": ask(tr("exit_q"), tr("quit"), func(): Save.flush(); get_tree().quit())
 	else: show_screen("home")
 func _notification(what: int) -> void:

@@ -433,3 +433,81 @@ batna,باتنة,Batna,Batna
 new_orleans,نيو أورلينز,New Orleans,La Nouvelle-Orléans
 venice,البندقية,Venice,Venise
 berlin,برلين,Berlin,Berlin
+account_on,حسابي,My account,Mon compte
+account_guest,حساب ضيف,Guest account,Compte invité
+account_off,أنشئ حسابك,Create your account,Crée ton compte
+account_why,احفظ تقدمك ونافس لاعبي العالم.,Keep your progress and compete with the world.,Garde ta progression et affronte le monde.
+account_open,الأصدقاء والبلد وحفظ التقدم,"Friends, country and saved progress","Amis, pays et sauvegarde"
+friend_requests,طلبات صداقة جديدة: %d,New friend requests: %d,Nouvelles demandes d'ami : %d
+song_rank,مركزك العالمي في هذه الأغنية: %d,Your world rank in this song: %d,Ton rang mondial sur ce titre : %d
+ranking,الترتيب,Ranking,Classement
+r_total,العام,Overall,Général
+r_world,العالم,World,Monde
+r_country,بلدي,My country,Mon pays
+r_friends,أصدقائي,Friends,Amis
+r_help_total,مجموع أفضل نتائجك في كل الأغاني.,The sum of your best scores in every song.,La somme de tes meilleurs scores.
+r_ends,ينتهي بعد %s,Ends in %s,Fin dans %s
+r_empty,لا نتائج هنا بعد. العب أغنية كاملة لتكون الأول.,No scores here yet. Finish a song to be first.,Aucun score ici. Termine un titre pour être premier.
+r_no_country,اختر بلدك لترى ترتيبه.,Choose your country to see its ranking.,Choisis ton pays pour voir son classement.
+r_no_friends,أضف أصدقاءك بالرمز لتتنافسوا هنا.,Add friends with their code to compete here.,Ajoute des amis avec leur code pour jouer ici.
+r_join,ادخل بحساب لتظهر في الترتيب.,Sign in to appear in the ranking.,Connecte-toi pour apparaître au classement.
+r_players,عدد اللاعبين: %s,Players: %s,Joueurs : %s
+play_challenge,العب التحدي,Play the challenge,Jouer le défi
+loading,جارٍ التحميل…,Loading…,Chargement…
+try_again,أعد المحاولة,Try again,Réessayer
+join_guest,تابع كضيف,Continue as a guest,Continuer en invité
+join_guest_help,بلا بريد. إذا حذفت اللعبة ضاع الحساب.,No email. The account is lost if you remove the game.,Sans e-mail. Le compte est perdu si tu supprimes le jeu.
+register,أنشئ حساباً,Create an account,Créer un compte
+sign_in,تسجيل الدخول,Sign in,Se connecter
+have_account,لدي حساب,I have an account,J'ai un compte
+email,البريد الإلكتروني,Email,E-mail
+password,كلمة المرور (8 أحرف على الأقل),Password (at least 8 characters),Mot de passe (8 caractères min.)
+new_password,كلمة مرور جديدة,New password,Nouveau mot de passe
+forgot,نسيت كلمة المرور,I forgot my password,Mot de passe oublié
+send_code,أرسل الرمز,Send the code,Envoyer le code
+code,الرمز,Code,Code
+code_sent,أرسلنا رمزاً إلى %s. اكتبه هنا.,We sent a code to %s. Type it here.,Un code a été envoyé à %s. Saisis-le ici.
+confirm,تأكيد,Confirm,Confirmer
+stored_note,نحفظ اسمك وصورتك وبلدك ونتائجك وتقدمك. يرى اللاعبون الاسم والصورة والبلد والنتائج فقط.,"We keep your name, picture, country, scores and progress. Players only see the name, picture, country and scores.","Nous gardons ton nom, ton image, ton pays, tes scores et ta progression. Les joueurs ne voient que le nom, l'image, le pays et les scores."
+guest_keep,أضف بريدك حتى لا يضيع هذا الحساب.,Add your email so this account is never lost.,Ajoute ton e-mail pour ne jamais perdre ce compte.
+add_email,أضف البريد,Add an email,Ajouter un e-mail
+country,البلد,Country,Pays
+choose_country,اختر بلدك,Choose your country,Choisis ton pays
+no_country,بلا بلد,No country,Aucun pays
+search_country,ابحث عن بلد,Search for a country,Chercher un pays
+friend_code,رمز الصداقة,Friend code,Code ami
+copy,نسخ,Copy,Copier
+copied,تم النسخ,Copied,Copié
+add_friend,أضف صديقاً,Add a friend,Ajouter un ami
+friend_code_hint,رمز صديقك,Your friend's code,Le code de ton ami
+friends_n,الأصدقاء,Friends,Amis
+no_friends,لا أصدقاء بعد. شارك رمزك أو اكتب رمز صديق.,No friends yet. Share your code or type a friend's code.,Pas encore d'amis. Partage ton code ou saisis celui d'un ami.
+accept,قبول,Accept,Accepter
+waiting,بانتظار القبول,Waiting for an answer,En attente
+remove_friend_q,هل تزيل %s من أصدقائك؟,Remove %s from your friends?,Retirer %s de tes amis ?
+remove,إزالة,Remove,Retirer
+f_sent,أرسلنا الطلب.,Request sent.,Demande envoyée.
+f_accepted,أصبحتما صديقين.,You are now friends.,Vous êtes maintenant amis.
+f_not_found,لا يوجد لاعب بهذا الرمز.,No player has this code.,Aucun joueur n'a ce code.
+f_self,هذا رمزك أنت.,This is your own code.,C'est ton propre code.
+f_too_many,لديك طلبات كثيرة معلقة.,You have too many open requests.,Tu as trop de demandes en attente.
+sign_out,تسجيل الخروج,Sign out,Se déconnecter
+sign_out_q,يبقى تقدمك محفوظاً في حسابك. هل تريد الخروج؟,Your progress stays in your account. Sign out?,Ta progression reste dans ton compte. Te déconnecter ?
+sign_out_guest_q,لن تستطيع العودة إلى حساب الضيف. يبقى تقدمك على هذا الهاتف.,You cannot return to a guest account. Your progress stays on this phone.,Tu ne pourras pas revenir au compte invité. Ta progression reste sur ce téléphone.
+sign_out_lost_q,لا يوجد اتصال، وآخر تقدمك لم يُحفظ في حسابك. هل تخرج رغم ذلك؟,You are offline and your latest progress is not in your account yet. Sign out anyway?,Tu es hors ligne et ta dernière progression n'est pas encore sauvegardée. Te déconnecter quand même ?
+delete_account,احذف الحساب,Delete the account,Supprimer le compte
+delete_q,يُحذف حسابك ونتائجك وأصدقاؤك من الخادم نهائياً. يبقى تقدمك على هذا الهاتف.,"Your account, scores and friends are removed from the server for good. Your progress stays on this phone.","Ton compte, tes scores et tes amis seront supprimés du serveur définitivement. Ta progression reste sur ce téléphone."
+report_q,هل تبلغ عن %s؟,Report %s?,Signaler %s ?
+report_name,اسم غير لائق,Offensive name,Nom offensant
+report_cheat,غش,Cheating,Triche
+reported,وصل بلاغك.,Your report was received.,Signalement reçu.
+e_offline,لا يوجد اتصال. تحقق من الإنترنت ثم أعد المحاولة.,No connection. Check your internet and try again.,Pas de connexion. Vérifie Internet puis réessaie.
+e_login,البريد أو كلمة المرور غير صحيحة.,The email or password is wrong.,E-mail ou mot de passe incorrect.
+e_taken,هذا البريد له حساب. سجّل الدخول به.,This email has an account. Sign in with it.,Cet e-mail a déjà un compte. Connecte-toi.
+e_weak,اختر كلمة مرور من 8 أحرف على الأقل.,Choose a password of at least 8 characters.,Choisis un mot de passe d'au moins 8 caractères.
+e_email,اكتب بريداً صحيحاً.,Type a valid email.,Saisis un e-mail valide.
+e_code,الرمز غير صحيح أو انتهت مدته.,The code is wrong or too old.,Le code est faux ou expiré.
+e_many,محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.,Too many tries. Wait a little and try again.,Trop d'essais. Patiente un peu puis réessaie.
+e_confirm,أكّد بريدك أولاً.,Confirm your email first.,Confirme d'abord ton e-mail.
+e_same,هذه كلمة مرورك الحالية. اختر غيرها.,This is your current password. Choose another.,C'est ton mot de passe actuel. Choisis-en un autre.
+e_server,تعذر ذلك الآن. أعد المحاولة بعد قليل.,That did not work. Try again in a moment.,Cela n'a pas marché. Réessaie dans un instant.

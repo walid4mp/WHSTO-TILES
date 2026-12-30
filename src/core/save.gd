@@ -3,6 +3,7 @@ extends Node
 ## or a full disk never costs progress.
 
 const VERSION := 1
+signal touched
 var path := "user://save.json"
 var data := {}
 var _dirty := false
@@ -30,6 +31,7 @@ func _merge(into: Dictionary, from: Dictionary) -> void:
 		else: into[k] = from[k]
 
 func touch() -> void:
+	touched.emit()
 	if not _dirty: _dirty = true; flush.call_deferred()
 
 func flush() -> void:

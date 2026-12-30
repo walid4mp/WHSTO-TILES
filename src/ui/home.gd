@@ -10,7 +10,7 @@ func _ready() -> void:
 	var chip := UI.inside(UI.button("", func(): main.show_screen("me"), {"style": Color("1b1550"), "r": 14, "h": 50, "w": 130}), UI.add(UI.row(8), [UI.fill(Color.WHITE, Color.WHITE, 10, {"tex": load("res://art/%s.png" % Game.equipped("avatar").icon)}), UI.add(UI.col(0), [UI.label(who, 13, 700), UI.label(tr("level_n") % p.level, 11, 500, UI.MUTE)])]), 6, 5)
 	chip.get_child(0).get_child(0).get_child(0).custom_minimum_size = Vector2(36, 36)
 	var money := UI.card(Color("1b1550"), 14, Vector2(12, 13)); money.add_child(UI.coins(Save.data.coins, 14))
-	add_child(UI.pad(UI.add(UI.row(8), [chip, UI.gap(), money, UI.button("", func(): Settings.open(main), {"style": Color("1b1550"), "r": 14, "h": 50, "w": 50, "icon": "gear"})]), 16))
+	add_child(UI.pad(UI.add(UI.row(8), [chip, UI.gap(), money] + ([UI.button("", func(): main.show_screen("ranking"), {"style": Color("1b1550"), "fg": UI.GOLD, "r": 14, "h": 50, "w": 50, "icon": "crown"})] if Cloud.on() else []) + [UI.button("", func(): Settings.open(main), {"style": Color("1b1550"), "r": 14, "h": 50, "w": 50, "icon": "gear"})]), 16))
 	add_child(UI.gap(18))
 	var title := UI.number("WHSTO TILES", 48, 900); title.add_theme_constant_override("outline_size", 14); title.add_theme_color_override("font_outline_color", Color(0.35, 0.2, 1, 0.35)); add_child(title)
 	# the mascot stands on the podium painted into the background, at any screen height

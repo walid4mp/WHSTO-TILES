@@ -16,6 +16,10 @@ func _ready() -> void:
 	if TranslationServer.get_locale() == "ar": b1.anchor_left = 1.0 - b1.anchor_right; b1.anchor_right = 1.0
 	bar.layout_direction = LAYOUT_DIRECTION_LTR
 	v.add_child(UI.add(UI.row(16), [frame, UI.add(UI.grow(UI.col(7)), [name_box, bar, UI.wrap(UI.label(tr("level_n") % p.level + ", " + tr("xp_left") % (p.need - p.into) if TranslationServer.get_locale() != "ar" else tr("level_n") % p.level + "، " + tr("xp_left") % (p.need - p.into), 12, 500, Color("cfcbff")))])]))
+	if Cloud.on():
+		var how := UI.col(1); var asked := int(Cloud.me.get("requests", 0)); how.alignment = ALIGNMENT_CENTER
+		UI.add(how, [UI.fit(UI.label(tr("account_guest" if Cloud.guest() else "account_on") if Cloud.signed_in() else tr("account_off"), 16, 700)), UI.wrap(UI.label(tr("friend_requests") % asked if asked > 0 else tr("account_open") if Cloud.signed_in() else tr("account_why"), 12, 600 if asked > 0 else 500, UI.GOLD if asked > 0 else Color("dcd8ff")))])
+		v.add_child(UI.inside(UI.button("", func(): main.show_screen("account"), {"style": Color("3a1fb8"), "h": 64, "r": 20}), UI.add(UI.row(12), [UI.icon("user", 28, UI.SKY), UI.grow(how), UI.icon(UI.onward(), 18, UI.MUTE)]), 16, 10))
 	var s: Dictionary = d.stats; var r := UI.row(10); v.add_child(r)
 	for x in [[UI.num(int(s.plays)), "plays"], ["%.1f%%" % (100.0 * s.hit_weight / maxf(1, s.notes)), "avg_accuracy"], [UI.num(int(s.best_combo)), "best_combo"]]:
 		var c := UI.card(Color("1b1550"), 18, Vector2(4, 12)); c.add_child(UI.add(UI.col(0), [UI.number(x[0], 21, 800), UI.label(tr(x[1]), 12, 500, UI.MUTE, true)])); r.add_child(UI.grow(c))

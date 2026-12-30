@@ -27,6 +27,10 @@ func _ready() -> void:
 	elif o.record: msg = tr("new_best") % UI.num(o.gap) if o.gap < o.score else tr("first_best")
 	if msg != "":
 		var c := UI.card(UI.GOLD if hot else UI.CARD2, 12, Vector2(14, 7)); c.size_flags_horizontal = SIZE_SHRINK_CENTER; c.add_child(UI.label(msg, 14, 700, Color("2a1a00") if hot else Color.WHITE, true)); page.add_child(c)
+	if Cloud.signed_in() and job.mode in Cloud.RANKED:
+		var place := UI.button("", func(): main.show_screen("ranking", {"board": Cloud.challenge_board(job) if job.mode == "challenge" else Cloud.board_of(job.song, job.difficulty)}), {"style": Color("3a1fb8"), "h": 44, "r": 14}); var words := UI.label("", 14, 700, UI.GOLD, true); UI.inside(place, UI.add(_center(), [UI.icon("crown", 20, UI.GOLD), words]), 16, 6)
+		place.size_flags_horizontal = SIZE_SHRINK_CENTER; place.hide(); page.add_child(place); var show_place := func(x: Dictionary): if x.get("rank") != null: words.text = tr("song_rank") % int(x.rank); place.show()
+		show_place.call(Cloud.last_run); Cloud.ranked.connect(show_place); tree_exiting.connect(func(): Cloud.ranked.disconnect(show_place))
 	if o.stars > 0: Sound.play("win")
 	var graph := RunGraph.new(); graph.run = r; graph.custom_minimum_size.y = 46; var counts := UI.row(0); var k := 0
 	for t in [["perfect", Color("6fc4ff")], ["great", Color("b99bff")], ["good", Color("d6d3f5")]]:

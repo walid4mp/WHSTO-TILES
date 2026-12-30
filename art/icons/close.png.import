@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dwyj1jkp5ucof"
-path="res://.godot/imported/next.png-496de60f960f616aa4edd3a2563a6e0d.ctex"
+uid="uid://d1i7xlxmp2rv3"
+path="res://.godot/imported/close.png-77a0d208e294839e67d4a1ecb4ae3365.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/icons/next.png"
-dest_files=["res://.godot/imported/next.png-496de60f960f616aa4edd3a2563a6e0d.ctex"]
+source_file="res://art/icons/close.png"
+dest_files=["res://.godot/imported/close.png-77a0d208e294839e67d4a1ecb4ae3365.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

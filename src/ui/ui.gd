@@ -24,7 +24,7 @@ static func label(text: String, size := 15, weight := 500, color := Color.WHITE,
 static func number(text: String, size := 15, weight := 700, color := Color.WHITE) -> Label:
 	var l := label(text, size, weight, color, true); l.text_direction = Control.TEXT_DIRECTION_LTR; return l
 static func fit(l: Label) -> Label:  # long text: use the free width, then ellipsis
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS; l.clip_text = true; return l
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS; return l
 static func wrap(l: Label) -> Label:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; return l
 
@@ -33,6 +33,8 @@ static func pic(tex: Texture2D, w: float, h := -1.0) -> TextureRect:
 	t.custom_minimum_size = Vector2(w, w if h < 0 else h); t.mouse_filter = Control.MOUSE_FILTER_IGNORE; t.size_flags_vertical = Control.SIZE_SHRINK_CENTER; t.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; return t
 static func icon(n: String, size := 24.0, color := Color.WHITE) -> TextureRect:
 	var t := pic(load("res://art/icons/%s.png" % n), size); t.modulate = color; return t
+## The arrow that leads on, in the reading direction.
+static func onward() -> String: return "left" if TranslationServer.get_locale() == "ar" else "right"
 static func stars(n: int, size := 16.0, off := Color("4a4390"), sep := 2) -> HBoxContainer:
 	var b := row(sep); b.layout_direction = Control.LAYOUT_DIRECTION_LTR; b.alignment = BoxContainer.ALIGNMENT_CENTER
 	for i in 5: b.add_child(icon("star", size, GOLD if i < n else off))
@@ -127,3 +129,12 @@ static func scroll(c: Control) -> ScrollContainer:
 	s.size_flags_vertical = Control.SIZE_EXPAND_FILL; s.size_flags_horizontal = Control.SIZE_EXPAND_FILL; c.size_flags_horizontal = Control.SIZE_EXPAND_FILL; s.add_child(c); return s
 static func coins(n: int, size := 15) -> HBoxContainer: return add(row(5), [number(num(n), size), icon("coin", size + 5)])
 static func clock(sec: int) -> String: return "%02d:%02d:%02d" % [sec / 3600, sec / 60 % 60, sec % 60]
+
+static func input(hint: String, opts := {}) -> LineEdit:
+	var e := LineEdit.new(); e.placeholder_text = hint; e.custom_minimum_size.y = 52; e.max_length = opts.get("max", 100); e.secret = opts.get("secret", false); e.text = opts.get("text", ""); e.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	e.virtual_keyboard_type = opts.get("keys", LineEdit.KEYBOARD_TYPE_DEFAULT); e.add_theme_font_override("font", font(600)); e.add_theme_font_size_override("font_size", 17)
+	for s in ["normal", "focus"]: e.add_theme_stylebox_override(s, box(Color(1, 1, 1, 0.10 if s == "normal" else 0.2), 14, Vector2(14, 8)))
+	return e
+## The round top bar of a screen that was opened from another one.
+static func header(text: String, on_back: Callable) -> Control:
+	return pad(add(row(12), [button("", on_back, {"style": Color("1b1550"), "r": 14, "h": 46, "w": 46, "icon": "right" if TranslationServer.get_locale() == "ar" else "left"}), fit(label(text, 26, 800))]))

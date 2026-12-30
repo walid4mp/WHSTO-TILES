@@ -40,7 +40,7 @@ var _hush := 0.0  # judgement words wait while the lap banner shows
 
 func _ready() -> void:
 	set_anchors_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; Input.use_accumulated_input = false
-	run = Run.new(args); add_child(stage)
+	run = Run.new(args); Cloud.begin(args); add_child(stage)
 	_music.bus = "Music"; add_child(_music); clock.player = _music; clock.offset = Save.data.settings.offset_ms / 1000.0
 	if args.mode == "duel": rival = Duel.new(args)
 	_hud(); DisplayServer.screen_set_keep_on(true); _next_lap()
@@ -253,7 +253,7 @@ func back() -> void:
 
 func _finish() -> void:
 	if _state == "over": return
-	_state = "over"; main.show_screen("results", {"job": args, "run": run, "out": Game.finish(args, run, rival.final if rival else 0)})
+	Cloud.submit(run); _state = "over"; main.show_screen("results", {"job": args, "run": run, "out": Game.finish(args, run, rival.final if rival else 0)})
 
 func _notification(w: int) -> void:
 	if w in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT] and is_inside_tree() and not bot: pause()

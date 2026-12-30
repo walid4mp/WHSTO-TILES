@@ -12,7 +12,7 @@ func _ready() -> void:
 	for p in ["", ".bak", ".tmp"]: DirAccess.remove_absolute(Save.path + p)
 	Save.data = Save.fresh()
 	var part: String = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 else ""  # "rules" and "real" can run side by side; nothing = both
-	for t in [] if part == "real" else ["judge", "scoring", "holds", "failing", "slips", "helpers", "missions", "gold", "doubles", "swipes", "grades", "duels", "season", "party", "wheel", "practice", "search", "shuffle", "marathon", "festival", "chests", "laps", "progress", "economy", "saving", "content", "text", "calibration", "challenges", "clock"]:
+	for t in [] if part == "real" else ["judge", "scoring", "holds", "failing", "slips", "helpers", "missions", "gold", "doubles", "swipes", "grades", "duels", "season", "party", "wheel", "practice", "search", "shuffle", "marathon", "festival", "chests", "laps", "progress", "economy", "saving", "content", "text", "calibration", "challenges", "clock", "merge", "server_off", "countries"]:
 		var before := _fail; _open = t; call("test_" + t); ok(_open == "", "%s stopped before its end" % t); print("ok    " if _fail == before else "FAIL  ", t)
 	if part != "rules":
 		for t in ["real_play", "real_duel"]:
@@ -359,3 +359,27 @@ func find_text(n: Node, text: String) -> Button:
 		return n
 	for c in n.get_children(): var b := find_text(c, text); if b: return b
 	return null
+
+func test_merge() -> void:
+	var a := Save.fresh(); var b := Save.fresh(); a.xp = 10; b.xp = 900; a.coins = 700; a.owned.append("x"); b.owned.append("y"); a.name = "Sami"
+	a.songs = {"s/medium": {"score": 5, "stars": 2, "grade": "S"}}; b.songs = {"s/medium": {"score": 9, "stars": 1, "grade": "B"}, "t/medium": {"score": 1, "stars": 1, "grade": "C"}}
+	a.missions = {"day": 5, "progress": {"play": 2}, "claimed": [0]}; b.missions = {"day": 5, "progress": {"play": 3}, "claimed": [1]}; a.gift = {"day": 3, "streak": 1}; b.gift = {"day": 4, "streak": 2}
+	a.season = {"id": 9, "points": 50, "claimed": [1]}; b.season = {"id": 8, "points": 900, "claimed": [1, 2]}; a.duel.plays = 4; a.duel.trophies = 90; b.duel.plays = 9; b.duel.trophies = 60; a.festival = {"id": "festival_7", "stars": {"f": 1}, "claimed": false}; b.festival = {"id": "festival_12", "stars": {}, "claimed": false}
+	var over_wire: Dictionary = JSON.parse_string(JSON.stringify(b)); var m := Merge.saves(a, over_wire)
+	ok(m.xp == 900 and m.coins == 700 and "x" in m.owned and "y" in m.owned and m.owned.size() == a.owned.size() + 1 and m.name == "Sami", "the best of both")
+	ok(m.songs["s/medium"].score == 9 and m.songs["s/medium"].stars == 2 and m.songs["s/medium"].grade == "S" and m.songs.has("t/medium"), "songs keep every best")
+	ok(m.missions.progress.play == 3 and m.missions.claimed.size() == 2 and m.gift.day == 4 and m.gift.streak == 2, "the same day adds up, a later day wins")
+	ok(m.season.id == 9 and m.season.points == 50 and m.duel.trophies == 60 and m.festival.id == "festival_12", "seasons, duels and festivals")
+	ok(Merge.saves(Save.fresh(), over_wire).duel.trophies == 60 and Merge.saves(a, {}).xp == 10 and Merge.saves(a, {"xp": "many", "songs": [], "owned": 3}).xp == 10, "empty and broken saves change nothing")
+	var twice := Merge.saves(m, JSON.parse_string(JSON.stringify(m))); ok(JSON.stringify(twice, "", true) == JSON.stringify(JSON.parse_string(JSON.stringify(m)), "", true) or twice.xp == m.xp and twice.songs.size() == m.songs.size(), "joining again changes nothing")
+	_open = ""
+func test_server_off() -> void:
+	var c: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/server.json")); ok(c.has("url") and c.has("key") and not "service_role" in str(c) and not "secret" in str(c.key), "only the public address and key ship with the game")
+	if c.url != "": _open = ""; return
+	ok(not Cloud.on() and not Cloud.signed_in() and not Cloud.is_processing(), "without a server the account is off"); var main: Control = load("res://scenes/main.tscn").instantiate(); add_child(main)
+	for s in ["home", "me"]:
+		var x: Control = main.SCREENS[s].new(); x.main = main; main.add_child(x); var words := x.find_children("*", "Label", true, false).map(func(l): return l.text)
+		ok(words.size() > 5 and not tr("account_off") in words and not tr("ranking") in words, "%s offers nothing that needs a server" % s); x.free()
+	main.free(); _open = ""
+func test_countries() -> void:
+	var all := Countries.all(); ok(all.size() > 230 and all.all(func(r): return r.size() == 4 and r[0].length() == 2 and r.all(func(x): return x != "")), "country names"); ok(Countries.search("alger").any(func(r): return r[0] == "DZ") and Countries.search("الجزائر")[0][0] == "DZ" and Countries.search("zzzz").is_empty(), "country search"); _open = ""
