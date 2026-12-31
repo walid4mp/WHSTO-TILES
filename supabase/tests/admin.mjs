@@ -4,7 +4,7 @@ const require = createRequire(import.meta.url); let pw; try { pw = require('play
 const URL_ = process.env.SERVER_URL, shots = process.argv[2]; let n = 0, failed = 0;
 const ok = (c, what) => { n++; if (!c) failed++; console.log(c ? 'ok   ' : 'FAIL ', what); };
 const sql = q => execFileSync('psql', [process.env.PGURL, '-qAt', '-v', 'ON_ERROR_STOP=1', '-c', q], { encoding: 'utf8' }).trim();
-const post = async (path, body, token) => (await fetch(URL_ + path, { method: 'POST', headers: { 'content-type': 'application/json', ...(token && { authorization: `Bearer ${token}` }) }, body: JSON.stringify(body) })).json();
+const post = async (path, body, token) => { const t = await (await fetch(URL_ + path, { method: 'POST', headers: { 'content-type': 'application/json', ...(token && { authorization: `Bearer ${token}` }) }, body: JSON.stringify(body) })).text(); return t ? JSON.parse(t) : null; };
 const pass = 'test-Passw0rd-only', staff = {};
 for (const r of ['owner', 'moderator', 'viewer', 'nobody']) { staff[r] = await post('/auth/v1/signup', { email: `${r}@example.com`, password: pass }); if (r !== 'nobody') sql(`insert into tiles_staff values ('${staff[r].user.id}', '${r}')`); }
 const names = ['ليلى', '<b>x</b>', 'Rude name', 'سامي', '', 'Amine', 'Chloé', 'نور'], ids = [];
