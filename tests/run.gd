@@ -374,8 +374,8 @@ func test_merge() -> void:
 	var twice := Merge.saves(m, JSON.parse_string(JSON.stringify(m))); ok(JSON.stringify(twice, "", true) == JSON.stringify(JSON.parse_string(JSON.stringify(m)), "", true) or twice.xp == m.xp and twice.songs.size() == m.songs.size(), "joining again changes nothing")
 	_open = ""
 func test_server_off() -> void:
-	var c: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/server.json")); ok(c.has("url") and c.has("key") and not "service_role" in str(c) and not "secret" in str(c.key), "only the public address and key ship with the game")
-	if c.url != "": _open = ""; return
+	var c: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/server.json")); ok(c.has("url") and c.has("key") and c.email is bool and not "service_role" in str(c) and not "secret" in str(c.key), "only the public address and key ship with the game")
+	Cloud.setup("", "")
 	ok(not Cloud.on() and not Cloud.signed_in() and not Cloud.is_processing(), "without a server the account is off"); var main: Control = load("res://scenes/main.tscn").instantiate(); add_child(main)
 	for s in ["home", "me"]:
 		var x: Control = main.SCREENS[s].new(); x.main = main; main.add_child(x); var words := x.find_children("*", "Label", true, false).map(func(l): return l.text)

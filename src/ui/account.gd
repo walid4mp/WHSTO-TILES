@@ -35,8 +35,9 @@ func _try(what: Callable, then: Callable) -> void:
 
 func _welcome() -> void:
 	var pic := UI.pic(preload("res://art/mascot.png"), 130, 146); var help := UI.wrap(UI.label(tr("join_guest_help"), 12, 500, UI.MUTE, true))
-	UI.add(_v, [pic, UI.wrap(UI.label(tr("account_why"), 17, 700, Color.WHITE, true)), UI.button(tr("register"), go.bind("register"), {"h": 60, "size": 18}), UI.button(tr("have_account"), go.bind("login"), {"style": "soft"}),
-		UI.button(tr("join_guest"), func(): _try(Cloud.join_guest, main.show_screen.bind("account")), {"style": "soft"}), help, _note, UI.gap(4), UI.wrap(UI.label(tr("stored_note"), 12, 500, UI.MUTE, true)), UI.gap(10)])
+	UI.add(_v, [pic, UI.wrap(UI.label(tr("account_why"), 17, 700, Color.WHITE, true))])
+	if Cloud.mail: UI.add(_v, [UI.button(tr("register"), go.bind("register"), {"h": 60, "size": 18}), UI.button(tr("have_account"), go.bind("login"), {"style": "soft"})])
+	UI.add(_v, [UI.button(tr("join_guest"), func(): _try(Cloud.join_guest, main.show_screen.bind("account")), {"style": "soft"} if Cloud.mail else {"h": 60, "size": 18}), help, _note, UI.gap(4), UI.wrap(UI.label(tr("stored_note"), 12, 500, UI.MUTE, true)), UI.gap(10)])
 
 func _form(page: String) -> void:
 	var mail := UI.input(tr("email"), {"keys": LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS, "text": args.get("mail", "")}); mail.text_direction = Control.TEXT_DIRECTION_LTR if mail.text != "" else Control.TEXT_DIRECTION_AUTO
@@ -70,7 +71,8 @@ func _form(page: String) -> void:
 
 func _account() -> void:
 	if Cloud.me.is_empty(): _v.add_child(UI.label(tr("loading"), 15, 500, UI.MUTE, true)); _load_me(); return
-	if Cloud.guest(): var c := UI.card(Color("3a1fb8"), 20, Vector2(16, 14)); c.add_child(UI.add(UI.col(10), [UI.wrap(UI.label(tr("guest_keep"), 15, 700)), UI.button(tr("add_email"), go.bind("register"), {"h": 48}), UI.button(tr("have_account"), go.bind("login"), {"h": 44, "style": Color("52369f"), "size": 14})])); _v.add_child(c)
+	if Cloud.guest() and not Cloud.mail: _v.add_child(UI.wrap(UI.label(tr("join_guest_help"), 13, 500, UI.MUTE, true)))
+	elif Cloud.guest(): var c := UI.card(Color("3a1fb8"), 20, Vector2(16, 14)); c.add_child(UI.add(UI.col(10), [UI.wrap(UI.label(tr("guest_keep"), 15, 700)), UI.button(tr("add_email"), go.bind("register"), {"h": 48}), UI.button(tr("have_account"), go.bind("login"), {"h": 44, "style": Color("52369f"), "size": 14})])); _v.add_child(c)
 	else: _v.add_child(UI.number(Cloud.email(), 15, 600, UI.MUTE))
 	var land := Cloud.country(); _v.add_child(UI.inside(UI.button("", go.bind("country"), {"style": UI.CARD2, "h": 56, "r": 16}), UI.add(UI.row(10), [UI.fit(UI.label(tr("country"), 15, 600)), UI.label(Countries.name_of(land) if land != "" else tr("choose_country"), 15, 700, UI.SKY), UI.icon(UI.onward(), 16, UI.MUTE)]), 16, 8))
 	var copy: Button; copy = UI.button(tr("copy"), func(): DisplayServer.clipboard_set(Cloud.me.code); copy.text = tr("copied"), {"h": 42, "w": 84, "size": 14, "r": 13})

@@ -3,13 +3,14 @@ extends Node
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); var out: String = a[0]; var loc: String = a[1]; Save.path = "user://shots_server_%s.json" % loc; Save.data = Save.fresh(); Save.data.settings.locale = loc; Save.data.seen_help = true; Save.data.name = "سامي" if loc == "ar" else "Sami"; Save.data.xp = 9000; Save.data.coins = 12480
 	Cloud.path = "user://shots_session_%s.json" % loc; DirAccess.remove_absolute(Cloud.path); Cloud.setup(OS.get_environment("SERVER_URL"), "test")
-	var main: Control = load("res://scenes/main.tscn").instantiate(); add_child(main); await wait(0.8); await snap(out, "1home"); main.show_screen("me"); await wait(0.6); await snap(out, "2me_off")
+	Cloud.mail = false; var main: Control = load("res://scenes/main.tscn").instantiate(); add_child(main); await wait(0.8); await snap(out, "1home"); main.show_screen("me"); await wait(0.6); await snap(out, "2me_off")
+	main.show_screen("account"); await wait(0.6); await snap(out, "2nomail"); Cloud.mail = true
 	for p in ["", "register", "login"]: main.show_screen("account", {"page": p}); await wait(0.6); await snap(out, "3account_" + p)
 	main.screen._try(Cloud.sign_in.bind("x@example.com", "wrong password"), func(): pass); await wait(0.8); await snap(out, "3account_wrong")
 	await Cloud.join_guest(); main.show_screen("ranking"); await wait(0.8); await snap(out, "4rank_total")
 	main.screen.scope = "country"; main.reload(); await wait(0.8); await snap(out, "4rank_nocountry"); await Cloud.push_profile("DZ"); main.reload(); await wait(0.8); await snap(out, "4rank_country")
 	main.screen.scope = "friends"; main.reload(); await wait(0.8); await snap(out, "4rank_friends"); main.screen.scope = "world"; main.screen.kind = "daily"; main.reload(); await wait(0.8); await snap(out, "4rank_daily")
-	main.show_screen("account", {"page": "country"}); await wait(0.8); await snap(out, "5country"); main.show_screen("account"); await wait(0.9); await snap(out, "6account_in")
+	main.show_screen("account", {"page": "country"}); await wait(0.8); await snap(out, "5country"); main.show_screen("account"); await wait(0.9); await snap(out, "6account_in"); Cloud.mail = false; main.reload(); await wait(0.9); await snap(out, "6nomail"); Cloud.mail = true
 	var list: Array = (await Cloud.rpc_call("board", {"p_board": "total"})).data.rows; main.show_screen("ranking"); await wait(0.6); main.screen._report(list[0]); await wait(0.4); await snap(out, "7report"); main.close_dialog()
 	main.play({"mode": "free", "song": "kalinka", "difficulty": "medium", "speed": 1.0, "mirror": false, "coins": 0, "id": ""}); await wait(1.2); var pl: Control = main.screen
 	for l in 2:

@@ -8,6 +8,7 @@ signal ranked(out: Dictionary)
 const SYNC_EVERY := 30.0
 var url := ""
 var key := ""
+var mail := false        ## the server can send messages; until then the game offers guest accounts only
 var path := "user://session.json"
 var me := {}             ## the profile as the server knows it
 var last_run := {}       ## what the server said about the latest run
@@ -23,7 +24,7 @@ signal _renewed
 
 func _ready() -> void:
 	Save.touched.connect(touched)
-	var c: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/server.json")); setup(c.url, c.key)
+	var c: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/server.json")); mail = c.email; setup(c.url, c.key)
 func setup(address: String, public_key: String) -> void:
 	url = address.trim_suffix("/"); key = public_key; _s = {}; me = {}; _sent = ""; _stale = true; _turn += 1; _run = ""
 	if on() and FileAccess.file_exists(path):
