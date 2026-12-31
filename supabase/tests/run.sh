@@ -9,4 +9,4 @@ trap '$RUN "$BIN/pg_ctl" -D "$D" -m immediate stop >/dev/null; rm -rf "$D" "$W"'
 q() { $RUN psql -h "$D" -U postgres -qAt -v ON_ERROR_STOP=1 "$@"; }
 cd "$W/s"; q -f tests/local_stub.sql; for m in migrations/*.sql; do q -f "$m"; done
 q -f seed_charts.sql; q -f seed_charts.sql
-q -f tests/tiles.sql 2>&1 | grep -vE '^$' ; echo "all permission tests passed"
+{ q -f tests/tiles.sql; q -f tests/admin.sql; } 2>&1 | grep -vE '^$' ; echo "all permission tests passed"

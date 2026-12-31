@@ -58,6 +58,13 @@ jobs:
           export AUTH_BIN=$(find "$T/usr/local/bin" -type f | head -1) AUTH_MIGRATIONS=$(dirname "$(find "$T" -name '*.sql' | head -1)") POSTGREST_BIN="$T/postgrest"
           supabase/tests/stack.sh godot --headless res://tests/server.tscn 2>&1 | tee server.log
           ! grep -q "SCRIPT ERROR" server.log
+      - name: Staff panel in a browser
+        if: matrix.autoconfirm == 'true'
+        run: |
+          npm install --no-save --no-package-lock --silent playwright-core@1.56.1
+          T="$RUNNER_TEMP/srv"; export CHROME=$(command -v google-chrome)
+          export AUTH_BIN=$(find "$T/usr/local/bin" -type f | head -1) AUTH_MIGRATIONS=$(dirname "$(find "$T" -name '*.sql' | head -1)") POSTGREST_BIN="$T/postgrest"
+          supabase/tests/stack.sh node supabase/tests/admin.mjs
   apk:
     needs: [test, database, server]
     runs-on: ubuntu-latest

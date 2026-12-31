@@ -21,6 +21,9 @@ http.createServer(async (req, res) => {
   try {
     if (u.pathname === '/test/wait') { await sql(`update public.tiles_runs set started_at = started_at - make_interval(secs => ${+u.searchParams.get('secs')})`); return say(200, true); }
     const page = u.pathname.match(/^\/test\/(recovery|confirmation)\.html$/)?.[1]; if (page) { res.writeHead(200, { 'content-type': 'text/html' }); return res.end(readFileSync(new URL(`../templates/${page}.html`, import.meta.url))); }
+    const file = u.pathname.match(/^\/admin\/([a-z]+\.(html|css|js|json|png|woff2))?$/); // the staff's panel, pointed at this server
+    if (file?.[1] === 'config.json') return say(200, { url: `http://127.0.0.1:${PORT}`, key: 'test' });
+    if (file) { res.writeHead(200, { 'content-type': { css: 'text/css', js: 'text/javascript', json: 'application/json', png: 'image/png', woff2: 'font/woff2' }[file[2]] || 'text/html' }); return res.end(readFileSync(new URL(`../../admin/${file[1] || 'index.html'}`, import.meta.url))); }
     if (u.pathname === '/test/mail') return say(200, mail);
     if (u.pathname.startsWith('/auth/v1')) return await pass(AUTH_URL, u.pathname.slice(8));
     if (!u.pathname.startsWith('/rest/v1/')) return say(404, {});
