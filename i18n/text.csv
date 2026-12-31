@@ -511,3 +511,5 @@ e_many,محاولات كثيرة. انتظر قليلاً ثم أعد المحا
 e_confirm,أكّد بريدك أولاً.,Confirm your email first.,Confirme d'abord ton e-mail.
 e_same,هذه كلمة مرورك الحالية. اختر غيرها.,This is your current password. Choose another.,C'est ton mot de passe actuel. Choisis-en un autre.
 e_server,تعذر ذلك الآن. أعد المحاولة بعد قليل.,That did not work. Try again in a moment.,Cela n'a pas marché. Réessaie dans un instant.
+privacy,سياسة الخصوصية,Privacy policy,Confidentialité
+terms,الشروط والأحكام,Terms of use,Conditions

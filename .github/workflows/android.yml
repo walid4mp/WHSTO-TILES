@@ -103,7 +103,7 @@ jobs:
       - name: Create the release if this version has none
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          V=$(sed -n 's/^version\/name="\(.*\)"/\1/p' export_presets.cfg)
+          V=$(sed -n 's/^version\/name="\(.*\)"/\1/p' export_presets.cfg | head -1)
           if gh release view "v$V" >/dev/null 2>&1; then echo "v$V already released"; exit 0; fi
           mv build/whsto-tiles-debug.apk "build/whsto-tiles-$V-test.apk"
           gh release create "v$V" "build/whsto-tiles-$V-test.apk" --target "$GITHUB_SHA" --prerelease --title "WHSTO TILES $V" --notes-file CHANGELOG.md

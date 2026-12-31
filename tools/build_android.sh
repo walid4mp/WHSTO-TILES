@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds a debug-signed APK. Needs: godot, Android export templates, JDK 17+, ANDROID_HOME.
+# Builds a debug-signed APK, or with "aab" the bundle for Google Play. Needs: godot, Android export templates, JDK 17+, ANDROID_HOME.
+# The bundle is signed with your upload key: UPLOAD_KEYSTORE (file), UPLOAD_KEY_ALIAS and UPLOAD_KEYSTORE_PASSWORD. Never commit them.
 set -euo pipefail
 cd "$(dirname "$0")/.."; : "${ANDROID_HOME:?set ANDROID_HOME to the Android SDK}"
 JAVA="${JAVA_HOME:-$(dirname "$(dirname "$(readlink -f "$(command -v javac || command -v java)")")")}"
@@ -26,6 +27,10 @@ fi
 rm -rf android/build/src/main/java/com/whsto; cp -r addons/whsto_ads/java/com android/build/src/main/java/
 export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$KEY" GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
 godot --headless --import >/dev/null 2>&1 || true
+if [ "${1:-}" = aab ]; then
+  export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="${UPLOAD_KEYSTORE:?}" GODOT_ANDROID_KEYSTORE_RELEASE_USER="${UPLOAD_KEY_ALIAS:?}" GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="${UPLOAD_KEYSTORE_PASSWORD:?}"
+  godot --headless --export-release "Android Store" build/whsto-tiles.aab; jarsigner -verify build/whsto-tiles.aab | head -2; ls -l build/whsto-tiles.aab; exit 0
+fi
 godot --headless --export-debug Android build/whsto-tiles-debug.apk
 BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
 "$BT/apksigner" verify --verbose build/whsto-tiles-debug.apk | head -4
